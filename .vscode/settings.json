@@ -2,6 +2,8 @@
   "files.exclude": {
     "**/.git": true,
     "**/.DS_Store": true,
-    "**/Thumbs.db": true
+    "**/Thumbs.db": true,
+    "**/go.sum": true,
+    "**/tmp": true,
   }
 }
