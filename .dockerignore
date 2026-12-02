@@ -28,11 +28,12 @@
 **/tmp/
 
 # ─────────────────────────────────────
-# Go Dependencies & Build Artifacts
+# Dependencies
 # ─────────────────────────────────────
 vendor/
 **/*.test
 **/server
+node_modules/
 
 # ─────────────────────────────────────
 # Docker
