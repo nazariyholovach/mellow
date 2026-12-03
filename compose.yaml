@@ -9,7 +9,11 @@ services:
     volumes:
       - ./apps/api:/app
       - go_modules:/go/pkg/mod
+    env_file:
+      - .env
     environment:
+      MYSQL_HOST: mysql
+      MYSQL_PORT: 3306
       APP_ENV: ${APP_ENV:-development}
       GIN_MODE: debug
       PORT: ${API_CONTAINER_PORT:-8080}
