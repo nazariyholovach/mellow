@@ -1,3 +1,4 @@
-h1:U9mN7uKJKJUrEbLRgnzQSaShjhxQmxxLMrMpHZSeQj0=
+h1:tI/buZWIy8T16IiFkKASGtiDouoARGo1a+tIyfTcfm4=
 20261202201346_create_users_table.sql h1:ibQ6FJOb1tdTnb/LPAJtNdxhBwd22kQPNCP8bfRtoak=
 20261203210737_add_email_verified_at.sql h1:3Vr6pYkroJeFLRnOifyBtlrkk6U/9wMSaFxDl7U2M9k=
+20261203211107_create_email_verifications_table.sql h1:2iYeuZZCuwmzkb0ZXfcjAY+HE/8PA49w0jb1THhQL+I=
