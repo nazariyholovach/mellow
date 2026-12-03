@@ -9,6 +9,7 @@ services:
     volumes:
       - ./apps/api:/app
       - go_modules:/go/pkg/mod
+      - go_build_cache:/root/.cache/go-build
     env_file:
       - .env
     environment:
@@ -35,4 +36,5 @@ services:
 
 volumes:
   go_modules:
+  go_build_cache:
   mysql_data:
