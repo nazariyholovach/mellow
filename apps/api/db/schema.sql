@@ -36,3 +36,19 @@ CREATE TABLE email_verifications (
 );
 
 -- TODO: Add a table for the email change request.
+
+CREATE TABLE auth_sessions (
+  id BINARY(16) PRIMARY KEY DEFAULT (UUID_TO_BIN(UUID())),
+  user_id BINARY(16) NOT NULL,
+
+  refresh_token_hash BINARY(32) NOT NULL UNIQUE,
+
+  expires_at TIMESTAMP NOT NULL,
+  revoked_at TIMESTAMP NULL DEFAULT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+  CONSTRAINT fk_auth_sessions_user
+    FOREIGN KEY (user_id)
+    REFERENCES users(id)
+    ON DELETE CASCADE
+);
