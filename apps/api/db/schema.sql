@@ -3,7 +3,7 @@
 -- ============================================================
 
 CREATE TABLE users (
-  id CHAR(36) PRIMARY KEY DEFAULT (UUID()),
+  id BINARY(16) PRIMARY KEY DEFAULT (UUID_TO_BIN(UUID())),
 
   name VARCHAR(255) NOT NULL,
   email VARCHAR(255) NOT NULL UNIQUE,
@@ -17,8 +17,8 @@ CREATE TABLE users (
 );
 
 CREATE TABLE email_verifications (
-  id CHAR(36) PRIMARY KEY DEFAULT (UUID()),
-  user_id CHAR(36) NOT NULL UNIQUE,
+  id BINARY(16) PRIMARY KEY DEFAULT (UUID_TO_BIN(UUID())),
+  user_id BINARY(16) NOT NULL UNIQUE,
 
   code_hash CHAR(64) NOT NULL,
   attempts SMALLINT UNSIGNED NOT NULL DEFAULT 0,
