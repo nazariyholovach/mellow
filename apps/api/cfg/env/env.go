@@ -10,11 +10,13 @@ type Config struct {
 	// ─────────────────────────────────────
 	// Application
 	// ─────────────────────────────────────
+
 	AppEnv string `env:"APP_ENV" envDefault:"development"`
 
 	// ─────────────────────────────────────
 	// HTTP Server
 	// ─────────────────────────────────────
+
 	Port int `env:"API_PORT" envDefault:"8080"`
 }
 
