@@ -1,28 +1,52 @@
 -- name: GetUser :one
-SELECT *
+SELECT
+  id,
+  name,
+  email,
+  email_verified_at,
+  created_at,
+  updated_at
 FROM users
-WHERE id = ?
+WHERE
+  id = ?
   AND deleted_at IS NULL;
 
 -- name: GetUserByEmail :one
-SELECT *
+SELECT
+  id,
+  password_hash
 FROM users
-WHERE email = ?
+WHERE
+  email = ?
   AND deleted_at IS NULL;
-
--- name: ListUsers :many
-SELECT *
-FROM users
-WHERE deleted_at IS NULL
-ORDER BY created_at;
 
 -- name: CreateUser :execresult
-INSERT INTO users (name, email)
-VALUES (?, ?);
+INSERT INTO users (
+  name,
+  email,
+  password_hash
+)
+VALUES (?, ?, ?);
 
--- name: UpdateUser :execresult
+-- name: UpdateUser :exec
 UPDATE users
-SET name = ?,
-    email = ?
-WHERE id = ?
+SET name = ?
+WHERE
+  id = ?
   AND deleted_at IS NULL;
+
+-- name: UpdateUserPassword :exec
+UPDATE users
+SET password_hash = ?
+WHERE
+  id = ?
+  AND deleted_at IS NULL;
+
+-- name: VerifyUserEmail :exec
+UPDATE users
+SET email_verified_at = CURRENT_TIMESTAMP
+WHERE
+  id = ?
+  AND email_verified_at IS NULL
+  AND deleted_at IS NULL;
+
