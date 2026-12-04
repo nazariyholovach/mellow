@@ -52,13 +52,8 @@ lint:
 	done
 
 format:
-	@services="$(if $(filter-out $@,$(MAKECMDGOALS)),$(filter-out $@,$(MAKECMDGOALS)),$(SERVICES))"; \
-	for service in $$services; do \
-		case $$service in \
-			api) cd apps/api && go fmt ./... ;; \
-			*) echo "Unknown service: $$service"; exit 1 ;; \
-		esac || exit $$?; \
-	done
+	@cd apps/api && go fmt ./...
+	@pnpm exec prettier --write .
 
 # --------------------------------------------------
 # Database / SQLC
@@ -108,7 +103,7 @@ help:
 	@echo "Code Quality:"
 	@echo "  make test <service>             Run tests"
 	@echo "  make lint <service>             Run linter"
-	@echo "  make format <service>           Format Go code"
+	@echo "  make format                     Format all code (go fmt + Prettier)"
 	@echo ""
 	@echo "Database:"
 	@echo "  make sqlc                       Generate Go code from SQL queries"

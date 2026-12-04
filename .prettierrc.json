@@ -1,0 +1,22 @@
+{
+	"printWidth": 100,
+	"tabWidth": 2,
+	"singleQuote": true,
+	"semi": true,
+	"useTabs": true,
+	"trailingComma": "all",
+	"bracketSpacing": true,
+	"arrowParens": "avoid",
+	"proseWrap": "always",
+	"insertFinalNewline": true,
+	"plugins": ["prettier-plugin-sql"],
+
+	"language": "mysql",
+	"keywordCase": "upper",
+	"dataTypeCase": "upper",
+	"functionCase": "upper",
+	"identifierCase": "lower",
+	"logicalOperatorNewline": "before",
+	"expressionWidth": 50,
+	"linesBetweenQueries": 2
+}

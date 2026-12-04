@@ -7,8 +7,10 @@
     "**/tmp": true,
     "**/vendor": true,
     "**/node_modules": true,
-    "**/pnpm-lock.yaml": true,
+    "**/pnpm-lock.yaml": true
   },
+
+  "editor.formatOnSave": true,
 
   "[go]": {
     "editor.defaultFormatter": "golang.go",
@@ -19,5 +21,25 @@
   },
 
   "go.lintTool": "golangci-lint",
-  "go.lintOnSave": "package"
+  "go.lintOnSave": "package",
+
+  "[javascript]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+
+  "[typescript]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+
+  "[typescriptreact]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+
+  "[json]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+
+  "[sql]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  }
 }
