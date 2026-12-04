@@ -1,4 +1,5 @@
 .DEFAULT_GOAL := help
+SERVICES := api
 
 .PHONY: help up build test lint format stop down clean logs shell api \
         sqlc migrate-create migrate-status migrate-apply migrate-down
@@ -33,13 +34,31 @@ shell:
 # --------------------------------------------------
 
 test:
-	docker compose run --rm --no-deps $(filter-out $@,$(MAKECMDGOALS)) go test ./...
+	@services="$(if $(filter-out $@,$(MAKECMDGOALS)),$(filter-out $@,$(MAKECMDGOALS)),$(SERVICES))"; \
+	for service in $$services; do \
+		case $$service in \
+			api) cd apps/api && go test ./... ;; \
+			*) echo "Unknown service: $$service"; exit 1 ;; \
+		esac || exit $$?; \
+	done
 
 lint:
-	docker compose run --rm --no-deps $(filter-out $@,$(MAKECMDGOALS)) golangci-lint run
+	@services="$(if $(filter-out $@,$(MAKECMDGOALS)),$(filter-out $@,$(MAKECMDGOALS)),$(SERVICES))"; \
+	for service in $$services; do \
+		case $$service in \
+			api) cd apps/api && golangci-lint run ./... ;; \
+			*) echo "Unknown service: $$service"; exit 1 ;; \
+		esac || exit $$?; \
+	done
 
 format:
-	docker compose run --rm --no-deps $(filter-out $@,$(MAKECMDGOALS)) go fmt ./...
+	@services="$(if $(filter-out $@,$(MAKECMDGOALS)),$(filter-out $@,$(MAKECMDGOALS)),$(SERVICES))"; \
+	for service in $$services; do \
+		case $$service in \
+			api) cd apps/api && go fmt ./... ;; \
+			*) echo "Unknown service: $$service"; exit 1 ;; \
+		esac || exit $$?; \
+	done
 
 # --------------------------------------------------
 # Database / SQLC
@@ -61,6 +80,20 @@ migrate-apply:
 
 migrate-down:
 	@set -a; . ./.env; set +a; atlas migrate down --env local
+
+# --------------------------------------------------
+# Bootstrap
+# --------------------------------------------------
+
+bootstrap:
+	@services="$(if $(filter-out $@,$(MAKECMDGOALS)),$(filter-out $@,$(MAKECMDGOALS)),$(SERVICES))"; \
+	for service in $$services; do \
+		case $$service in \
+			api) \
+				go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@latest ;; \
+			*) echo "Unknown service: $$service"; exit 1 ;; \
+		esac || exit $$?; \
+	done
 
 help:
 	@echo "Development:"
