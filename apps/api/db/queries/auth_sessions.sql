@@ -1,35 +1,38 @@
 -- name: GetAuthSessionByRefreshTokenHash :one
 SELECT
-  id,
-  user_id
-FROM auth_sessions
+	id,
+	user_id
+FROM
+	auth_sessions
 WHERE
-  refresh_token_hash = ?
-  AND revoked_at IS NULL
-  AND expires_at > CURRENT_TIMESTAMP;
+	refresh_token_hash = ?
+	AND revoked_at is null
+	AND expires_at > current_timestamp;
+
 
 -- name: CreateAuthSession :exec
-INSERT INTO auth_sessions (
-  user_id,
-  refresh_token_hash,
-  expires_at
-)
-VALUES (?, ?, ?);
+INSERT INTO
+	auth_sessions (user_id, refresh_token_hash, expires_at)
+VALUES
+	(?, ?, ?);
+
 
 -- name: UpdateAuthSessionRefreshToken :exec
 UPDATE auth_sessions
 SET
-  refresh_token_hash = ?,
-  expires_at = ?
+	refresh_token_hash = ?,
+	expires_at = ?
 WHERE
-  id = ?
-  AND refresh_token_hash = ?
-  AND revoked_at IS NULL
-  AND expires_at > CURRENT_TIMESTAMP;
+	id = ?
+	AND refresh_token_hash = ?
+	AND revoked_at is null
+	AND expires_at > current_timestamp;
+
 
 -- name: RevokeAuthSession :exec
 UPDATE auth_sessions
-SET revoked_at = CURRENT_TIMESTAMP
+SET
+	revoked_at = current_timestamp
 WHERE
-  id = ?
-  AND revoked_at IS NULL;
+	id = ?
+	AND revoked_at is null;

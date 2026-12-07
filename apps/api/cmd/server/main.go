@@ -24,7 +24,7 @@ func main() {
 		})
 	})
 
-	log.Println("🚀 API running at http://localhost:%d", cfg.Port)
+	log.Printf("🚀 API running at http://localhost:%d", cfg.Port)
 
 	if err := router.Run(fmt.Sprintf(":%d", cfg.Port)); err != nil {
 		log.Fatal(err)
