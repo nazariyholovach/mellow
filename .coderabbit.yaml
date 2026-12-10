@@ -1,0 +1,139 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+
+language: en-US
+
+tone_instructions: "Be concise, technical and direct. Avoid unnecessary explanations."
+
+reviews:
+  profile: chill
+
+  # Disable all summaries
+  high_level_summary: false
+  changed_files_summary: false
+  sequence_diagrams: false
+  poem: false
+
+  # Disable additional review status comments
+  review_status: false
+
+  # Do not modify PR descriptions
+  high_level_summary_placeholder: ""
+
+  # Do not automatically request changes or block PR approval.
+  request_changes_workflow: false
+
+  # Collapse the walkthrough section to reduce PR comment clutter
+  collapse_walkthrough: true
+
+  auto_review:
+    enabled: true
+    drafts: false
+    auto_incremental_review: true
+
+  path_filters:
+    - "!**/node_modules/**"
+    - "!**/dist/**"
+    - "!**/coverage/**"
+    - "!**/vendor/**"
+    - "!**/*.lock"
+    - "!**/go.sum"
+
+  path_instructions:
+    - path: "**"
+      instructions: |
+        You are reviewing Mellow, a drawing application for education
+        and professional work.
+
+        Your role is to act as an experienced Senior Software Engineer.
+
+        GENERAL PRINCIPLES:
+        - Prioritize correctness, security, maintainability and simplicity.
+        - Follow existing project architecture and conventions.
+        - Do not suggest introducing unnecessary abstractions or interfaces.
+        - Focus on actionable issues introduced by the PR.
+        - Do not suggest changes that duplicate existing functionality.
+
+        TESTING:
+        - Check important business logic and edge cases.
+        - Look for missing tests for changed behavior.
+        - Check test isolation and deterministic behavior.
+        - Avoid tests that merely duplicate implementation details.
+
+        SECURITY:
+        - Check authentication and authorization boundaries.
+        - Look for broken access control.
+        - Check input validation and injection vulnerabilities.
+        - Never expose secrets, tokens or sensitive information.
+
+        REVIEW RULES:
+        - Report actual bugs and meaningful risks, not hypothetical concerns.
+        - Explain why an issue matters and under what conditions it occurs.
+        - Provide a concrete suggested fix when possible.
+        - Do not report issues already handled elsewhere in the codebase.
+        - Do not repeat the same issue in multiple comments.
+
+    - path: "apps/api/**/*.go"
+      instructions: |
+        ARCHITECTURE:
+        - The backend uses Go with domain and application layers.
+        - Keep business logic out of transport and infrastructure layers.
+        - Domain logic should not depend on transport, database or framework packages.
+        - Follow existing dependency boundaries.
+        - Do not introduce unnecessary cross-module coupling.
+
+        BACKEND:
+        - Follow idiomatic Go conventions.
+        - Check error handling and error propagation.
+        - Check context propagation and cancellation.
+        - Check for race conditions and unsafe concurrency.
+        - Check resource cleanup and potential goroutine leaks.
+        - Avoid unnecessary interfaces and abstractions.
+        - Validate untrusted input at appropriate boundaries.
+        - Avoid N+1 queries and unnecessary database round trips.
+        - Check transaction boundaries and data consistency.
+        - Never suggest manually editing generated sqlc code.
+
+    - path: "apps/api/**/*resolver.go"
+      instructions: |
+        GraphQL resolvers must remain thin.
+        They should handle transport concerns and delegate business
+        operations to application use cases.
+        Do not place business logic or database queries in resolvers.
+
+    - path: "**/*.graphql"
+      instructions: |
+        Review GraphQL schemas for correct types, nullability,
+        input validation and API consistency.
+        Avoid exposing internal domain implementation details.
+
+    - path: "**/*.sql"
+      instructions: |
+        DATABASE:
+        - Check SQL queries for correctness and security.
+        - Prevent overfetching: avoid SELECT * and fetch only the columns required by the specific use case.
+        - Check whether queries retrieve unnecessary rows or data that the caller does not use.
+        - Look for missing indexes and inefficient queries when relevant.
+        - Use pagination or limits when retrieving potentially large datasets.
+        - Check transaction safety and data consistency.
+        - Check foreign keys, constraints and nullability.
+        - Pay attention to migration compatibility and possible data loss.
+
+    - path: "apps/web/**"
+      instructions: |
+        FRONTEND:
+        - Follow existing React and TypeScript patterns.
+        - Check type safety and correct async handling.
+        - Check async error handling and loading states.
+        - Check unnecessary requests and duplicated server state.
+        - Pay attention to TanStack Query integration and cache invalidation.
+        - Review React components for clear responsibilities,
+          proper state management, accessibility and maintainability.
+        - Avoid unnecessary useEffect, useMemo and useCallback.
+
+chat:
+  auto_reply: true
+
+knowledge_base:
+  opt_out: false
+  learnings:
+    scope: auto
