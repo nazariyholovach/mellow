@@ -40,6 +40,13 @@ func TestNewEmail(t *testing.T) {
 		assert.Equal(t, email1, email2)
 	})
 
+	t.Run("should accept quoted local part containing whitespace", func(t *testing.T) {
+		email, err := NewEmail(`"a b"@example.com`)
+
+		require.NoError(t, err)
+		assert.Equal(t, `"a b"@example.com`, email.String())
+	})
+
 	t.Run("should return error for invalid emails", func(t *testing.T) {
 		invalidEmails := map[string]string{
 			"empty string":        "",
