@@ -55,6 +55,10 @@ func TestNewEmail(t *testing.T) {
 			"missing domain":      "user@",
 			"address with name":   "User <user@example.com>",
 			"address in brackets": "<user@example.com>",
+			"empty comment":       "user@example.com ()",
+			"blank comment":       "user@example.com(  )",
+			"space after at sign": "user@ example.com",
+			"group syntax":        "group: user@example.com;",
 			"several addresses":   "user@example.com, other@example.com",
 			"too long":            strings.Repeat("a", maxEmailLength) + "@example.com",
 		}

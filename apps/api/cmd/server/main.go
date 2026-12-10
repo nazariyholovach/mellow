@@ -1,12 +1,12 @@
 package main
 
 import (
-	"api/cfg/env"
 	"fmt"
 	"log"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
+	"github.com/nazariyholovach/mellow/apps/api/cfg/env"
 )
 
 func main() {

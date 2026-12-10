@@ -26,7 +26,8 @@ func NewEmail(val string) (Email, error) {
 		return Email{}, fmt.Errorf("%w: %v", ErrInvalidEmail, err)
 	}
 
-	if strings.ContainsAny(normalized, "<>") || address.Name != "" {
+	bareAddress := mail.Address{Address: address.Address}
+	if bareAddress.String() != "<"+normalized+">" {
 		return Email{}, fmt.Errorf("%w: must contain only the address", ErrInvalidEmail)
 	}
 
