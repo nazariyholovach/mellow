@@ -2,7 +2,7 @@
 
 language: en-US
 
-tone_instructions: "Be concise, technical and direct. Avoid unnecessary explanations."
+tone_instructions: 'Be concise, technical and direct. Avoid unnecessary explanations.'
 
 reviews:
   profile: chill
@@ -18,7 +18,7 @@ reviews:
   review_details: false
 
   # Do not modify PR descriptions
-  high_level_summary_placeholder: ""
+  high_level_summary_placeholder: ''
 
   # Do not automatically request changes or block PR approval.
   request_changes_workflow: false
@@ -35,15 +35,15 @@ reviews:
     auto_incremental_review: true
 
   path_filters:
-    - "!**/node_modules/**"
-    - "!**/dist/**"
-    - "!**/coverage/**"
-    - "!**/vendor/**"
-    - "!**/*.lock"
-    - "!**/go.sum"
+    - '!**/node_modules/**'
+    - '!**/dist/**'
+    - '!**/coverage/**'
+    - '!**/vendor/**'
+    - '!**/*.lock'
+    - '!**/go.sum'
 
   path_instructions:
-    - path: "**"
+    - path: '**'
       instructions: |
         You are reviewing Mellow, a drawing application for education
         and professional work.
@@ -76,7 +76,7 @@ reviews:
         - Do not report issues already handled elsewhere in the codebase.
         - Do not repeat the same issue in multiple comments.
 
-    - path: "apps/api/**/*.go"
+    - path: 'apps/api/**/*.go'
       instructions: |
         ARCHITECTURE:
         - The backend uses Go with domain and application layers.
@@ -97,20 +97,20 @@ reviews:
         - Check transaction boundaries and data consistency.
         - Never suggest manually editing generated sqlc code.
 
-    - path: "apps/api/**/*resolver.go"
+    - path: 'apps/api/**/*resolver.go'
       instructions: |
         GraphQL resolvers must remain thin.
         They should handle transport concerns and delegate business
         operations to application use cases.
         Do not place business logic or database queries in resolvers.
 
-    - path: "**/*.graphql"
+    - path: '**/*.graphql'
       instructions: |
         Review GraphQL schemas for correct types, nullability,
         input validation and API consistency.
         Avoid exposing internal domain implementation details.
 
-    - path: "**/*.sql"
+    - path: '**/*.sql'
       instructions: |
         DATABASE:
         - Check SQL queries for correctness and security.
@@ -122,7 +122,7 @@ reviews:
         - Check foreign keys, constraints and nullability.
         - Pay attention to migration compatibility and possible data loss.
 
-    - path: "apps/web/**"
+    - path: 'apps/web/**'
       instructions: |
         FRONTEND:
         - Follow existing React and TypeScript patterns.
