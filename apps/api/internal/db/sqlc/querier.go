@@ -10,11 +10,21 @@ import (
 )
 
 type Querier interface {
+	CreateAuthSession(ctx context.Context, arg CreateAuthSessionParams) error
+	CreateEmailVerification(ctx context.Context, arg CreateEmailVerificationParams) error
 	CreateUser(ctx context.Context, arg CreateUserParams) (sql.Result, error)
-	GetUser(ctx context.Context, id string) (User, error)
-	GetUserByEmail(ctx context.Context, email string) (User, error)
-	ListUsers(ctx context.Context) ([]User, error)
-	UpdateUser(ctx context.Context, arg UpdateUserParams) (sql.Result, error)
+	DeleteEmailVerification(ctx context.Context, userID []byte) error
+	GetAuthSessionByRefreshTokenHash(ctx context.Context, refreshTokenHash []byte) (GetAuthSessionByRefreshTokenHashRow, error)
+	GetEmailVerification(ctx context.Context, userID []byte) (GetEmailVerificationRow, error)
+	GetUser(ctx context.Context, id []byte) (GetUserRow, error)
+	GetUserByEmail(ctx context.Context, email string) (GetUserByEmailRow, error)
+	IncrementEmailVerificationAttempts(ctx context.Context, userID []byte) error
+	RevokeAuthSession(ctx context.Context, id []byte) error
+	UpdateAuthSessionRefreshToken(ctx context.Context, arg UpdateAuthSessionRefreshTokenParams) error
+	UpdateEmailVerificationCode(ctx context.Context, arg UpdateEmailVerificationCodeParams) error
+	UpdateUser(ctx context.Context, arg UpdateUserParams) error
+	UpdateUserPassword(ctx context.Context, arg UpdateUserPasswordParams) error
+	VerifyUserEmail(ctx context.Context, id []byte) error
 }
 
 var _ Querier = (*Queries)(nil)
