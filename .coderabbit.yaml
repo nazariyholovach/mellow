@@ -15,12 +15,16 @@ reviews:
 
   # Disable additional review status comments
   review_status: false
+  review_details: false
 
   # Do not modify PR descriptions
   high_level_summary_placeholder: ""
 
   # Do not automatically request changes or block PR approval.
   request_changes_workflow: false
+
+  # Hide the "Prompt to fix all issues" section
+  enable_prompt_for_ai_agents: false
 
   # Collapse the walkthrough section to reduce PR comment clutter
   collapse_walkthrough: true
