@@ -22,6 +22,7 @@ change does, not which files it touched.
 | `workspace` | monorepo and shared workspace configuration |
 | `deps`      | dependencies, package upgrades              |
 | `infra`     | infrastructure, Docker, deployment          |
+| `ci`        | CI pipelines and automation workflows       |
 
 Every commit has exactly one scope, never a list like `[api, infra]`. When a file could fit two
 scopes, choose by what the change is for: a `compose.yaml` edit is `infra` even when it only serves

@@ -24,6 +24,7 @@ does as a whole, not what each commit did.
 | `workspace` | monorepo and shared workspace configuration |
 | `deps`      | dependencies, package upgrades              |
 | `infra`     | infrastructure, Docker, deployment          |
+| `ci`        | CI pipelines and automation workflows       |
 
 The title names only the scopes that make up a major part of the PR. That is usually one. An
 end-to-end feature with substantial work on both sides takes two, like `[api, web]`. Side changes
