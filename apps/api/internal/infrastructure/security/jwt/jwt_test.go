@@ -12,27 +12,72 @@ import (
 
 func TestNew(t *testing.T) {
 	t.Run("should initialize service with config", func(t *testing.T) {
-		secret := []byte("test-secret")
-		ttl := 15 * time.Minute
-
-		service := New(Config{
-			Secret: secret,
-			TTL:    ttl,
+		service, err := New(Config{
+			Secret: []byte("test-secret-that-is-at-least-32-bytes"),
+			TTL:    15 * time.Minute,
 		})
 
+		require.NoError(t, err)
 		require.NotNil(t, service)
-		assert.Equal(t, secret, service.secret)
-		assert.Equal(t, ttl, service.ttl)
+		assert.Equal(t, []byte("test-secret-that-is-at-least-32-bytes"), service.secret)
+		assert.Equal(t, 15*time.Minute, service.ttl)
+	})
+
+	t.Run("should accept secret of exactly 32 bytes", func(t *testing.T) {
+		service, err := New(Config{
+			Secret: []byte("12345678901234567890123456789012"),
+			TTL:    15 * time.Minute,
+		})
+
+		require.NoError(t, err)
+		assert.NotNil(t, service)
+	})
+
+	t.Run("should return error for short secret", func(t *testing.T) {
+		service, err := New(Config{
+			Secret: []byte("1234567890123456789012345678901"),
+			TTL:    15 * time.Minute,
+		})
+
+		assert.ErrorIs(t, err, ErrSecretTooShort)
+		assert.Nil(t, service)
+	})
+
+	t.Run("should return error for empty secret", func(t *testing.T) {
+		service, err := New(Config{
+			Secret: nil,
+			TTL:    15 * time.Minute,
+		})
+
+		assert.ErrorIs(t, err, ErrSecretTooShort)
+		assert.Nil(t, service)
+	})
+
+	t.Run("should return error for zero ttl", func(t *testing.T) {
+		service, err := New(Config{
+			Secret: []byte("test-secret-that-is-at-least-32-bytes"),
+			TTL:    0,
+		})
+
+		assert.ErrorIs(t, err, ErrInvalidTTL)
+		assert.Nil(t, service)
+	})
+
+	t.Run("should return error for negative ttl", func(t *testing.T) {
+		service, err := New(Config{
+			Secret: []byte("test-secret-that-is-at-least-32-bytes"),
+			TTL:    -time.Minute,
+		})
+
+		assert.ErrorIs(t, err, ErrInvalidTTL)
+		assert.Nil(t, service)
 	})
 }
 
 func TestGenerate(t *testing.T) {
 	t.Run("should generate valid token", func(t *testing.T) {
-		service := New(Config{
-			Secret: []byte("test-secret"),
-			TTL:    15 * time.Minute,
-		})
-
+		service, err := New(Config{Secret: []byte("test-secret-that-is-at-least-32-bytes"), TTL: 15 * time.Minute})
+		require.NoError(t, err)
 		userID := uuid.New()
 
 		token, err := service.Generate(userID)
@@ -47,10 +92,8 @@ func TestGenerate(t *testing.T) {
 	})
 
 	t.Run("should generate different tokens for different users", func(t *testing.T) {
-		service := New(Config{
-			Secret: []byte("test-secret"),
-			TTL:    15 * time.Minute,
-		})
+		service, err := New(Config{Secret: []byte("test-secret-that-is-at-least-32-bytes"), TTL: 15 * time.Minute})
+		require.NoError(t, err)
 
 		token1, err := service.Generate(uuid.New())
 		require.NoError(t, err)
@@ -62,47 +105,36 @@ func TestGenerate(t *testing.T) {
 	})
 
 	t.Run("should generate token with correct claims", func(t *testing.T) {
-		service := New(Config{
-			Secret: []byte("test-secret"),
-			TTL:    15 * time.Minute,
-		})
-
+		service, err := New(Config{Secret: []byte("test-secret-that-is-at-least-32-bytes"), TTL: 15 * time.Minute})
+		require.NoError(t, err)
 		userID := uuid.New()
 		before := time.Now()
 
 		tokenString, err := service.Generate(userID)
-
 		require.NoError(t, err)
 
+		claims := &jwt.RegisteredClaims{}
 		token, err := jwt.ParseWithClaims(
 			tokenString,
-			&сlaims{},
+			claims,
 			func(token *jwt.Token) (any, error) {
-				return service.secret, nil
+				return []byte("test-secret-that-is-at-least-32-bytes"), nil
 			},
 		)
 
 		require.NoError(t, err)
 		require.True(t, token.Valid)
-
-		claims, ok := token.Claims.(*сlaims)
-		require.True(t, ok)
-
+		assert.Equal(t, jwt.SigningMethodHS256, token.Method)
 		assert.Equal(t, userID.String(), claims.Subject)
 		assert.WithinDuration(t, before, claims.IssuedAt.Time, time.Second)
-		assert.WithinDuration(t, before.Add(service.ttl), claims.ExpiresAt.Time, time.Second)
+		assert.WithinDuration(t, before.Add(15*time.Minute), claims.ExpiresAt.Time, time.Second)
 	})
 }
 
 func TestParse(t *testing.T) {
-	secret := []byte("test-secret")
-
 	t.Run("should parse valid token", func(t *testing.T) {
-		service := New(Config{
-			Secret: secret,
-			TTL:    15 * time.Minute,
-		})
-
+		service, err := New(Config{Secret: []byte("test-secret-that-is-at-least-32-bytes"), TTL: 15 * time.Minute})
+		require.NoError(t, err)
 		userID := uuid.New()
 
 		token, err := service.Generate(userID)
@@ -115,10 +147,8 @@ func TestParse(t *testing.T) {
 	})
 
 	t.Run("should return error for invalid token", func(t *testing.T) {
-		service := New(Config{
-			Secret: secret,
-			TTL:    15 * time.Minute,
-		})
+		service, err := New(Config{Secret: []byte("test-secret-that-is-at-least-32-bytes"), TTL: 15 * time.Minute})
+		require.NoError(t, err)
 
 		userID, err := service.Parse("invalid-token")
 
@@ -127,10 +157,8 @@ func TestParse(t *testing.T) {
 	})
 
 	t.Run("should return error for empty token", func(t *testing.T) {
-		service := New(Config{
-			Secret: secret,
-			TTL:    15 * time.Minute,
-		})
+		service, err := New(Config{Secret: []byte("test-secret-that-is-at-least-32-bytes"), TTL: 15 * time.Minute})
+		require.NoError(t, err)
 
 		userID, err := service.Parse("")
 
@@ -139,12 +167,12 @@ func TestParse(t *testing.T) {
 	})
 
 	t.Run("should return error for expired token", func(t *testing.T) {
-		service := New(Config{
-			Secret: secret,
-			TTL:    -time.Minute,
-		})
-
-		token, err := service.Generate(uuid.New())
+		service, err := New(Config{Secret: []byte("test-secret-that-is-at-least-32-bytes"), TTL: 15 * time.Minute})
+		require.NoError(t, err)
+		token, err := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.RegisteredClaims{
+			Subject:   uuid.NewString(),
+			ExpiresAt: jwt.NewNumericDate(time.Now().Add(-time.Minute)),
+		}).SignedString([]byte("test-secret-that-is-at-least-32-bytes"))
 		require.NoError(t, err)
 
 		userID, err := service.Parse(token)
@@ -154,15 +182,10 @@ func TestParse(t *testing.T) {
 	})
 
 	t.Run("should return error for token signed with another secret", func(t *testing.T) {
-		service := New(Config{
-			Secret: []byte("another-secret"),
-			TTL:    15 * time.Minute,
-		})
-
-		issuer := New(Config{
-			Secret: secret,
-			TTL:    15 * time.Minute,
-		})
+		issuer, err := New(Config{Secret: []byte("test-secret-that-is-at-least-32-bytes"), TTL: 15 * time.Minute})
+		require.NoError(t, err)
+		service, err := New(Config{Secret: []byte("another-secret-that-is-at-least-32-bytes"), TTL: 15 * time.Minute})
+		require.NoError(t, err)
 
 		token, err := issuer.Generate(uuid.New())
 		require.NoError(t, err)
@@ -174,59 +197,44 @@ func TestParse(t *testing.T) {
 	})
 
 	t.Run("should return error for token signed with unsupported algorithm", func(t *testing.T) {
-		service := New(Config{
-			Secret: secret,
-			TTL:    15 * time.Minute,
-		})
-
-		token := jwt.NewWithClaims(jwt.SigningMethodHS384, jwt.RegisteredClaims{
+		service, err := New(Config{Secret: []byte("test-secret-that-is-at-least-32-bytes"), TTL: 15 * time.Minute})
+		require.NoError(t, err)
+		token, err := jwt.NewWithClaims(jwt.SigningMethodHS384, jwt.RegisteredClaims{
 			Subject:   uuid.NewString(),
 			ExpiresAt: jwt.NewNumericDate(time.Now().Add(time.Hour)),
-		})
-
-		tokenString, err := token.SignedString(secret)
+		}).SignedString([]byte("test-secret-that-is-at-least-32-bytes"))
 		require.NoError(t, err)
 
-		userID, err := service.Parse(tokenString)
+		userID, err := service.Parse(token)
 
 		assert.ErrorIs(t, err, ErrInvalidToken)
 		assert.Equal(t, uuid.Nil, userID)
 	})
 
 	t.Run("should return error for token without expiration", func(t *testing.T) {
-		service := New(Config{
-			Secret: secret,
-			TTL:    15 * time.Minute,
-		})
-
-		token := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.RegisteredClaims{
+		service, err := New(Config{Secret: []byte("test-secret-that-is-at-least-32-bytes"), TTL: 15 * time.Minute})
+		require.NoError(t, err)
+		token, err := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.RegisteredClaims{
 			Subject: uuid.NewString(),
-		})
-
-		tokenString, err := token.SignedString(secret)
+		}).SignedString([]byte("test-secret-that-is-at-least-32-bytes"))
 		require.NoError(t, err)
 
-		userID, err := service.Parse(tokenString)
+		userID, err := service.Parse(token)
 
 		assert.ErrorIs(t, err, ErrInvalidToken)
 		assert.Equal(t, uuid.Nil, userID)
 	})
 
 	t.Run("should return error for invalid UUID in subject", func(t *testing.T) {
-		service := New(Config{
-			Secret: secret,
-			TTL:    15 * time.Minute,
-		})
-
-		token := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.RegisteredClaims{
+		service, err := New(Config{Secret: []byte("test-secret-that-is-at-least-32-bytes"), TTL: 15 * time.Minute})
+		require.NoError(t, err)
+		token, err := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.RegisteredClaims{
 			Subject:   "invalid-uuid",
 			ExpiresAt: jwt.NewNumericDate(time.Now().Add(time.Hour)),
-		})
-
-		tokenString, err := token.SignedString(secret)
+		}).SignedString([]byte("test-secret-that-is-at-least-32-bytes"))
 		require.NoError(t, err)
 
-		userID, err := service.Parse(tokenString)
+		userID, err := service.Parse(token)
 
 		assert.ErrorIs(t, err, ErrInvalidToken)
 		assert.Equal(t, uuid.Nil, userID)

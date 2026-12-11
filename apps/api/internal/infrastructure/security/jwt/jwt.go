@@ -8,7 +8,11 @@ import (
 	"github.com/google/uuid"
 )
 
-var ErrInvalidToken = errors.New("invalid token")
+var (
+	ErrSecretTooShort = errors.New("jwt secret must be at least 32 bytes")
+	ErrInvalidTTL     = errors.New("jwt ttl must be positive")
+	ErrInvalidToken   = errors.New("invalid token")
+)
 
 type Config struct {
 	Secret []byte
@@ -24,11 +28,19 @@ type сlaims struct {
 	jwt.RegisteredClaims
 }
 
-func New(cfg Config) *Service {
+func New(cfg Config) (*Service, error) {
+	if len(cfg.Secret) < 32 {
+		return nil, ErrSecretTooShort
+	}
+
+	if cfg.TTL <= 0 {
+		return nil, ErrInvalidTTL
+	}
+
 	return &Service{
 		secret: cfg.Secret,
 		ttl:    cfg.TTL,
-	}
+	}, nil
 }
 
 func (s *Service) Generate(userID uuid.UUID) (string, error) {
