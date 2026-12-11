@@ -8,115 +8,136 @@ package sqlc
 import (
 	"context"
 	"database/sql"
+	"time"
 )
 
 const createUser = `-- name: CreateUser :execresult
-INSERT INTO users (name, email)
-VALUES (?, ?)
+INSERT INTO
+	users (name, email, password_hash)
+VALUES
+	(?, ?, ?)
 `
 
 type CreateUserParams struct {
-	Name  string `json:"name"`
-	Email string `json:"email"`
+	Name         string `json:"name"`
+	Email        string `json:"email"`
+	PasswordHash string `json:"password_hash"`
 }
 
 func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (sql.Result, error) {
-	return q.db.ExecContext(ctx, createUser, arg.Name, arg.Email)
+	return q.db.ExecContext(ctx, createUser, arg.Name, arg.Email, arg.PasswordHash)
 }
 
 const getUser = `-- name: GetUser :one
-SELECT id, name, email, created_at, updated_at, deleted_at
-FROM users
-WHERE id = ?
-  AND deleted_at IS NULL
+SELECT
+	id,
+	name,
+	email,
+	email_verified_at,
+	created_at,
+	updated_at
+FROM
+	users
+WHERE
+	id = ?
+	AND deleted_at is null
 `
 
-func (q *Queries) GetUser(ctx context.Context, id string) (User, error) {
+type GetUserRow struct {
+	ID              []byte       `json:"id"`
+	Name            string       `json:"name"`
+	Email           string       `json:"email"`
+	EmailVerifiedAt sql.NullTime `json:"email_verified_at"`
+	CreatedAt       time.Time    `json:"created_at"`
+	UpdatedAt       time.Time    `json:"updated_at"`
+}
+
+func (q *Queries) GetUser(ctx context.Context, id []byte) (GetUserRow, error) {
 	row := q.db.QueryRowContext(ctx, getUser, id)
-	var i User
+	var i GetUserRow
 	err := row.Scan(
 		&i.ID,
 		&i.Name,
 		&i.Email,
+		&i.EmailVerifiedAt,
 		&i.CreatedAt,
 		&i.UpdatedAt,
-		&i.DeletedAt,
 	)
 	return i, err
 }
 
 const getUserByEmail = `-- name: GetUserByEmail :one
-SELECT id, name, email, created_at, updated_at, deleted_at
-FROM users
-WHERE email = ?
-  AND deleted_at IS NULL
+SELECT
+	id,
+	password_hash
+FROM
+	users
+WHERE
+	email = ?
+	AND deleted_at is null
 `
 
-func (q *Queries) GetUserByEmail(ctx context.Context, email string) (User, error) {
+type GetUserByEmailRow struct {
+	ID           []byte `json:"id"`
+	PasswordHash string `json:"password_hash"`
+}
+
+func (q *Queries) GetUserByEmail(ctx context.Context, email string) (GetUserByEmailRow, error) {
 	row := q.db.QueryRowContext(ctx, getUserByEmail, email)
-	var i User
-	err := row.Scan(
-		&i.ID,
-		&i.Name,
-		&i.Email,
-		&i.CreatedAt,
-		&i.UpdatedAt,
-		&i.DeletedAt,
-	)
+	var i GetUserByEmailRow
+	err := row.Scan(&i.ID, &i.PasswordHash)
 	return i, err
 }
 
-const listUsers = `-- name: ListUsers :many
-SELECT id, name, email, created_at, updated_at, deleted_at
-FROM users
-WHERE deleted_at IS NULL
-ORDER BY created_at
-`
-
-func (q *Queries) ListUsers(ctx context.Context) ([]User, error) {
-	rows, err := q.db.QueryContext(ctx, listUsers)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	var items []User
-	for rows.Next() {
-		var i User
-		if err := rows.Scan(
-			&i.ID,
-			&i.Name,
-			&i.Email,
-			&i.CreatedAt,
-			&i.UpdatedAt,
-			&i.DeletedAt,
-		); err != nil {
-			return nil, err
-		}
-		items = append(items, i)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
-	}
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-	return items, nil
-}
-
-const updateUser = `-- name: UpdateUser :execresult
+const updateUser = `-- name: UpdateUser :exec
 UPDATE users
-SET name = ?,
-    email = ?
-WHERE id = ?
-  AND deleted_at IS NULL
+SET
+	name = ?
+WHERE
+	id = ?
+	AND deleted_at is null
 `
 
 type UpdateUserParams struct {
-	Name  string `json:"name"`
-	Email string `json:"email"`
-	ID    string `json:"id"`
+	Name string `json:"name"`
+	ID   []byte `json:"id"`
 }
 
-func (q *Queries) UpdateUser(ctx context.Context, arg UpdateUserParams) (sql.Result, error) {
-	return q.db.ExecContext(ctx, updateUser, arg.Name, arg.Email, arg.ID)
+func (q *Queries) UpdateUser(ctx context.Context, arg UpdateUserParams) error {
+	_, err := q.db.ExecContext(ctx, updateUser, arg.Name, arg.ID)
+	return err
+}
+
+const updateUserPassword = `-- name: UpdateUserPassword :exec
+UPDATE users
+SET
+	password_hash = ?
+WHERE
+	id = ?
+	AND deleted_at is null
+`
+
+type UpdateUserPasswordParams struct {
+	PasswordHash string `json:"password_hash"`
+	ID           []byte `json:"id"`
+}
+
+func (q *Queries) UpdateUserPassword(ctx context.Context, arg UpdateUserPasswordParams) error {
+	_, err := q.db.ExecContext(ctx, updateUserPassword, arg.PasswordHash, arg.ID)
+	return err
+}
+
+const verifyUserEmail = `-- name: VerifyUserEmail :exec
+UPDATE users
+SET
+	email_verified_at = current_timestamp
+WHERE
+	id = ?
+	AND email_verified_at is null
+	AND deleted_at is null
+`
+
+func (q *Queries) VerifyUserEmail(ctx context.Context, id []byte) error {
+	_, err := q.db.ExecContext(ctx, verifyUserEmail, id)
+	return err
 }

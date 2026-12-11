@@ -1,12 +1,12 @@
 package main
 
 import (
-	"fmt"
+	"errors"
 	"log"
 	"net/http"
 
-	"github.com/gin-gonic/gin"
 	"github.com/nazariyholovach/mellow/apps/api/cfg/env"
+	"github.com/nazariyholovach/mellow/apps/api/internal/app"
 )
 
 func main() {
@@ -15,18 +15,12 @@ func main() {
 		log.Fatal(err)
 	}
 
-	router := gin.Default()
+	app, err := app.New(cfg)
+	if err != nil {
+		log.Fatal(err)
+	}
 
-	// Health check
-	router.GET("/health", func(c *gin.Context) {
-		c.JSON(http.StatusOK, gin.H{
-			"status": "ok",
-		})
-	})
-
-	log.Printf("🚀 API running at http://localhost:%d", cfg.Port)
-
-	if err := router.Run(fmt.Sprintf(":%d", cfg.Port)); err != nil {
+	if err := app.Run(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 		log.Fatal(err)
 	}
 }
