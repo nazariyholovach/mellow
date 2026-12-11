@@ -1,0 +1,31 @@
+name: API Security
+
+on:
+  pull_request:
+    paths:
+      - 'apps/api/**'
+      - '.github/workflows/api-security.yml'
+  schedule:
+    # Every Saturday at 06:00 UTC (minute hour day-of-month month day-of-week)
+    - cron: '0 6 * * 6'
+
+concurrency:
+  group: api-security-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  govulncheck:
+    name: 🛡️ Govulncheck
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: golang/govulncheck-action@v1
+        with:
+          go-version-file: apps/api/go.mod
+          cache-dependency-path: apps/api/go.sum
+          go-package: ./...
+          work-dir: apps/api
+      - run: echo "✅ No known vulnerabilities reached"
