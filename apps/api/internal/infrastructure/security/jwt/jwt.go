@@ -10,7 +10,7 @@ import (
 
 var (
 	ErrSecretTooShort = errors.New("jwt secret must be at least 32 bytes")
-	ErrInvalidTTL     = errors.New("jwt ttl must be positive")
+	ErrInvalidTTL     = errors.New("jwt ttl must be at least 1s")
 	ErrInvalidToken   = errors.New("invalid token")
 )
 
@@ -33,7 +33,7 @@ func New(cfg Config) (*Service, error) {
 		return nil, ErrSecretTooShort
 	}
 
-	if cfg.TTL <= 0 {
+	if cfg.TTL < time.Second {
 		return nil, ErrInvalidTTL
 	}
 

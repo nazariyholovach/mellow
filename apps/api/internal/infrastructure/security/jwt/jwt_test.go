@@ -87,6 +87,16 @@ func TestNew(t *testing.T) {
 		assert.ErrorIs(t, err, ErrInvalidTTL)
 		assert.Nil(t, service)
 	})
+
+	t.Run("should return error for subsecond ttl", func(t *testing.T) {
+		cfg := validConfig()
+		cfg.TTL = 500 * time.Millisecond
+
+		service, err := New(cfg)
+
+		assert.ErrorIs(t, err, ErrInvalidTTL)
+		assert.Nil(t, service)
+	})
 }
 
 func TestGenerate(t *testing.T) {
