@@ -5,6 +5,9 @@ updates:
     directory: /apps/api
     schedule:
       interval: weekly
+    labels: [deps]
+    commit-message:
+      prefix: '[deps] '
     groups:
       go-minor-patch:
         update-types: [minor, patch]
@@ -13,6 +16,9 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    labels: [deps]
+    commit-message:
+      prefix: '[deps] '
     groups:
       npm-minor-patch:
         update-types: [minor, patch]
@@ -21,6 +27,9 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    labels: [deps]
+    commit-message:
+      prefix: '[deps] '
     groups:
       actions:
         patterns: ['*']
