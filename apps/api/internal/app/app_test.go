@@ -53,6 +53,7 @@ func TestHealth(t *testing.T) {
 		app.srv.Handler.ServeHTTP(recorder, httptest.NewRequest(http.MethodGet, "/health", nil))
 
 		assert.Equal(t, http.StatusOK, recorder.Code)
+		assert.Equal(t, "application/json", recorder.Header().Get("Content-Type"))
 		assert.JSONEq(t, `{"status":"ok"}`, recorder.Body.String())
 	})
 
