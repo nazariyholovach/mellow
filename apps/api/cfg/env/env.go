@@ -46,5 +46,5 @@ func Load() (Config, error) {
 		return Config{}, fmt.Errorf("load environment configuration: %w", err)
 	}
 
-	return cfg, err
+	return cfg, nil
 }
