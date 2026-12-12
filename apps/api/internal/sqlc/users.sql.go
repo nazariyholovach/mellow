@@ -7,15 +7,18 @@ package sqlc
 
 import (
 	"context"
-	"database/sql"
 	"time"
+
+	"github.com/google/uuid"
 )
 
-const createUser = `-- name: CreateUser :execresult
+const createUser = `-- name: CreateUser :one
 INSERT INTO
 	users (name, email, password_hash)
 VALUES
-	(?, ?, ?)
+	($1, $2, $3)
+RETURNING
+	id
 `
 
 type CreateUserParams struct {
@@ -24,8 +27,11 @@ type CreateUserParams struct {
 	PasswordHash string `json:"password_hash"`
 }
 
-func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (sql.Result, error) {
-	return q.db.ExecContext(ctx, createUser, arg.Name, arg.Email, arg.PasswordHash)
+func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (uuid.UUID, error) {
+	row := q.db.QueryRow(ctx, createUser, arg.Name, arg.Email, arg.PasswordHash)
+	var id uuid.UUID
+	err := row.Scan(&id)
+	return id, err
 }
 
 const getUser = `-- name: GetUser :one
@@ -39,21 +45,21 @@ SELECT
 FROM
 	users
 WHERE
-	id = ?
-	AND deleted_at is null
+	id = $1
+	AND deleted_at IS NULL
 `
 
 type GetUserRow struct {
-	ID              []byte       `json:"id"`
-	Name            string       `json:"name"`
-	Email           string       `json:"email"`
-	EmailVerifiedAt sql.NullTime `json:"email_verified_at"`
-	CreatedAt       time.Time    `json:"created_at"`
-	UpdatedAt       time.Time    `json:"updated_at"`
+	ID              uuid.UUID  `json:"id"`
+	Name            string     `json:"name"`
+	Email           string     `json:"email"`
+	EmailVerifiedAt *time.Time `json:"email_verified_at"`
+	CreatedAt       time.Time  `json:"created_at"`
+	UpdatedAt       time.Time  `json:"updated_at"`
 }
 
-func (q *Queries) GetUser(ctx context.Context, id []byte) (GetUserRow, error) {
-	row := q.db.QueryRowContext(ctx, getUser, id)
+func (q *Queries) GetUser(ctx context.Context, id uuid.UUID) (GetUserRow, error) {
+	row := q.db.QueryRow(ctx, getUser, id)
 	var i GetUserRow
 	err := row.Scan(
 		&i.ID,
@@ -73,17 +79,17 @@ SELECT
 FROM
 	users
 WHERE
-	email = ?
-	AND deleted_at is null
+	email = $1
+	AND deleted_at IS NULL
 `
 
 type GetUserByEmailRow struct {
-	ID           []byte `json:"id"`
-	PasswordHash string `json:"password_hash"`
+	ID           uuid.UUID `json:"id"`
+	PasswordHash string    `json:"password_hash"`
 }
 
 func (q *Queries) GetUserByEmail(ctx context.Context, email string) (GetUserByEmailRow, error) {
-	row := q.db.QueryRowContext(ctx, getUserByEmail, email)
+	row := q.db.QueryRow(ctx, getUserByEmail, email)
 	var i GetUserByEmailRow
 	err := row.Scan(&i.ID, &i.PasswordHash)
 	return i, err
@@ -92,52 +98,55 @@ func (q *Queries) GetUserByEmail(ctx context.Context, email string) (GetUserByEm
 const updateUser = `-- name: UpdateUser :exec
 UPDATE users
 SET
-	name = ?
+	name = $1,
+	updated_at = NOW()
 WHERE
-	id = ?
-	AND deleted_at is null
+	id = $2
+	AND deleted_at IS NULL
 `
 
 type UpdateUserParams struct {
-	Name string `json:"name"`
-	ID   []byte `json:"id"`
+	Name string    `json:"name"`
+	ID   uuid.UUID `json:"id"`
 }
 
 func (q *Queries) UpdateUser(ctx context.Context, arg UpdateUserParams) error {
-	_, err := q.db.ExecContext(ctx, updateUser, arg.Name, arg.ID)
+	_, err := q.db.Exec(ctx, updateUser, arg.Name, arg.ID)
 	return err
 }
 
 const updateUserPassword = `-- name: UpdateUserPassword :exec
 UPDATE users
 SET
-	password_hash = ?
+	password_hash = $1,
+	updated_at = NOW()
 WHERE
-	id = ?
-	AND deleted_at is null
+	id = $2
+	AND deleted_at IS NULL
 `
 
 type UpdateUserPasswordParams struct {
-	PasswordHash string `json:"password_hash"`
-	ID           []byte `json:"id"`
+	PasswordHash string    `json:"password_hash"`
+	ID           uuid.UUID `json:"id"`
 }
 
 func (q *Queries) UpdateUserPassword(ctx context.Context, arg UpdateUserPasswordParams) error {
-	_, err := q.db.ExecContext(ctx, updateUserPassword, arg.PasswordHash, arg.ID)
+	_, err := q.db.Exec(ctx, updateUserPassword, arg.PasswordHash, arg.ID)
 	return err
 }
 
 const verifyUserEmail = `-- name: VerifyUserEmail :exec
 UPDATE users
 SET
-	email_verified_at = current_timestamp
+	email_verified_at = NOW(),
+	updated_at = NOW()
 WHERE
-	id = ?
-	AND email_verified_at is null
-	AND deleted_at is null
+	id = $1
+	AND email_verified_at IS NULL
+	AND deleted_at IS NULL
 `
 
-func (q *Queries) VerifyUserEmail(ctx context.Context, id []byte) error {
-	_, err := q.db.ExecContext(ctx, verifyUserEmail, id)
+func (q *Queries) VerifyUserEmail(ctx context.Context, id uuid.UUID) error {
+	_, err := q.db.Exec(ctx, verifyUserEmail, id)
 	return err
 }

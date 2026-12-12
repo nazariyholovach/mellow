@@ -8,34 +8,36 @@ package sqlc
 import (
 	"context"
 	"time"
+
+	"github.com/google/uuid"
 )
 
 const createEmailVerification = `-- name: CreateEmailVerification :exec
 INSERT INTO
 	email_verifications (user_id, code_hash, expires_at)
 VALUES
-	(?, ?, ?)
+	($1, $2, $3)
 `
 
 type CreateEmailVerificationParams struct {
-	UserID    []byte    `json:"user_id"`
+	UserID    uuid.UUID `json:"user_id"`
 	CodeHash  []byte    `json:"code_hash"`
 	ExpiresAt time.Time `json:"expires_at"`
 }
 
 func (q *Queries) CreateEmailVerification(ctx context.Context, arg CreateEmailVerificationParams) error {
-	_, err := q.db.ExecContext(ctx, createEmailVerification, arg.UserID, arg.CodeHash, arg.ExpiresAt)
+	_, err := q.db.Exec(ctx, createEmailVerification, arg.UserID, arg.CodeHash, arg.ExpiresAt)
 	return err
 }
 
 const deleteEmailVerification = `-- name: DeleteEmailVerification :exec
 DELETE FROM email_verifications
 WHERE
-	user_id = ?
+	user_id = $1
 `
 
-func (q *Queries) DeleteEmailVerification(ctx context.Context, userID []byte) error {
-	_, err := q.db.ExecContext(ctx, deleteEmailVerification, userID)
+func (q *Queries) DeleteEmailVerification(ctx context.Context, userID uuid.UUID) error {
+	_, err := q.db.Exec(ctx, deleteEmailVerification, userID)
 	return err
 }
 
@@ -51,21 +53,21 @@ SELECT
 FROM
 	email_verifications
 WHERE
-	user_id = ?
+	user_id = $1
 `
 
 type GetEmailVerificationRow struct {
-	ID          []byte    `json:"id"`
-	UserID      []byte    `json:"user_id"`
+	ID          uuid.UUID `json:"id"`
+	UserID      uuid.UUID `json:"user_id"`
 	CodeHash    []byte    `json:"code_hash"`
-	Attempts    uint16    `json:"attempts"`
-	ResendCount uint16    `json:"resend_count"`
+	Attempts    int16     `json:"attempts"`
+	ResendCount int16     `json:"resend_count"`
 	LastSentAt  time.Time `json:"last_sent_at"`
 	ExpiresAt   time.Time `json:"expires_at"`
 }
 
-func (q *Queries) GetEmailVerification(ctx context.Context, userID []byte) (GetEmailVerificationRow, error) {
-	row := q.db.QueryRowContext(ctx, getEmailVerification, userID)
+func (q *Queries) GetEmailVerification(ctx context.Context, userID uuid.UUID) (GetEmailVerificationRow, error) {
+	row := q.db.QueryRow(ctx, getEmailVerification, userID)
 	var i GetEmailVerificationRow
 	err := row.Scan(
 		&i.ID,
@@ -84,34 +86,34 @@ UPDATE email_verifications
 SET
 	attempts = attempts + 1
 WHERE
-	user_id = ?
+	user_id = $1
 	AND attempts < 5
 `
 
-func (q *Queries) IncrementEmailVerificationAttempts(ctx context.Context, userID []byte) error {
-	_, err := q.db.ExecContext(ctx, incrementEmailVerificationAttempts, userID)
+func (q *Queries) IncrementEmailVerificationAttempts(ctx context.Context, userID uuid.UUID) error {
+	_, err := q.db.Exec(ctx, incrementEmailVerificationAttempts, userID)
 	return err
 }
 
 const updateEmailVerificationCode = `-- name: UpdateEmailVerificationCode :exec
 UPDATE email_verifications
 SET
-	code_hash = ?,
+	code_hash = $1,
 	attempts = 0,
 	resend_count = resend_count + 1,
-	last_sent_at = current_timestamp,
-	expires_at = ?
+	last_sent_at = NOW(),
+	expires_at = $2
 WHERE
-	user_id = ?
+	user_id = $3
 `
 
 type UpdateEmailVerificationCodeParams struct {
 	CodeHash  []byte    `json:"code_hash"`
 	ExpiresAt time.Time `json:"expires_at"`
-	UserID    []byte    `json:"user_id"`
+	UserID    uuid.UUID `json:"user_id"`
 }
 
 func (q *Queries) UpdateEmailVerificationCode(ctx context.Context, arg UpdateEmailVerificationCodeParams) error {
-	_, err := q.db.ExecContext(ctx, updateEmailVerificationCode, arg.CodeHash, arg.ExpiresAt, arg.UserID)
+	_, err := q.db.Exec(ctx, updateEmailVerificationCode, arg.CodeHash, arg.ExpiresAt, arg.UserID)
 	return err
 }

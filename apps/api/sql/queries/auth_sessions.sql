@@ -5,34 +5,34 @@ SELECT
 FROM
 	auth_sessions
 WHERE
-	refresh_token_hash = ?
-	AND revoked_at is null
-	AND expires_at > current_timestamp;
+	refresh_token_hash = $1
+	AND revoked_at IS NULL
+	AND expires_at > NOW();
 
 
 -- name: CreateAuthSession :exec
 INSERT INTO
 	auth_sessions (user_id, refresh_token_hash, expires_at)
 VALUES
-	(?, ?, ?);
+	($1, $2, $3);
 
 
 -- name: UpdateAuthSessionRefreshToken :exec
 UPDATE auth_sessions
 SET
-	refresh_token_hash = ?,
-	expires_at = ?
+	refresh_token_hash = $1,
+	expires_at = $2
 WHERE
-	id = ?
-	AND refresh_token_hash = ?
-	AND revoked_at is null
-	AND expires_at > current_timestamp;
+	id = $3
+	AND refresh_token_hash = $4
+	AND revoked_at IS NULL
+	AND expires_at > NOW();
 
 
 -- name: RevokeAuthSession :exec
 UPDATE auth_sessions
 SET
-	revoked_at = current_timestamp
+	revoked_at = NOW()
 WHERE
-	id = ?
-	AND revoked_at is null;
+	id = $1
+	AND revoked_at IS NULL;

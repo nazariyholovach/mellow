@@ -1,7 +1,2 @@
-h1:mRUk+JMlkzga+O2tiFSEuGGyFK6h/68VecL2z/qZENg=
-20261202201346_create_users_table.sql h1:ibQ6FJOb1tdTnb/LPAJtNdxhBwd22kQPNCP8bfRtoak=
-20261203210737_add_email_verified_at.sql h1:3Vr6pYkroJeFLRnOifyBtlrkk6U/9wMSaFxDl7U2M9k=
-20261203211107_create_email_verifications_table.sql h1:2iYeuZZCuwmzkb0ZXfcjAY+HE/8PA49w0jb1THhQL+I=
-20261203212732_change_uuid_to_binary16.sql h1:2Y2jS2N90Zsk3J6iMTChUwdsWTqrNNp5FaRGoys9NPo=
-20261203214201_change_code_hash_to_binary32.sql h1:OlM7ckPENjom/3Z0Ajk5Wl/JLQupikb//uwyAkTJXJ8=
-20261203215345_create_auth_sessions_table.sql h1:bLNzMUYxiBgN9y4ZSpIw/bk5shH8N8V1bLuUdugxHik=
+h1:oYCJrdnlK98wIFsqMbbvjAP2DtS0THggdrbVxfZYKKs=
+20261212173123_create_initial_schema.sql h1:fhtzaBMcPUyjkmTaN7zHilp4W4p4/MaJUhA03e7gYEw=
