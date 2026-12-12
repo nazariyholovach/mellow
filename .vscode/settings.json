@@ -10,6 +10,15 @@
 		"**/pnpm-lock.yaml": true
 	},
 
+	"explorer.fileNesting.enabled": true,
+	"explorer.fileNesting.patterns": {
+		"*.go": "${capture}_test.go",
+		"ports.go": "${capture}_test.go, mocks_test.go",
+		"package.json": "pnpm-workspace.yaml, .prettierrc.json, .prettierignore",
+		".env.example": ".env",
+		".gitignore": ".dockerignore"
+	},
+
 	"editor.formatOnSave": true,
 
 	"[go]": {
