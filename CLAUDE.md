@@ -5,11 +5,11 @@ by drawing it.
 
 ## Tech stack
 
-| Area     | Stack                                                                |
-| -------- | -------------------------------------------------------------------- |
-| Backend  | Go, Gin, MySQL, sqlc (SQL-to-Go code generation), Atlas (migrations) |
-| Frontend | TypeScript, React, TanStack Query, TanStack Router, Axios, Sass      |
-| Landing  | Next.js, for the server-rendered pages that attract customers        |
+| Area     | Stack                                                                          |
+| -------- | ------------------------------------------------------------------------------ |
+| Backend  | Go, net/http, PostgreSQL, sqlc (SQL-to-Go code generation), Atlas (migrations) |
+| Frontend | TypeScript, React, TanStack Query, TanStack Router, Axios, Sass                |
+| Landing  | Next.js, for the server-rendered pages that attract customers                  |
 
 ## Architecture
 
