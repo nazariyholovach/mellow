@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/nazariyholovach/mellow/apps/api/internal/infra/db/queries"
 )
 
 var ErrConnectionFailed = errors.New("database connection failed")
@@ -15,7 +16,12 @@ type Config struct {
 	URL string
 }
 
-func New(ctx context.Context, cfg Config) (*pgxpool.Pool, error) {
+type Database struct {
+	pool    *pgxpool.Pool
+	queries *queries.Queries
+}
+
+func NewDatabase(ctx context.Context, cfg Config) (*Database, error) {
 	poolCfg, err := pgxpool.ParseConfig(cfg.URL)
 	if err != nil {
 		return nil, fmt.Errorf("parse database config: %w", err)
@@ -43,5 +49,16 @@ func New(ctx context.Context, cfg Config) (*pgxpool.Pool, error) {
 		return nil, fmt.Errorf("%w: %w", ErrConnectionFailed, err)
 	}
 
-	return pool, nil
+	return &Database{
+		pool:    pool,
+		queries: queries.New(pool),
+	}, nil
+}
+
+func (d *Database) Queries() *queries.Queries {
+	return d.queries
+}
+
+func (d *Database) Close() {
+	d.pool.Close()
 }

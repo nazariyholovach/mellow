@@ -8,33 +8,20 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/nazariyholovach/mellow/apps/api/cfg/env"
-	"github.com/nazariyholovach/mellow/apps/api/internal/infrastructure/db"
-	"github.com/nazariyholovach/mellow/apps/api/internal/infrastructure/security/jwt"
 	"golang.org/x/sync/errgroup"
 )
 
 type App struct {
-	srv *http.Server
-	cfg env.Config
-	db  *pgxpool.Pool
+	srv  *http.Server
+	cfg  env.Config
+	deps *dependencies
 }
 
 func New(ctx context.Context, cfg env.Config) (*App, error) {
-	_, err := jwt.New(jwt.Config{
-		Secret: []byte(cfg.JWTSecret),
-		TTL:    cfg.AccessTokenTTL,
-	})
+	deps, err := newDependencies(ctx, cfg)
 	if err != nil {
-		return nil, fmt.Errorf("initialize JWT service: %w", err)
-	}
-
-	database, err := db.New(ctx, db.Config{
-		URL: cfg.DatabaseURL,
-	})
-	if err != nil {
-		return nil, fmt.Errorf("initialize database: %w", err)
+		return nil, fmt.Errorf("initialize dependencies: %w", err)
 	}
 
 	mux := http.NewServeMux()
@@ -51,9 +38,9 @@ func New(ctx context.Context, cfg env.Config) (*App, error) {
 	}
 
 	return &App{
-		srv: &srv,
-		cfg: cfg,
-		db:  database,
+		srv:  &srv,
+		cfg:  cfg,
+		deps: deps,
 	}, nil
 }
 
@@ -86,7 +73,7 @@ func (a *App) Run(ctx context.Context) error {
 }
 
 func (a *App) Close() error {
-	a.db.Close()
+	a.deps.Close()
 
 	return nil
 }

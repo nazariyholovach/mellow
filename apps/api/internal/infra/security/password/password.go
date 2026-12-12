@@ -11,11 +11,21 @@ var (
 	ErrInvalidHash = errors.New("invalid password hash")
 )
 
-func Hash(raw string) (string, error) {
-	return argon2id.CreateHash(raw, argon2id.DefaultParams)
+type Hasher struct {
+	params *argon2id.Params
 }
 
-func Compare(raw, hashed string) error {
+func NewHasher() *Hasher {
+	return &Hasher{
+		params: argon2id.DefaultParams,
+	}
+}
+
+func (h *Hasher) Hash(raw string) (string, error) {
+	return argon2id.CreateHash(raw, h.params)
+}
+
+func (h *Hasher) Compare(raw, hashed string) error {
 	match, err := argon2id.ComparePasswordAndHash(raw, hashed)
 	if err != nil {
 		return ErrInvalidHash

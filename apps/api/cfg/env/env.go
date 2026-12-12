@@ -27,12 +27,12 @@ type Config struct {
 	DatabaseURL string `env:"DATABASE_URL,required,notEmpty"`
 
 	// ─────────────────────────────────────
-	// JWT Authentication
+	// Authentication
 	// ─────────────────────────────────────
 
-	JWTSecret       string        `env:"JWT_SECRET,required,notEmpty"`
-	AccessTokenTTL  time.Duration `env:"ACCESS_TOKEN_TTL" envDefault:"15m"`
-	RefreshTokenTTL time.Duration `env:"REFRESH_TOKEN_TTL" envDefault:"168h"`
+	AccessTokenSecret string        `env:"ACCESS_TOKEN_SECRET,required,notEmpty"`
+	AccessTokenTTL    time.Duration `env:"ACCESS_TOKEN_TTL" envDefault:"15m"`
+	RefreshTokenTTL   time.Duration `env:"REFRESH_TOKEN_TTL" envDefault:"168h"`
 }
 
 func Load() (Config, error) {

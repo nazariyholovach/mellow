@@ -19,7 +19,7 @@ type Config struct {
 	TTL    time.Duration
 }
 
-type Service struct {
+type Issuer struct {
 	secret []byte
 	ttl    time.Duration
 }
@@ -28,7 +28,7 @@ type claims struct {
 	jwt.RegisteredClaims
 }
 
-func New(cfg Config) (*Service, error) {
+func NewIssuer(cfg Config) (*Issuer, error) {
 	if len(cfg.Secret) < 32 {
 		return nil, ErrSecretTooShort
 	}
@@ -37,27 +37,27 @@ func New(cfg Config) (*Service, error) {
 		return nil, ErrInvalidTTL
 	}
 
-	return &Service{
+	return &Issuer{
 		secret: cfg.Secret,
 		ttl:    cfg.TTL,
 	}, nil
 }
 
-func (s *Service) Generate(userID uuid.UUID) (string, error) {
+func (i *Issuer) Generate(userID uuid.UUID) (string, error) {
 	now := time.Now()
 
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims{
 		RegisteredClaims: jwt.RegisteredClaims{
 			Subject:   userID.String(),
 			IssuedAt:  jwt.NewNumericDate(now),
-			ExpiresAt: jwt.NewNumericDate(now.Add(s.ttl)),
+			ExpiresAt: jwt.NewNumericDate(now.Add(i.ttl)),
 		},
 	})
 
-	return token.SignedString(s.secret)
+	return token.SignedString(i.secret)
 }
 
-func (s *Service) Parse(raw string) (uuid.UUID, error) {
+func (i *Issuer) Parse(raw string) (uuid.UUID, error) {
 	token, err := jwt.ParseWithClaims(
 		raw,
 		&claims{},
@@ -66,7 +66,7 @@ func (s *Service) Parse(raw string) (uuid.UUID, error) {
 				return nil, ErrInvalidToken
 			}
 
-			return s.secret, nil
+			return i.secret, nil
 		},
 		jwt.WithExpirationRequired(),
 	)
