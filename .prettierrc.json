@@ -11,7 +11,7 @@
 	"insertFinalNewline": true,
 	"plugins": ["prettier-plugin-sql"],
 
-	"language": "mysql",
+	"language": "postgresql",
 	"keywordCase": "upper",
 	"dataTypeCase": "upper",
 	"functionCase": "upper",

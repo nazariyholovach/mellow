@@ -5,37 +5,38 @@
 package sqlc
 
 import (
-	"database/sql"
 	"time"
+
+	"github.com/google/uuid"
 )
 
 type AuthSession struct {
-	ID               []byte       `json:"id"`
-	UserID           []byte       `json:"user_id"`
-	RefreshTokenHash []byte       `json:"refresh_token_hash"`
-	ExpiresAt        time.Time    `json:"expires_at"`
-	RevokedAt        sql.NullTime `json:"revoked_at"`
-	CreatedAt        time.Time    `json:"created_at"`
+	ID               uuid.UUID  `json:"id"`
+	UserID           uuid.UUID  `json:"user_id"`
+	RefreshTokenHash []byte     `json:"refresh_token_hash"`
+	ExpiresAt        time.Time  `json:"expires_at"`
+	RevokedAt        *time.Time `json:"revoked_at"`
+	CreatedAt        time.Time  `json:"created_at"`
 }
 
 type EmailVerification struct {
-	ID          []byte    `json:"id"`
-	UserID      []byte    `json:"user_id"`
+	ID          uuid.UUID `json:"id"`
+	UserID      uuid.UUID `json:"user_id"`
 	CodeHash    []byte    `json:"code_hash"`
-	Attempts    uint16    `json:"attempts"`
-	ResendCount uint16    `json:"resend_count"`
+	Attempts    int16     `json:"attempts"`
+	ResendCount int16     `json:"resend_count"`
 	LastSentAt  time.Time `json:"last_sent_at"`
 	ExpiresAt   time.Time `json:"expires_at"`
 	CreatedAt   time.Time `json:"created_at"`
 }
 
 type User struct {
-	ID              []byte       `json:"id"`
-	Name            string       `json:"name"`
-	Email           string       `json:"email"`
-	PasswordHash    string       `json:"password_hash"`
-	EmailVerifiedAt sql.NullTime `json:"email_verified_at"`
-	CreatedAt       time.Time    `json:"created_at"`
-	UpdatedAt       time.Time    `json:"updated_at"`
-	DeletedAt       sql.NullTime `json:"deleted_at"`
+	ID              uuid.UUID  `json:"id"`
+	Name            string     `json:"name"`
+	Email           string     `json:"email"`
+	PasswordHash    string     `json:"password_hash"`
+	EmailVerifiedAt *time.Time `json:"email_verified_at"`
+	CreatedAt       time.Time  `json:"created_at"`
+	UpdatedAt       time.Time  `json:"updated_at"`
+	DeletedAt       *time.Time `json:"deleted_at"`
 }

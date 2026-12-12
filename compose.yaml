@@ -13,38 +13,28 @@ services:
     env_file:
       - .env
     depends_on:
-      mysql:
+      database:
         condition: service_healthy
     environment:
-      MYSQL_HOST: mysql
-      MYSQL_PORT: 3306
       APP_ENV: ${APP_ENV:-development}
-      GIN_MODE: debug
-      PORT: ${API_CONTAINER_PORT:-8080}
 
-  mysql:
-    image: mysql:8.4
+  database:
+    image: postgres:18
     restart: unless-stopped
     ports:
-      - '${MYSQL_PORT:-3306}:3306'
+      - '${DATABASE_PORT:-5432}:5432'
     environment:
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
-      MYSQL_DATABASE: ${MYSQL_DATABASE}
-      MYSQL_USER: ${MYSQL_USER}
-      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      POSTGRES_DB: ${DATABASE_NAME}
+      POSTGRES_USER: ${DATABASE_USER}
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD}
     volumes:
-      - mysql_data:/var/lib/mysql
+      - database_data:/var/lib/postgresql
     healthcheck:
-      test:
-        [
-          'CMD-SHELL',
-          'mysql -h 127.0.0.1 -u"$${MYSQL_USER}" -p"$${MYSQL_PASSWORD}" -e "SELECT 1"
-          "$${MYSQL_DATABASE}"',
-        ]
+      test: ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
       interval: 5s
       retries: 10
 
 volumes:
   go_modules:
   go_build_cache:
-  mysql_data:
+  database_data:

@@ -1,7 +1,7 @@
 env "local" {
   url = getenv("ATLAS_DATABASE_URL")
 
-  dev = "docker://mysql/8.4/dev"
+  dev = "docker://postgres/18/dev?search_path=public"
 
   schema {
     src = "file://apps/api/sql/schema.sql"

@@ -9,8 +9,8 @@ SELECT
 FROM
 	users
 WHERE
-	id = ?
-	AND deleted_at is null;
+	id = $1
+	AND deleted_at IS NULL;
 
 
 -- name: GetUserByEmail :one
@@ -20,40 +20,45 @@ SELECT
 FROM
 	users
 WHERE
-	email = ?
-	AND deleted_at is null;
+	email = $1
+	AND deleted_at IS NULL;
 
 
--- name: CreateUser :execresult
+-- name: CreateUser :one
 INSERT INTO
 	users (name, email, password_hash)
 VALUES
-	(?, ?, ?);
+	($1, $2, $3)
+RETURNING
+	id;
 
 
 -- name: UpdateUser :exec
 UPDATE users
 SET
-	name = ?
+	name = $1,
+	updated_at = NOW()
 WHERE
-	id = ?
-	AND deleted_at is null;
+	id = $2
+	AND deleted_at IS NULL;
 
 
 -- name: UpdateUserPassword :exec
 UPDATE users
 SET
-	password_hash = ?
+	password_hash = $1,
+	updated_at = NOW()
 WHERE
-	id = ?
-	AND deleted_at is null;
+	id = $2
+	AND deleted_at IS NULL;
 
 
 -- name: VerifyUserEmail :exec
 UPDATE users
 SET
-	email_verified_at = current_timestamp
+	email_verified_at = NOW(),
+	updated_at = NOW()
 WHERE
-	id = ?
-	AND email_verified_at is null
-	AND deleted_at is null;
+	id = $1
+	AND email_verified_at IS NULL
+	AND deleted_at IS NULL;

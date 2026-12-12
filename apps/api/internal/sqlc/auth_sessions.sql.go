@@ -8,23 +8,25 @@ package sqlc
 import (
 	"context"
 	"time"
+
+	"github.com/google/uuid"
 )
 
 const createAuthSession = `-- name: CreateAuthSession :exec
 INSERT INTO
 	auth_sessions (user_id, refresh_token_hash, expires_at)
 VALUES
-	(?, ?, ?)
+	($1, $2, $3)
 `
 
 type CreateAuthSessionParams struct {
-	UserID           []byte    `json:"user_id"`
+	UserID           uuid.UUID `json:"user_id"`
 	RefreshTokenHash []byte    `json:"refresh_token_hash"`
 	ExpiresAt        time.Time `json:"expires_at"`
 }
 
 func (q *Queries) CreateAuthSession(ctx context.Context, arg CreateAuthSessionParams) error {
-	_, err := q.db.ExecContext(ctx, createAuthSession, arg.UserID, arg.RefreshTokenHash, arg.ExpiresAt)
+	_, err := q.db.Exec(ctx, createAuthSession, arg.UserID, arg.RefreshTokenHash, arg.ExpiresAt)
 	return err
 }
 
@@ -35,18 +37,18 @@ SELECT
 FROM
 	auth_sessions
 WHERE
-	refresh_token_hash = ?
-	AND revoked_at is null
-	AND expires_at > current_timestamp
+	refresh_token_hash = $1
+	AND revoked_at IS NULL
+	AND expires_at > NOW()
 `
 
 type GetAuthSessionByRefreshTokenHashRow struct {
-	ID     []byte `json:"id"`
-	UserID []byte `json:"user_id"`
+	ID     uuid.UUID `json:"id"`
+	UserID uuid.UUID `json:"user_id"`
 }
 
 func (q *Queries) GetAuthSessionByRefreshTokenHash(ctx context.Context, refreshTokenHash []byte) (GetAuthSessionByRefreshTokenHashRow, error) {
-	row := q.db.QueryRowContext(ctx, getAuthSessionByRefreshTokenHash, refreshTokenHash)
+	row := q.db.QueryRow(ctx, getAuthSessionByRefreshTokenHash, refreshTokenHash)
 	var i GetAuthSessionByRefreshTokenHashRow
 	err := row.Scan(&i.ID, &i.UserID)
 	return i, err
@@ -55,38 +57,38 @@ func (q *Queries) GetAuthSessionByRefreshTokenHash(ctx context.Context, refreshT
 const revokeAuthSession = `-- name: RevokeAuthSession :exec
 UPDATE auth_sessions
 SET
-	revoked_at = current_timestamp
+	revoked_at = NOW()
 WHERE
-	id = ?
-	AND revoked_at is null
+	id = $1
+	AND revoked_at IS NULL
 `
 
-func (q *Queries) RevokeAuthSession(ctx context.Context, id []byte) error {
-	_, err := q.db.ExecContext(ctx, revokeAuthSession, id)
+func (q *Queries) RevokeAuthSession(ctx context.Context, id uuid.UUID) error {
+	_, err := q.db.Exec(ctx, revokeAuthSession, id)
 	return err
 }
 
 const updateAuthSessionRefreshToken = `-- name: UpdateAuthSessionRefreshToken :exec
 UPDATE auth_sessions
 SET
-	refresh_token_hash = ?,
-	expires_at = ?
+	refresh_token_hash = $1,
+	expires_at = $2
 WHERE
-	id = ?
-	AND refresh_token_hash = ?
-	AND revoked_at is null
-	AND expires_at > current_timestamp
+	id = $3
+	AND refresh_token_hash = $4
+	AND revoked_at IS NULL
+	AND expires_at > NOW()
 `
 
 type UpdateAuthSessionRefreshTokenParams struct {
 	RefreshTokenHash   []byte    `json:"refresh_token_hash"`
 	ExpiresAt          time.Time `json:"expires_at"`
-	ID                 []byte    `json:"id"`
+	ID                 uuid.UUID `json:"id"`
 	RefreshTokenHash_2 []byte    `json:"refresh_token_hash_2"`
 }
 
 func (q *Queries) UpdateAuthSessionRefreshToken(ctx context.Context, arg UpdateAuthSessionRefreshTokenParams) error {
-	_, err := q.db.ExecContext(ctx, updateAuthSessionRefreshToken,
+	_, err := q.db.Exec(ctx, updateAuthSessionRefreshToken,
 		arg.RefreshTokenHash,
 		arg.ExpiresAt,
 		arg.ID,

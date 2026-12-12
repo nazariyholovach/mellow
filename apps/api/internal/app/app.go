@@ -2,13 +2,13 @@ package app
 
 import (
 	"context"
-	"database/sql"
 	"errors"
 	"fmt"
 	"log"
 	"net/http"
 	"time"
 
+	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/nazariyholovach/mellow/apps/api/cfg/env"
 	"github.com/nazariyholovach/mellow/apps/api/internal/infrastructure/db"
 	"github.com/nazariyholovach/mellow/apps/api/internal/infrastructure/security/jwt"
@@ -18,7 +18,7 @@ import (
 type App struct {
 	srv *http.Server
 	cfg env.Config
-	db  *sql.DB
+	db  *pgxpool.Pool
 }
 
 func New(ctx context.Context, cfg env.Config) (*App, error) {
@@ -31,11 +31,7 @@ func New(ctx context.Context, cfg env.Config) (*App, error) {
 	}
 
 	database, err := db.New(ctx, db.Config{
-		Host:     cfg.MySQLHost,
-		Port:     cfg.MySQLPort,
-		Database: cfg.MySQLDatabase,
-		User:     cfg.MySQLUser,
-		Password: cfg.MySQLPassword,
+		URL: cfg.DatabaseURL,
 	})
 	if err != nil {
 		return nil, fmt.Errorf("initialize database: %w", err)
@@ -90,5 +86,7 @@ func (a *App) Run(ctx context.Context) error {
 }
 
 func (a *App) Close() error {
-	return a.db.Close()
+	a.db.Close()
+
+	return nil
 }

@@ -24,11 +24,7 @@ type Config struct {
 	// Database
 	// ─────────────────────────────────────
 
-	MySQLHost     string `env:"MYSQL_HOST" envDefault:"localhost"`
-	MySQLPort     int    `env:"MYSQL_PORT" envDefault:"3306"`
-	MySQLDatabase string `env:"MYSQL_DATABASE,required,notEmpty"`
-	MySQLUser     string `env:"MYSQL_USER,required,notEmpty"`
-	MySQLPassword string `env:"MYSQL_PASSWORD,required,notEmpty"`
+	DatabaseURL string `env:"DATABASE_URL,required,notEmpty"`
 
 	// ─────────────────────────────────────
 	// JWT Authentication
