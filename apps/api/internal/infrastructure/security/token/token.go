@@ -1,4 +1,4 @@
-package jwt
+package token
 
 import (
 	"errors"
@@ -9,8 +9,8 @@ import (
 )
 
 var (
-	ErrSecretTooShort = errors.New("jwt secret must be at least 32 bytes")
-	ErrInvalidTTL     = errors.New("jwt ttl must be at least 1s")
+	ErrSecretTooShort = errors.New("token secret must be at least 32 bytes")
+	ErrInvalidTTL     = errors.New("token ttl must be at least 1s")
 	ErrInvalidToken   = errors.New("invalid token")
 )
 
@@ -24,7 +24,7 @@ type Service struct {
 	ttl    time.Duration
 }
 
-type сlaims struct {
+type claims struct {
 	jwt.RegisteredClaims
 }
 
@@ -46,7 +46,7 @@ func New(cfg Config) (*Service, error) {
 func (s *Service) Generate(userID uuid.UUID) (string, error) {
 	now := time.Now()
 
-	token := jwt.NewWithClaims(jwt.SigningMethodHS256, сlaims{
+	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims{
 		RegisteredClaims: jwt.RegisteredClaims{
 			Subject:   userID.String(),
 			IssuedAt:  jwt.NewNumericDate(now),
@@ -60,7 +60,7 @@ func (s *Service) Generate(userID uuid.UUID) (string, error) {
 func (s *Service) Parse(raw string) (uuid.UUID, error) {
 	token, err := jwt.ParseWithClaims(
 		raw,
-		&сlaims{},
+		&claims{},
 		func(token *jwt.Token) (any, error) {
 			if token.Method != jwt.SigningMethodHS256 {
 				return nil, ErrInvalidToken
@@ -74,7 +74,7 @@ func (s *Service) Parse(raw string) (uuid.UUID, error) {
 		return uuid.Nil, ErrInvalidToken
 	}
 
-	c, ok := token.Claims.(*сlaims)
+	c, ok := token.Claims.(*claims)
 	if !ok {
 		return uuid.Nil, ErrInvalidToken
 	}
