@@ -13,7 +13,11 @@ type UUID struct {
 	value uuid.UUID
 }
 
-func NewUUID(val string) (UUID, error) {
+func NewUUID(id uuid.UUID) UUID {
+	return UUID{value: id}
+}
+
+func ParseUUID(val string) (UUID, error) {
 	id, err := uuid.Parse(val)
 	if err != nil {
 		return UUID{}, fmt.Errorf("%w: %v", ErrInvalidUUID, err)

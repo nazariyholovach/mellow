@@ -2,42 +2,39 @@ package kernel
 
 import (
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
 
-func TestNewTimestamp(t *testing.T) {
-	t.Run("should create timestamp from valid ISO string", func(t *testing.T) {
-		val := "2026-12-10T12:30:00Z"
-
-		timestamp, err := NewTimestamp(val)
+func TestParseTimestamp(t *testing.T) {
+	t.Run("should parse timestamp from valid ISO string", func(t *testing.T) {
+		timestamp, err := ParseTimestamp("2026-12-10T12:30:00Z")
 
 		require.NoError(t, err)
-		assert.Equal(t, val, timestamp.String())
+		assert.Equal(t, "2026-12-10T12:30:00.000Z", timestamp.String())
 	})
 
-	t.Run("should keep fractional seconds", func(t *testing.T) {
-		val := "2026-12-10T12:30:00.123456Z"
-
-		timestamp, err := NewTimestamp(val)
+	t.Run("should format fractional seconds as milliseconds", func(t *testing.T) {
+		timestamp, err := ParseTimestamp("2026-12-10T12:30:00.123456Z")
 
 		require.NoError(t, err)
-		assert.Equal(t, val, timestamp.String())
+		assert.Equal(t, "2026-12-10T12:30:00.123Z", timestamp.String())
 	})
 
 	t.Run("should convert time zone offset to UTC", func(t *testing.T) {
-		timestamp, err := NewTimestamp("2026-12-10T14:30:00+02:00")
+		timestamp, err := ParseTimestamp("2026-12-10T14:30:00+02:00")
 
 		require.NoError(t, err)
-		assert.Equal(t, "2026-12-10T12:30:00Z", timestamp.String())
+		assert.Equal(t, "2026-12-10T12:30:00.000Z", timestamp.String())
 	})
 
-	t.Run("should create equal timestamps for the same instant in different zones", func(t *testing.T) {
-		timestamp1, err := NewTimestamp("2026-12-10T12:30:00Z")
+	t.Run("should parse equal timestamps for the same instant in different zones", func(t *testing.T) {
+		timestamp1, err := ParseTimestamp("2026-12-10T12:30:00Z")
 		require.NoError(t, err)
 
-		timestamp2, err := NewTimestamp("2026-12-10T14:30:00+02:00")
+		timestamp2, err := ParseTimestamp("2026-12-10T14:30:00+02:00")
 		require.NoError(t, err)
 
 		assert.Equal(t, timestamp1, timestamp2)
@@ -48,15 +45,15 @@ func TestNewTimestamp(t *testing.T) {
 			val  string
 			want string
 		}{
-			"zulu":                    {"2026-12-10T12:30:00Z", "2026-12-10T12:30:00Z"},
-			"zero offset":             {"2026-12-10T12:30:00+00:00", "2026-12-10T12:30:00Z"},
-			"largest positive offset": {"2026-12-10T12:30:00+23:59", "2026-12-09T12:31:00Z"},
-			"largest negative offset": {"2026-12-10T12:30:00-23:59", "2026-12-11T12:29:00Z"},
+			"zulu":                    {"2026-12-10T12:30:00Z", "2026-12-10T12:30:00.000Z"},
+			"zero offset":             {"2026-12-10T12:30:00+00:00", "2026-12-10T12:30:00.000Z"},
+			"largest positive offset": {"2026-12-10T12:30:00+23:59", "2026-12-09T12:31:00.000Z"},
+			"largest negative offset": {"2026-12-10T12:30:00-23:59", "2026-12-11T12:29:00.000Z"},
 		}
 
 		for name, tc := range validOffsets {
 			t.Run(name, func(t *testing.T) {
-				timestamp, err := NewTimestamp(tc.val)
+				timestamp, err := ParseTimestamp(tc.val)
 
 				require.NoError(t, err)
 				assert.Equal(t, tc.want, timestamp.String())
@@ -69,13 +66,13 @@ func TestNewTimestamp(t *testing.T) {
 			val  string
 			want string
 		}{
-			"upper bound": {"9999-12-31T22:59:59-01:00", "9999-12-31T23:59:59Z"},
-			"lower bound": {"0000-01-01T01:00:00+01:00", "0000-01-01T00:00:00Z"},
+			"upper bound": {"9999-12-31T22:59:59-01:00", "9999-12-31T23:59:59.000Z"},
+			"lower bound": {"0000-01-01T01:00:00+01:00", "0000-01-01T00:00:00.000Z"},
 		}
 
 		for name, tc := range boundaryTimestamps {
 			t.Run(name, func(t *testing.T) {
-				timestamp, err := NewTimestamp(tc.val)
+				timestamp, err := ParseTimestamp(tc.val)
 
 				require.NoError(t, err)
 				assert.Equal(t, tc.want, timestamp.String())
@@ -104,11 +101,21 @@ func TestNewTimestamp(t *testing.T) {
 
 		for name, val := range invalidTimestamps {
 			t.Run(name, func(t *testing.T) {
-				timestamp, err := NewTimestamp(val)
+				timestamp, err := ParseTimestamp(val)
 
 				assert.ErrorIs(t, err, ErrInvalidTimestamp)
 				assert.Equal(t, Timestamp{}, timestamp)
 			})
 		}
+	})
+}
+
+func TestNewTimestamp(t *testing.T) {
+	t.Run("should convert the given time to UTC", func(t *testing.T) {
+		val := time.Date(2026, 12, 10, 14, 30, 0, 0, time.FixedZone("UTC+2", 2*60*60))
+
+		timestamp := NewTimestamp(val)
+
+		assert.Equal(t, "2026-12-10T12:30:00.000Z", timestamp.String())
 	})
 }
