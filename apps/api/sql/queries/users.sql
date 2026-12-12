@@ -1,7 +1,6 @@
 -- name: GetUser :one
 SELECT
 	id,
-	name,
 	email,
 	email_verified_at,
 	created_at,
@@ -26,21 +25,11 @@ WHERE
 
 -- name: CreateUser :one
 INSERT INTO
-	users (name, email, password_hash)
+	users (email, password_hash)
 VALUES
-	($1, $2, $3)
+	($1, $2)
 RETURNING
 	id;
-
-
--- name: UpdateUser :exec
-UPDATE users
-SET
-	name = $1,
-	updated_at = NOW()
-WHERE
-	id = $2
-	AND deleted_at IS NULL;
 
 
 -- name: UpdateUserPassword :exec

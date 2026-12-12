@@ -14,21 +14,20 @@ import (
 
 const createUser = `-- name: CreateUser :one
 INSERT INTO
-	users (name, email, password_hash)
+	users (email, password_hash)
 VALUES
-	($1, $2, $3)
+	($1, $2)
 RETURNING
 	id
 `
 
 type CreateUserParams struct {
-	Name         string `json:"name"`
 	Email        string `json:"email"`
 	PasswordHash string `json:"password_hash"`
 }
 
 func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (uuid.UUID, error) {
-	row := q.db.QueryRow(ctx, createUser, arg.Name, arg.Email, arg.PasswordHash)
+	row := q.db.QueryRow(ctx, createUser, arg.Email, arg.PasswordHash)
 	var id uuid.UUID
 	err := row.Scan(&id)
 	return id, err
@@ -37,7 +36,6 @@ func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (uuid.UU
 const getUser = `-- name: GetUser :one
 SELECT
 	id,
-	name,
 	email,
 	email_verified_at,
 	created_at,
@@ -51,7 +49,6 @@ WHERE
 
 type GetUserRow struct {
 	ID              uuid.UUID  `json:"id"`
-	Name            string     `json:"name"`
 	Email           string     `json:"email"`
 	EmailVerifiedAt *time.Time `json:"email_verified_at"`
 	CreatedAt       time.Time  `json:"created_at"`
@@ -63,7 +60,6 @@ func (q *Queries) GetUser(ctx context.Context, id uuid.UUID) (GetUserRow, error)
 	var i GetUserRow
 	err := row.Scan(
 		&i.ID,
-		&i.Name,
 		&i.Email,
 		&i.EmailVerifiedAt,
 		&i.CreatedAt,
@@ -93,26 +89,6 @@ func (q *Queries) GetUserByEmail(ctx context.Context, email string) (GetUserByEm
 	var i GetUserByEmailRow
 	err := row.Scan(&i.ID, &i.PasswordHash)
 	return i, err
-}
-
-const updateUser = `-- name: UpdateUser :exec
-UPDATE users
-SET
-	name = $1,
-	updated_at = NOW()
-WHERE
-	id = $2
-	AND deleted_at IS NULL
-`
-
-type UpdateUserParams struct {
-	Name string    `json:"name"`
-	ID   uuid.UUID `json:"id"`
-}
-
-func (q *Queries) UpdateUser(ctx context.Context, arg UpdateUserParams) error {
-	_, err := q.db.Exec(ctx, updateUser, arg.Name, arg.ID)
-	return err
 }
 
 const updateUserPassword = `-- name: UpdateUserPassword :exec

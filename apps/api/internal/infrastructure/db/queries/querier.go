@@ -23,7 +23,6 @@ type Querier interface {
 	RevokeAuthSession(ctx context.Context, id uuid.UUID) error
 	UpdateAuthSessionRefreshToken(ctx context.Context, arg UpdateAuthSessionRefreshTokenParams) error
 	UpdateEmailVerificationCode(ctx context.Context, arg UpdateEmailVerificationCodeParams) error
-	UpdateUser(ctx context.Context, arg UpdateUserParams) error
 	UpdateUserPassword(ctx context.Context, arg UpdateUserPasswordParams) error
 	VerifyUserEmail(ctx context.Context, id uuid.UUID) error
 }
