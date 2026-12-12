@@ -18,7 +18,11 @@ INSERT INTO
 VALUES
 	($1, $2)
 RETURNING
-	id
+	id,
+	email,
+	email_verified_at,
+	created_at,
+	updated_at
 `
 
 type CreateUserParams struct {
@@ -26,11 +30,25 @@ type CreateUserParams struct {
 	PasswordHash string `json:"password_hash"`
 }
 
-func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (uuid.UUID, error) {
+type CreateUserRow struct {
+	ID              uuid.UUID  `json:"id"`
+	Email           string     `json:"email"`
+	EmailVerifiedAt *time.Time `json:"email_verified_at"`
+	CreatedAt       time.Time  `json:"created_at"`
+	UpdatedAt       time.Time  `json:"updated_at"`
+}
+
+func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (CreateUserRow, error) {
 	row := q.db.QueryRow(ctx, createUser, arg.Email, arg.PasswordHash)
-	var id uuid.UUID
-	err := row.Scan(&id)
-	return id, err
+	var i CreateUserRow
+	err := row.Scan(
+		&i.ID,
+		&i.Email,
+		&i.EmailVerifiedAt,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
 }
 
 const getUser = `-- name: GetUser :one
@@ -91,7 +109,7 @@ func (q *Queries) GetUserByEmail(ctx context.Context, email string) (GetUserByEm
 	return i, err
 }
 
-const updateUserPassword = `-- name: UpdateUserPassword :exec
+const updateUserPassword = `-- name: UpdateUserPassword :execrows
 UPDATE users
 SET
 	password_hash = $1,
@@ -106,12 +124,15 @@ type UpdateUserPasswordParams struct {
 	ID           uuid.UUID `json:"id"`
 }
 
-func (q *Queries) UpdateUserPassword(ctx context.Context, arg UpdateUserPasswordParams) error {
-	_, err := q.db.Exec(ctx, updateUserPassword, arg.PasswordHash, arg.ID)
-	return err
+func (q *Queries) UpdateUserPassword(ctx context.Context, arg UpdateUserPasswordParams) (int64, error) {
+	result, err := q.db.Exec(ctx, updateUserPassword, arg.PasswordHash, arg.ID)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
 }
 
-const verifyUserEmail = `-- name: VerifyUserEmail :exec
+const verifyUserEmail = `-- name: VerifyUserEmail :one
 UPDATE users
 SET
 	email_verified_at = NOW(),
@@ -120,9 +141,31 @@ WHERE
 	id = $1
 	AND email_verified_at IS NULL
 	AND deleted_at IS NULL
+RETURNING
+	id,
+	email,
+	email_verified_at,
+	created_at,
+	updated_at
 `
 
-func (q *Queries) VerifyUserEmail(ctx context.Context, id uuid.UUID) error {
-	_, err := q.db.Exec(ctx, verifyUserEmail, id)
-	return err
+type VerifyUserEmailRow struct {
+	ID              uuid.UUID  `json:"id"`
+	Email           string     `json:"email"`
+	EmailVerifiedAt *time.Time `json:"email_verified_at"`
+	CreatedAt       time.Time  `json:"created_at"`
+	UpdatedAt       time.Time  `json:"updated_at"`
+}
+
+func (q *Queries) VerifyUserEmail(ctx context.Context, id uuid.UUID) (VerifyUserEmailRow, error) {
+	row := q.db.QueryRow(ctx, verifyUserEmail, id)
+	var i VerifyUserEmailRow
+	err := row.Scan(
+		&i.ID,
+		&i.Email,
+		&i.EmailVerifiedAt,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
 }

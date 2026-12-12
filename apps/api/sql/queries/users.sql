@@ -29,10 +29,14 @@ INSERT INTO
 VALUES
 	($1, $2)
 RETURNING
-	id;
+	id,
+	email,
+	email_verified_at,
+	created_at,
+	updated_at;
 
 
--- name: UpdateUserPassword :exec
+-- name: UpdateUserPassword :execrows
 UPDATE users
 SET
 	password_hash = $1,
@@ -42,7 +46,7 @@ WHERE
 	AND deleted_at IS NULL;
 
 
--- name: VerifyUserEmail :exec
+-- name: VerifyUserEmail :one
 UPDATE users
 SET
 	email_verified_at = NOW(),
@@ -50,4 +54,10 @@ SET
 WHERE
 	id = $1
 	AND email_verified_at IS NULL
-	AND deleted_at IS NULL;
+	AND deleted_at IS NULL
+RETURNING
+	id,
+	email,
+	email_verified_at,
+	created_at,
+	updated_at;

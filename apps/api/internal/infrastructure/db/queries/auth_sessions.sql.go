@@ -12,11 +12,16 @@ import (
 	"github.com/google/uuid"
 )
 
-const createAuthSession = `-- name: CreateAuthSession :exec
+const createAuthSession = `-- name: CreateAuthSession :one
 INSERT INTO
 	auth_sessions (user_id, refresh_token_hash, expires_at)
 VALUES
 	($1, $2, $3)
+RETURNING
+	id,
+	user_id,
+	expires_at,
+	created_at
 `
 
 type CreateAuthSessionParams struct {
@@ -25,9 +30,23 @@ type CreateAuthSessionParams struct {
 	ExpiresAt        time.Time `json:"expires_at"`
 }
 
-func (q *Queries) CreateAuthSession(ctx context.Context, arg CreateAuthSessionParams) error {
-	_, err := q.db.Exec(ctx, createAuthSession, arg.UserID, arg.RefreshTokenHash, arg.ExpiresAt)
-	return err
+type CreateAuthSessionRow struct {
+	ID        uuid.UUID `json:"id"`
+	UserID    uuid.UUID `json:"user_id"`
+	ExpiresAt time.Time `json:"expires_at"`
+	CreatedAt time.Time `json:"created_at"`
+}
+
+func (q *Queries) CreateAuthSession(ctx context.Context, arg CreateAuthSessionParams) (CreateAuthSessionRow, error) {
+	row := q.db.QueryRow(ctx, createAuthSession, arg.UserID, arg.RefreshTokenHash, arg.ExpiresAt)
+	var i CreateAuthSessionRow
+	err := row.Scan(
+		&i.ID,
+		&i.UserID,
+		&i.ExpiresAt,
+		&i.CreatedAt,
+	)
+	return i, err
 }
 
 const getAuthSessionByRefreshTokenHash = `-- name: GetAuthSessionByRefreshTokenHash :one
@@ -68,7 +87,7 @@ func (q *Queries) RevokeAuthSession(ctx context.Context, id uuid.UUID) error {
 	return err
 }
 
-const updateAuthSessionRefreshToken = `-- name: UpdateAuthSessionRefreshToken :exec
+const updateAuthSessionRefreshToken = `-- name: UpdateAuthSessionRefreshToken :execrows
 UPDATE auth_sessions
 SET
 	refresh_token_hash = $1,
@@ -87,12 +106,15 @@ type UpdateAuthSessionRefreshTokenParams struct {
 	RefreshTokenHash_2 []byte    `json:"refresh_token_hash_2"`
 }
 
-func (q *Queries) UpdateAuthSessionRefreshToken(ctx context.Context, arg UpdateAuthSessionRefreshTokenParams) error {
-	_, err := q.db.Exec(ctx, updateAuthSessionRefreshToken,
+func (q *Queries) UpdateAuthSessionRefreshToken(ctx context.Context, arg UpdateAuthSessionRefreshTokenParams) (int64, error) {
+	result, err := q.db.Exec(ctx, updateAuthSessionRefreshToken,
 		arg.RefreshTokenHash,
 		arg.ExpiresAt,
 		arg.ID,
 		arg.RefreshTokenHash_2,
 	)
-	return err
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
 }

@@ -11,20 +11,20 @@ import (
 )
 
 type Querier interface {
-	CreateAuthSession(ctx context.Context, arg CreateAuthSessionParams) error
-	CreateEmailVerification(ctx context.Context, arg CreateEmailVerificationParams) error
-	CreateUser(ctx context.Context, arg CreateUserParams) (uuid.UUID, error)
+	CreateAuthSession(ctx context.Context, arg CreateAuthSessionParams) (CreateAuthSessionRow, error)
+	CreateEmailVerification(ctx context.Context, arg CreateEmailVerificationParams) (CreateEmailVerificationRow, error)
+	CreateUser(ctx context.Context, arg CreateUserParams) (CreateUserRow, error)
 	DeleteEmailVerification(ctx context.Context, userID uuid.UUID) error
 	GetAuthSessionByRefreshTokenHash(ctx context.Context, refreshTokenHash []byte) (GetAuthSessionByRefreshTokenHashRow, error)
 	GetEmailVerification(ctx context.Context, userID uuid.UUID) (GetEmailVerificationRow, error)
 	GetUser(ctx context.Context, id uuid.UUID) (GetUserRow, error)
 	GetUserByEmail(ctx context.Context, email string) (GetUserByEmailRow, error)
-	IncrementEmailVerificationAttempts(ctx context.Context, userID uuid.UUID) error
+	IncrementEmailVerificationAttempts(ctx context.Context, userID uuid.UUID) (IncrementEmailVerificationAttemptsRow, error)
 	RevokeAuthSession(ctx context.Context, id uuid.UUID) error
-	UpdateAuthSessionRefreshToken(ctx context.Context, arg UpdateAuthSessionRefreshTokenParams) error
-	UpdateEmailVerificationCode(ctx context.Context, arg UpdateEmailVerificationCodeParams) error
-	UpdateUserPassword(ctx context.Context, arg UpdateUserPasswordParams) error
-	VerifyUserEmail(ctx context.Context, id uuid.UUID) error
+	UpdateAuthSessionRefreshToken(ctx context.Context, arg UpdateAuthSessionRefreshTokenParams) (int64, error)
+	UpdateEmailVerificationCode(ctx context.Context, arg UpdateEmailVerificationCodeParams) (UpdateEmailVerificationCodeRow, error)
+	UpdateUserPassword(ctx context.Context, arg UpdateUserPasswordParams) (int64, error)
+	VerifyUserEmail(ctx context.Context, id uuid.UUID) (VerifyUserEmailRow, error)
 }
 
 var _ Querier = (*Queries)(nil)
