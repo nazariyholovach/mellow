@@ -1,26 +1,35 @@
 package main
 
 import (
-	"errors"
+	"context"
 	"log"
-	"net/http"
+	"os"
+	"os/signal"
+	"syscall"
 
 	"github.com/nazariyholovach/mellow/apps/api/cfg/env"
 	"github.com/nazariyholovach/mellow/apps/api/internal/app"
 )
 
 func main() {
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+
 	cfg, err := env.Load()
 	if err != nil {
 		log.Fatal(err)
 	}
 
-	app, err := app.New(cfg)
+	app, err := app.New(ctx, cfg)
 	if err != nil {
 		log.Fatal(err)
 	}
 
-	if err := app.Run(); err != nil && !errors.Is(err, http.ErrServerClosed) {
+	defer func() {
+		_ = app.Close()
+	}()
+
+	if err := app.Run(ctx); err != nil {
 		log.Fatal(err)
 	}
 }
