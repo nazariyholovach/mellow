@@ -3,7 +3,7 @@
 //   sqlc v1.31.1
 // source: email_verifications.sql
 
-package sqlc
+package queries
 
 import (
 	"context"
