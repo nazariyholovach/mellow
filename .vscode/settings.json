@@ -3,18 +3,23 @@
 		"**/.git": true,
 		"**/.DS_Store": true,
 		"**/Thumbs.db": true,
-		"**/go.sum": true,
 		"**/tmp": true,
 		"**/vendor": true,
-		"**/node_modules": true,
+		"**/node_modules": true
+	},
+
+	"search.exclude": {
+		"**/go.sum": true,
 		"**/pnpm-lock.yaml": true
 	},
 
 	"explorer.fileNesting.enabled": true,
+	"explorer.fileNesting.expand": false,
 	"explorer.fileNesting.patterns": {
 		"*.go": "${capture}_test.go",
+		"go.mod": "go.sum",
 		"ports.go": "${capture}_test.go, mocks_test.go",
-		"package.json": "pnpm-workspace.yaml, .prettierrc.json, .prettierignore",
+		"package.json": "pnpm-lock.yaml, pnpm-workspace.yaml, .prettierrc.json, .prettierignore",
 		".env.example": ".env",
 		".gitignore": ".dockerignore"
 	},
