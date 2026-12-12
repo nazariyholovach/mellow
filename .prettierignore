@@ -18,4 +18,4 @@ pnpm-lock.yaml
 # ─────────────────────────────────────
 # Database Migrations
 # ─────────────────────────────────────
-apps/api/db/migrations/**
+apps/api/sql/migrations/**
