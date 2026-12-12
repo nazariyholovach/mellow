@@ -2,7 +2,7 @@
 SERVICES := api
 
 .PHONY: help up build test lint format stop down clean logs shell api \
-        sqlc migrate-create migrate-status migrate-apply migrate-down
+        mocks sqlc migrate-create migrate-status migrate-apply migrate-down
 
 # --------------------------------------------------
 # Development
@@ -55,6 +55,9 @@ format:
 	@cd apps/api && go fmt ./...
 	@pnpm exec prettier --write .
 
+mocks:
+	@cd apps/api && go tool mockery
+
 # --------------------------------------------------
 # Database / SQLC
 # --------------------------------------------------
@@ -104,6 +107,7 @@ help:
 	@echo "  make test <service>             Run tests"
 	@echo "  make lint <service>             Run linter"
 	@echo "  make format                     Format all code (go fmt + Prettier)"
+	@echo "  make mocks                      Generate API test mocks from interfaces"
 	@echo ""
 	@echo "Database:"
 	@echo "  make sqlc                       Generate Go code from SQL queries"
