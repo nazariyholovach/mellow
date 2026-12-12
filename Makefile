@@ -65,7 +65,7 @@ sqlc:
 migrate-create:
 	@test -n "$(name)" || (echo "Usage: make migrate-create name=create_users_table"; exit 1)
 	@set -a; . ./.env; set +a; atlas migrate diff "$(name)" --env local
-	@basename "$$(ls -t apps/api/db/migrations/*.sql | head -n 1)"
+	@basename "$$(ls -t apps/api/sql/migrations/*.sql | head -n 1)"
 
 migrate-status:
 	@set -a; . ./.env; set +a; atlas migrate status --env local

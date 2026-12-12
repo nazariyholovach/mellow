@@ -4,10 +4,10 @@ env "local" {
   dev = "docker://mysql/8.4/dev"
 
   schema {
-    src = "file://apps/api/db/schema.sql"
+    src = "file://apps/api/sql/schema.sql"
   }
 
   migration {
-    dir = "file://apps/api/db/migrations"
+    dir = "file://apps/api/sql/migrations"
   }
 }
