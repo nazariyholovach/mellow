@@ -23,20 +23,20 @@ by drawing it.
 
 Everything runs through the `Makefile`; `make help` lists all targets.
 
-| Command                           | Does                                               |
-| --------------------------------- | -------------------------------------------------- |
-| `make up`                         | start the services in Docker                       |
-| `make test`                       | run the tests                                      |
-| `make lint`                       | run the linter                                     |
-| `make format`                     | format all code with `go fmt` and Prettier         |
-| `make sqlc`                       | regenerate Go code from `apps/api/db/queries`      |
-| `make migrate-create name=<name>` | generate a migration from `apps/api/db/schema.sql` |
-| `make migrate-apply`              | apply pending migrations                           |
+| Command                           | Does                                                |
+| --------------------------------- | --------------------------------------------------- |
+| `make up`                         | start the services in Docker                        |
+| `make test`                       | run the tests                                       |
+| `make lint`                       | run the linter                                      |
+| `make format`                     | format all code with `go fmt` and Prettier          |
+| `make sqlc`                       | regenerate Go code from `apps/api/sql/queries`      |
+| `make migrate-create name=<name>` | generate a migration from `apps/api/sql/schema.sql` |
+| `make migrate-apply`              | apply pending migrations                            |
 
 ## Database
 
-Change the schema in `apps/api/db/schema.sql`, then run `make migrate-create` and `make sqlc`. Never
-write migrations by hand.
+Change the schema in `apps/api/sql/schema.sql`, then run `make migrate-create` and `make sqlc`.
+Never write migrations by hand.
 
 ## Rules
 
