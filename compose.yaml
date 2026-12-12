@@ -12,6 +12,9 @@ services:
       - go_build_cache:/root/.cache/go-build
     env_file:
       - .env
+    depends_on:
+      mysql:
+        condition: service_healthy
     environment:
       MYSQL_HOST: mysql
       MYSQL_PORT: 3306
@@ -33,6 +36,8 @@ services:
       - mysql_data:/var/lib/mysql
     healthcheck:
       test: ['CMD-SHELL', 'mysqladmin ping -h localhost -uroot -p"$${MYSQL_ROOT_PASSWORD}"']
+      interval: 5s
+      retries: 10
 
 volumes:
   go_modules:
