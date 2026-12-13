@@ -1,0 +1,27 @@
+schema:
+  - internal/transport/graphql/schema/*.graphqls
+
+exec:
+  package: generated
+  layout: single-file
+  filename: internal/transport/graphql/generated/generated.go
+
+model:
+  package: generated
+  filename: internal/transport/graphql/generated/models_gen.go
+
+resolver:
+  package: resolvers
+  layout: follow-schema
+  dir: internal/transport/graphql/resolvers
+  filename_template: '{name}.resolvers.go'
+
+models:
+  Email:
+    model: github.com/nazariyholovach/mellow/apps/api/internal/transport/graphql/scalars.Email
+  Timestamp:
+    model: github.com/nazariyholovach/mellow/apps/api/internal/transport/graphql/scalars.Timestamp
+  URL:
+    model: github.com/nazariyholovach/mellow/apps/api/internal/transport/graphql/scalars.URL
+  UUID:
+    model: github.com/nazariyholovach/mellow/apps/api/internal/transport/graphql/scalars.UUID

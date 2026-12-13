@@ -1,0 +1,7 @@
+scalar UUID
+scalar Email
+scalar Timestamp
+scalar URL
+
+type Query
+type Mutation

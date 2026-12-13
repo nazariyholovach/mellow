@@ -1,0 +1,40 @@
+type User {
+	id: UUID!
+	email: Email!
+	emailVerifiedAt: Timestamp
+	createdAt: Timestamp!
+	updatedAt: Timestamp!
+	deletedAt: Timestamp
+}
+
+input RegisterInput {
+	email: Email!
+	password: String!
+}
+
+type RegisterPayload {
+	user: User!
+}
+
+input LoginInput {
+	email: Email!
+	password: String!
+}
+
+"""
+The refresh token is not part of the payload: it is set as an httpOnly cookie.
+"""
+type LoginPayload {
+	accessToken: String!
+	accessTokenExpiresAt: Timestamp!
+	user: User!
+}
+
+extend type Query {
+	me: User
+}
+
+extend type Mutation {
+	register(input: RegisterInput!): RegisterPayload!
+	login(input: LoginInput!): LoginPayload!
+}
