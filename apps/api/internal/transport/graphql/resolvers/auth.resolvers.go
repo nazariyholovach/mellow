@@ -20,7 +20,7 @@ func (r *mutationResolver) Register(ctx context.Context, input generated.Registe
 		return nil, err
 	}
 
-	return &generated.RegisterPayload{User: toUser(output.User)}, err
+	return &generated.RegisterPayload{User: toUser(output.User)}, nil
 }
 
 // Login is the resolver for the login field.
