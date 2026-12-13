@@ -12,9 +12,9 @@ model:
 
 resolver:
   package: resolvers
-  layout: single-file
-  filename: internal/transport/graphql/resolvers/schema.resolvers.go
-  resolver_template: internal/transport/graphql/resolver.gotpl
+  layout: follow-schema
+  dir: internal/transport/graphql/resolvers
+  filename_template: '{name}.resolvers.go'
 
 models:
   Email:
