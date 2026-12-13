@@ -513,6 +513,50 @@ func (_m *MockAccessTokenIssuer) EXPECT() *MockAccessTokenIssuer_Expecter {
 	return &MockAccessTokenIssuer_Expecter{mock: &_m.Mock}
 }
 
+// ExpiresAt provides a mock function for the type MockAccessTokenIssuer
+func (_mock *MockAccessTokenIssuer) ExpiresAt() kernel.Timestamp {
+	ret := _mock.Called()
+
+	if len(ret) == 0 {
+		panic("no return value specified for ExpiresAt")
+	}
+
+	var r0 kernel.Timestamp
+	if returnFunc, ok := ret.Get(0).(func() kernel.Timestamp); ok {
+		r0 = returnFunc()
+	} else {
+		r0 = ret.Get(0).(kernel.Timestamp)
+	}
+	return r0
+}
+
+// MockAccessTokenIssuer_ExpiresAt_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'ExpiresAt'
+type MockAccessTokenIssuer_ExpiresAt_Call struct {
+	*mock.Call
+}
+
+// ExpiresAt is a helper method to define mock.On call
+func (_e *MockAccessTokenIssuer_Expecter) ExpiresAt() *MockAccessTokenIssuer_ExpiresAt_Call {
+	return &MockAccessTokenIssuer_ExpiresAt_Call{Call: _e.mock.On("ExpiresAt")}
+}
+
+func (_c *MockAccessTokenIssuer_ExpiresAt_Call) Run(run func()) *MockAccessTokenIssuer_ExpiresAt_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		run()
+	})
+	return _c
+}
+
+func (_c *MockAccessTokenIssuer_ExpiresAt_Call) Return(timestamp kernel.Timestamp) *MockAccessTokenIssuer_ExpiresAt_Call {
+	_c.Call.Return(timestamp)
+	return _c
+}
+
+func (_c *MockAccessTokenIssuer_ExpiresAt_Call) RunAndReturn(run func() kernel.Timestamp) *MockAccessTokenIssuer_ExpiresAt_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
 // Generate provides a mock function for the type MockAccessTokenIssuer
 func (_mock *MockAccessTokenIssuer) Generate(userId kernel.UUID) (string, error) {
 	ret := _mock.Called(userId)

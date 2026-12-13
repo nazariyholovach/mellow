@@ -21,7 +21,7 @@ type UserReader interface {
 }
 
 type UserCredentialsProjection struct {
-	ID           kernel.UUID
+	User         *domain.User
 	PasswordHash string
 }
 
@@ -42,6 +42,7 @@ type PasswordHasher interface {
 
 type AccessTokenIssuer interface {
 	Generate(userId kernel.UUID) (string, error)
+	ExpiresAt() kernel.Timestamp
 }
 
 type RefreshTokenIssuer interface {

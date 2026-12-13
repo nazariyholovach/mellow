@@ -85,3 +85,7 @@ func (i *AccessIssuer) Parse(raw string) (kernel.UUID, error) {
 
 	return subject, nil
 }
+
+func (i *AccessIssuer) ExpiresAt() kernel.Timestamp {
+	return kernel.NewTimestamp(time.Now().Add(i.ttl))
+}

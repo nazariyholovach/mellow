@@ -89,7 +89,11 @@ func (q *Queries) GetUser(ctx context.Context, id uuid.UUID) (GetUserRow, error)
 const getUserCredentialsByEmail = `-- name: GetUserCredentialsByEmail :one
 SELECT
 	id,
-	password_hash
+	email,
+	password_hash,
+	email_verified_at,
+	created_at,
+	updated_at
 FROM
 	users
 WHERE
@@ -98,14 +102,25 @@ WHERE
 `
 
 type GetUserCredentialsByEmailRow struct {
-	ID           uuid.UUID `json:"id"`
-	PasswordHash string    `json:"password_hash"`
+	ID              uuid.UUID  `json:"id"`
+	Email           string     `json:"email"`
+	PasswordHash    string     `json:"password_hash"`
+	EmailVerifiedAt *time.Time `json:"email_verified_at"`
+	CreatedAt       time.Time  `json:"created_at"`
+	UpdatedAt       time.Time  `json:"updated_at"`
 }
 
 func (q *Queries) GetUserCredentialsByEmail(ctx context.Context, email string) (GetUserCredentialsByEmailRow, error) {
 	row := q.db.QueryRow(ctx, getUserCredentialsByEmail, email)
 	var i GetUserCredentialsByEmailRow
-	err := row.Scan(&i.ID, &i.PasswordHash)
+	err := row.Scan(
+		&i.ID,
+		&i.Email,
+		&i.PasswordHash,
+		&i.EmailVerifiedAt,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
 	return i, err
 }
 

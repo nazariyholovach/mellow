@@ -257,3 +257,22 @@ func TestParse(t *testing.T) {
 		assert.Equal(t, kernel.UUID{}, userID)
 	})
 }
+
+func TestAccessIssuerExpiresAt(t *testing.T) {
+	t.Run("should return now plus ttl", func(t *testing.T) {
+		issuer := newTestAccessIssuer(t)
+		before := time.Now()
+
+		expiresAt := issuer.ExpiresAt()
+
+		assert.WithinDuration(t, before.Add(validAccessConfig().TTL), expiresAt.Time(), time.Second)
+	})
+
+	t.Run("should return time in UTC", func(t *testing.T) {
+		issuer := newTestAccessIssuer(t)
+
+		expiresAt := issuer.ExpiresAt()
+
+		assert.Equal(t, time.UTC, expiresAt.Time().Location())
+	})
+}

@@ -17,8 +17,9 @@ type LoginInput struct {
 }
 
 type LoginOutput struct {
-	UserID                kernel.UUID
+	User                  *domain.User
 	AccessToken           string
+	AccessTokenExpiresAt  kernel.Timestamp
 	RefreshToken          string
 	RefreshTokenExpiresAt kernel.Timestamp
 }
@@ -54,16 +55,17 @@ func (l *Login) Execute(ctx context.Context, input LoginInput) (*LoginOutput, er
 		return nil, ErrInvalidCredentials
 	}
 
-	accessToken, err := l.accessIssuer.Generate(creds.ID)
+	accessToken, err := l.accessIssuer.Generate(creds.User.ID())
 	if err != nil {
 		return nil, fmt.Errorf("generate access token: %w", err)
 	}
+	accessTokenExpiresAt := l.accessIssuer.ExpiresAt()
 
 	refreshToken := l.refreshIssuer.Generate()
 	refreshTokenExpiresAt := l.refreshIssuer.ExpiresAt()
 
 	if _, err := l.authSessionRepo.CreateAuthSession(ctx, CreateAuthSessionData{
-		UserID:           creds.ID,
+		UserID:           creds.User.ID(),
 		RefreshTokenHash: l.refreshIssuer.Hash(refreshToken),
 		ExpiresAt:        refreshTokenExpiresAt,
 	}); err != nil {
@@ -71,8 +73,9 @@ func (l *Login) Execute(ctx context.Context, input LoginInput) (*LoginOutput, er
 	}
 
 	return &LoginOutput{
-		UserID:                creds.ID,
+		User:                  creds.User,
 		AccessToken:           accessToken,
+		AccessTokenExpiresAt:  accessTokenExpiresAt,
 		RefreshToken:          refreshToken,
 		RefreshTokenExpiresAt: refreshTokenExpiresAt,
 	}, nil

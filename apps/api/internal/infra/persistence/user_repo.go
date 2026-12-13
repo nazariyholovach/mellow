@@ -36,12 +36,12 @@ func (r *UserRepo) CreateUser(ctx context.Context, data application.CreateUserDa
 	}
 
 	if err != nil {
-		return nil, fmt.Errorf("create user: %w", err)
+		return nil, err
 	}
 
 	email, err := kernel.NewEmail(row.Email)
 	if err != nil {
-		return nil, fmt.Errorf("create user: %w", err)
+		return nil, fmt.Errorf("parse stored email: %w", err)
 	}
 
 	return domain.RehydrateUser(domain.RehydrateUserParams{

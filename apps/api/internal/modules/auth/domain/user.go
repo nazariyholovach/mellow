@@ -39,3 +39,27 @@ func RehydrateUser(params RehydrateUserParams) *User {
 		deletedAt:       params.DeletedAt,
 	}
 }
+
+func (u *User) ID() kernel.UUID {
+	return u.id
+}
+
+func (u *User) Email() kernel.Email {
+	return u.email
+}
+
+func (u *User) EmailVerifiedAt() *kernel.Timestamp {
+	return u.emailVerifiedAt
+}
+
+func (u *User) CreatedAt() kernel.Timestamp {
+	return u.createdAt
+}
+
+func (u *User) UpdatedAt() kernel.Timestamp {
+	return u.updatedAt
+}
+
+func (u *User) DeletedAt() *kernel.Timestamp {
+	return u.deletedAt
+}

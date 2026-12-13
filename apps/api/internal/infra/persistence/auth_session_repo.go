@@ -2,7 +2,6 @@ package persistence
 
 import (
 	"context"
-	"fmt"
 
 	"github.com/nazariyholovach/mellow/apps/api/internal/infra/db/queries"
 	"github.com/nazariyholovach/mellow/apps/api/internal/modules/auth/application"
@@ -28,7 +27,7 @@ func (r *AuthSessionRepo) CreateAuthSession(ctx context.Context, data applicatio
 		ExpiresAt:        data.ExpiresAt.Time(),
 	})
 	if err != nil {
-		return nil, fmt.Errorf("create auth session: %w", err)
+		return nil, err
 	}
 
 	return domain.RehydrateAuthSession(domain.RehydrateAuthSessionParams{

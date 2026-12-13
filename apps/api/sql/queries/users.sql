@@ -15,7 +15,11 @@ WHERE
 -- name: GetUserCredentialsByEmail :one
 SELECT
 	id,
-	password_hash
+	email,
+	password_hash,
+	email_verified_at,
+	created_at,
+	updated_at
 FROM
 	users
 WHERE
