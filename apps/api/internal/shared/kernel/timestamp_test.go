@@ -116,6 +116,7 @@ func TestNewTimestamp(t *testing.T) {
 
 		timestamp := NewTimestamp(val)
 
-		assert.Equal(t, "2026-12-10T12:30:00.000Z", timestamp.String())
+		assert.Equal(t, time.UTC, timestamp.Time().Location())
+		assert.True(t, val.Equal(timestamp.Time()))
 	})
 }

@@ -89,6 +89,6 @@ func TestNewUUID(t *testing.T) {
 
 		id := NewUUID(val)
 
-		assert.Equal(t, val.String(), id.String())
+		assert.Equal(t, val, id.UUID())
 	})
 }

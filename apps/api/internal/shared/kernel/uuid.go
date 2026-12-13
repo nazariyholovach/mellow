@@ -30,6 +30,10 @@ func GenerateUUID() UUID {
 	return UUID{value: uuid.New()}
 }
 
+func (u UUID) UUID() uuid.UUID {
+	return u.value
+}
+
 func (u UUID) String() string {
 	return u.value.String()
 }

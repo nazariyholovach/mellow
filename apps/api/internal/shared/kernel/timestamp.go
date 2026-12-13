@@ -40,6 +40,10 @@ func ParseTimestamp(val string) (Timestamp, error) {
 	return Timestamp{value: utc}, nil
 }
 
+func (t Timestamp) Time() time.Time {
+	return t.value
+}
+
 func (t Timestamp) String() string {
 	return t.value.Format("2006-01-02T15:04:05.000Z07:00")
 }
