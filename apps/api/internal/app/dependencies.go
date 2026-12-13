@@ -11,19 +11,22 @@ import (
 )
 
 type dependencies struct {
-	token    *token.Issuer
-	hasher   *password.Hasher
-	database *db.Database
+	accessIssuer  *token.AccessIssuer
+	refreshIssuer *token.RefreshIssuer
+	hasher        *password.Hasher
+	database      *db.Database
 }
 
 func newDependencies(ctx context.Context, cfg env.Config) (*dependencies, error) {
-	issuer, err := token.NewIssuer(token.Config{
+	accessIssuer, err := token.NewAccessIssuer(token.AccessConfig{
 		Secret: []byte(cfg.AccessTokenSecret),
 		TTL:    cfg.AccessTokenTTL,
 	})
 	if err != nil {
-		return nil, fmt.Errorf("initialize token issuer: %w", err)
+		return nil, fmt.Errorf("initialize access token issuer: %w", err)
 	}
+
+	refreshIssuer := token.NewRefreshIssuer()
 
 	hasher := password.NewHasher()
 
@@ -35,9 +38,10 @@ func newDependencies(ctx context.Context, cfg env.Config) (*dependencies, error)
 	}
 
 	return &dependencies{
-		token:    issuer,
-		hasher:   hasher,
-		database: database,
+		accessIssuer:  accessIssuer,
+		refreshIssuer: refreshIssuer,
+		hasher:        hasher,
+		database:      database,
 	}, nil
 }
 

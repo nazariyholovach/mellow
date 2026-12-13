@@ -10,27 +10,27 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func validConfig() Config {
-	return Config{
+func validAccessConfig() AccessConfig {
+	return AccessConfig{
 		Secret: []byte("test-secret-that-is-at-least-32-bytes"),
 		TTL:    15 * time.Minute,
 	}
 }
 
-func newTestIssuer(t *testing.T) *Issuer {
+func newTestAccessIssuer(t *testing.T) *AccessIssuer {
 	t.Helper()
 
-	issuer, err := NewIssuer(validConfig())
+	issuer, err := NewAccessIssuer(validAccessConfig())
 	require.NoError(t, err)
 
 	return issuer
 }
 
-func TestNewIssuer(t *testing.T) {
+func TestNewAccessIssuer(t *testing.T) {
 	t.Run("should initialize issuer with config", func(t *testing.T) {
-		cfg := validConfig()
+		cfg := validAccessConfig()
 
-		issuer, err := NewIssuer(cfg)
+		issuer, err := NewAccessIssuer(cfg)
 
 		require.NoError(t, err)
 		require.NotNil(t, issuer)
@@ -39,60 +39,60 @@ func TestNewIssuer(t *testing.T) {
 	})
 
 	t.Run("should accept secret of exactly 32 bytes", func(t *testing.T) {
-		cfg := validConfig()
+		cfg := validAccessConfig()
 		cfg.Secret = []byte("12345678901234567890123456789012")
 
-		issuer, err := NewIssuer(cfg)
+		issuer, err := NewAccessIssuer(cfg)
 
 		require.NoError(t, err)
 		assert.NotNil(t, issuer)
 	})
 
 	t.Run("should return error for short secret", func(t *testing.T) {
-		cfg := validConfig()
+		cfg := validAccessConfig()
 		cfg.Secret = []byte("1234567890123456789012345678901")
 
-		issuer, err := NewIssuer(cfg)
+		issuer, err := NewAccessIssuer(cfg)
 
 		assert.ErrorIs(t, err, ErrSecretTooShort)
 		assert.Nil(t, issuer)
 	})
 
 	t.Run("should return error for empty secret", func(t *testing.T) {
-		cfg := validConfig()
+		cfg := validAccessConfig()
 		cfg.Secret = nil
 
-		issuer, err := NewIssuer(cfg)
+		issuer, err := NewAccessIssuer(cfg)
 
 		assert.ErrorIs(t, err, ErrSecretTooShort)
 		assert.Nil(t, issuer)
 	})
 
 	t.Run("should return error for zero ttl", func(t *testing.T) {
-		cfg := validConfig()
+		cfg := validAccessConfig()
 		cfg.TTL = 0
 
-		issuer, err := NewIssuer(cfg)
+		issuer, err := NewAccessIssuer(cfg)
 
 		assert.ErrorIs(t, err, ErrInvalidTTL)
 		assert.Nil(t, issuer)
 	})
 
 	t.Run("should return error for negative ttl", func(t *testing.T) {
-		cfg := validConfig()
+		cfg := validAccessConfig()
 		cfg.TTL = -time.Minute
 
-		issuer, err := NewIssuer(cfg)
+		issuer, err := NewAccessIssuer(cfg)
 
 		assert.ErrorIs(t, err, ErrInvalidTTL)
 		assert.Nil(t, issuer)
 	})
 
 	t.Run("should return error for subsecond ttl", func(t *testing.T) {
-		cfg := validConfig()
+		cfg := validAccessConfig()
 		cfg.TTL = 500 * time.Millisecond
 
-		issuer, err := NewIssuer(cfg)
+		issuer, err := NewAccessIssuer(cfg)
 
 		assert.ErrorIs(t, err, ErrInvalidTTL)
 		assert.Nil(t, issuer)
@@ -101,7 +101,7 @@ func TestNewIssuer(t *testing.T) {
 
 func TestGenerate(t *testing.T) {
 	t.Run("should generate valid token", func(t *testing.T) {
-		issuer := newTestIssuer(t)
+		issuer := newTestAccessIssuer(t)
 		userID := uuid.New()
 
 		token, err := issuer.Generate(userID)
@@ -116,7 +116,7 @@ func TestGenerate(t *testing.T) {
 	})
 
 	t.Run("should generate different tokens for different users", func(t *testing.T) {
-		issuer := newTestIssuer(t)
+		issuer := newTestAccessIssuer(t)
 
 		token1, err := issuer.Generate(uuid.New())
 		require.NoError(t, err)
@@ -128,7 +128,7 @@ func TestGenerate(t *testing.T) {
 	})
 
 	t.Run("should generate token with correct claims", func(t *testing.T) {
-		issuer := newTestIssuer(t)
+		issuer := newTestAccessIssuer(t)
 		userID := uuid.New()
 		before := time.Now()
 
@@ -140,7 +140,7 @@ func TestGenerate(t *testing.T) {
 			tokenString,
 			claims,
 			func(token *jwt.Token) (any, error) {
-				return validConfig().Secret, nil
+				return validAccessConfig().Secret, nil
 			},
 		)
 
@@ -149,13 +149,13 @@ func TestGenerate(t *testing.T) {
 		assert.Equal(t, jwt.SigningMethodHS256, token.Method)
 		assert.Equal(t, userID.String(), claims.Subject)
 		assert.WithinDuration(t, before, claims.IssuedAt.Time, time.Second)
-		assert.WithinDuration(t, before.Add(validConfig().TTL), claims.ExpiresAt.Time, time.Second)
+		assert.WithinDuration(t, before.Add(validAccessConfig().TTL), claims.ExpiresAt.Time, time.Second)
 	})
 }
 
 func TestParse(t *testing.T) {
 	t.Run("should parse valid token", func(t *testing.T) {
-		issuer := newTestIssuer(t)
+		issuer := newTestAccessIssuer(t)
 		userID := uuid.New()
 
 		token, err := issuer.Generate(userID)
@@ -168,42 +168,42 @@ func TestParse(t *testing.T) {
 	})
 
 	t.Run("should return error for invalid token", func(t *testing.T) {
-		issuer := newTestIssuer(t)
+		issuer := newTestAccessIssuer(t)
 
 		userID, err := issuer.Parse("invalid-token")
 
-		assert.ErrorIs(t, err, ErrInvalidToken)
+		assert.ErrorIs(t, err, ErrInvalidAccessToken)
 		assert.Equal(t, uuid.Nil, userID)
 	})
 
 	t.Run("should return error for empty token", func(t *testing.T) {
-		issuer := newTestIssuer(t)
+		issuer := newTestAccessIssuer(t)
 
 		userID, err := issuer.Parse("")
 
-		assert.ErrorIs(t, err, ErrInvalidToken)
+		assert.ErrorIs(t, err, ErrInvalidAccessToken)
 		assert.Equal(t, uuid.Nil, userID)
 	})
 
 	t.Run("should return error for expired token", func(t *testing.T) {
-		issuer := newTestIssuer(t)
+		issuer := newTestAccessIssuer(t)
 		token, err := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.RegisteredClaims{
 			Subject:   uuid.NewString(),
 			ExpiresAt: jwt.NewNumericDate(time.Now().Add(-time.Minute)),
-		}).SignedString(validConfig().Secret)
+		}).SignedString(validAccessConfig().Secret)
 		require.NoError(t, err)
 
 		userID, err := issuer.Parse(token)
 
-		assert.ErrorIs(t, err, ErrInvalidToken)
+		assert.ErrorIs(t, err, ErrInvalidAccessToken)
 		assert.Equal(t, uuid.Nil, userID)
 	})
 
 	t.Run("should return error for token signed with another secret", func(t *testing.T) {
-		issuer := newTestIssuer(t)
-		cfg := validConfig()
+		issuer := newTestAccessIssuer(t)
+		cfg := validAccessConfig()
 		cfg.Secret = []byte("another-secret-that-is-at-least-32-bytes")
-		otherIssuer, err := NewIssuer(cfg)
+		otherIssuer, err := NewAccessIssuer(cfg)
 		require.NoError(t, err)
 
 		token, err := issuer.Generate(uuid.New())
@@ -211,48 +211,48 @@ func TestParse(t *testing.T) {
 
 		userID, err := otherIssuer.Parse(token)
 
-		assert.ErrorIs(t, err, ErrInvalidToken)
+		assert.ErrorIs(t, err, ErrInvalidAccessToken)
 		assert.Equal(t, uuid.Nil, userID)
 	})
 
 	t.Run("should return error for token signed with unsupported algorithm", func(t *testing.T) {
-		issuer := newTestIssuer(t)
+		issuer := newTestAccessIssuer(t)
 		token, err := jwt.NewWithClaims(jwt.SigningMethodHS384, jwt.RegisteredClaims{
 			Subject:   uuid.NewString(),
 			ExpiresAt: jwt.NewNumericDate(time.Now().Add(time.Hour)),
-		}).SignedString(validConfig().Secret)
+		}).SignedString(validAccessConfig().Secret)
 		require.NoError(t, err)
 
 		userID, err := issuer.Parse(token)
 
-		assert.ErrorIs(t, err, ErrInvalidToken)
+		assert.ErrorIs(t, err, ErrInvalidAccessToken)
 		assert.Equal(t, uuid.Nil, userID)
 	})
 
 	t.Run("should return error for token without expiration", func(t *testing.T) {
-		issuer := newTestIssuer(t)
+		issuer := newTestAccessIssuer(t)
 		token, err := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.RegisteredClaims{
 			Subject: uuid.NewString(),
-		}).SignedString(validConfig().Secret)
+		}).SignedString(validAccessConfig().Secret)
 		require.NoError(t, err)
 
 		userID, err := issuer.Parse(token)
 
-		assert.ErrorIs(t, err, ErrInvalidToken)
+		assert.ErrorIs(t, err, ErrInvalidAccessToken)
 		assert.Equal(t, uuid.Nil, userID)
 	})
 
 	t.Run("should return error for invalid UUID in subject", func(t *testing.T) {
-		issuer := newTestIssuer(t)
+		issuer := newTestAccessIssuer(t)
 		token, err := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.RegisteredClaims{
 			Subject:   "invalid-uuid",
 			ExpiresAt: jwt.NewNumericDate(time.Now().Add(time.Hour)),
-		}).SignedString(validConfig().Secret)
+		}).SignedString(validAccessConfig().Secret)
 		require.NoError(t, err)
 
 		userID, err := issuer.Parse(token)
 
-		assert.ErrorIs(t, err, ErrInvalidToken)
+		assert.ErrorIs(t, err, ErrInvalidAccessToken)
 		assert.Equal(t, uuid.Nil, userID)
 	})
 }
