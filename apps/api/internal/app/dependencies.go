@@ -12,7 +12,7 @@ import (
 
 type dependencies struct {
 	token    *token.Issuer
-	password *password.Hasher
+	hasher   *password.Hasher
 	database *db.Database
 }
 
@@ -36,7 +36,7 @@ func newDependencies(ctx context.Context, cfg env.Config) (*dependencies, error)
 
 	return &dependencies{
 		token:    issuer,
-		password: hasher,
+		hasher:   hasher,
 		database: database,
 	}, nil
 }
