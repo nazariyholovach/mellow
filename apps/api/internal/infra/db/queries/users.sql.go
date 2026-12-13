@@ -86,7 +86,7 @@ func (q *Queries) GetUser(ctx context.Context, id uuid.UUID) (GetUserRow, error)
 	return i, err
 }
 
-const getUserByEmail = `-- name: GetUserByEmail :one
+const getUserCredentialsByEmail = `-- name: GetUserCredentialsByEmail :one
 SELECT
 	id,
 	password_hash
@@ -97,14 +97,14 @@ WHERE
 	AND deleted_at IS NULL
 `
 
-type GetUserByEmailRow struct {
+type GetUserCredentialsByEmailRow struct {
 	ID           uuid.UUID `json:"id"`
 	PasswordHash string    `json:"password_hash"`
 }
 
-func (q *Queries) GetUserByEmail(ctx context.Context, email string) (GetUserByEmailRow, error) {
-	row := q.db.QueryRow(ctx, getUserByEmail, email)
-	var i GetUserByEmailRow
+func (q *Queries) GetUserCredentialsByEmail(ctx context.Context, email string) (GetUserCredentialsByEmailRow, error) {
+	row := q.db.QueryRow(ctx, getUserCredentialsByEmail, email)
+	var i GetUserCredentialsByEmailRow
 	err := row.Scan(&i.ID, &i.PasswordHash)
 	return i, err
 }

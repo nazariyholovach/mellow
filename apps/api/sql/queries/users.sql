@@ -12,7 +12,7 @@ WHERE
 	AND deleted_at IS NULL;
 
 
--- name: GetUserByEmail :one
+-- name: GetUserCredentialsByEmail :one
 SELECT
 	id,
 	password_hash
