@@ -12,6 +12,5 @@ func toUser(user *domain.User) *generated.User {
 		EmailVerifiedAt: user.EmailVerifiedAt(),
 		CreatedAt:       user.CreatedAt(),
 		UpdatedAt:       user.UpdatedAt(),
-		DeletedAt:       user.DeletedAt(),
 	}
 }
