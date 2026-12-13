@@ -11,18 +11,18 @@ import (
 	"github.com/nazariyholovach/mellow/apps/api/internal/shared/optional"
 )
 
-type UserStore struct {
+type UserRepo struct {
 	queries *queries.Queries
 }
 
-func NewUserStore(queries *queries.Queries) *UserStore {
-	return &UserStore{
+func NewUserRepo(queries *queries.Queries) *UserRepo {
+	return &UserRepo{
 		queries: queries,
 	}
 }
 
-func (s *UserStore) CreateUser(ctx context.Context, data application.CreateUserData) (*domain.User, error) {
-	row, err := s.queries.CreateUser(ctx, queries.CreateUserParams{
+func (r *UserRepo) CreateUser(ctx context.Context, data application.CreateUserData) (*domain.User, error) {
+	row, err := r.queries.CreateUser(ctx, queries.CreateUserParams{
 		Email:        data.Email.String(),
 		PasswordHash: data.PasswordHash,
 	})
@@ -30,10 +30,15 @@ func (s *UserStore) CreateUser(ctx context.Context, data application.CreateUserD
 		return nil, fmt.Errorf("create user: %w", err)
 	}
 
+	email, err := kernel.NewEmail(row.Email)
+	if err != nil {
+		return nil, fmt.Errorf("create user: %w", err)
+	}
+
 	return domain.RehydrateUser(domain.RehydrateUserParams{
 		ID:              kernel.NewUUID(row.ID),
-		Email:           data.Email,
-		PasswordHash:    data.PasswordHash,
+		Email:           email,
+		PasswordHash:    row.PasswordHash,
 		EmailVerifiedAt: optional.Map(row.EmailVerifiedAt, kernel.NewTimestamp),
 		CreatedAt:       kernel.NewTimestamp(row.CreatedAt),
 		UpdatedAt:       kernel.NewTimestamp(row.UpdatedAt),

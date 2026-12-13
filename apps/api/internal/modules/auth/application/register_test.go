@@ -28,13 +28,13 @@ func TestRegister(t *testing.T) {
 
 	t.Run("should create user with normalized email and hashed password", func(t *testing.T) {
 		user := &domain.User{}
-		store := NewMockUserStore(t)
+		repo := NewMockUserRepo(t)
 		hasher := NewMockPasswordHasher(t)
 
 		hasher.EXPECT().Hash("correct-horse-battery-staple").Return("hashed-password", nil)
-		store.EXPECT().CreateUser(mock.Anything, createUserData).Return(user, nil)
+		repo.EXPECT().CreateUser(mock.Anything, createUserData).Return(user, nil)
 
-		output, err := NewRegister(store, hasher).Execute(context.Background(), RegisterInput{
+		output, err := NewRegister(repo, hasher).Execute(context.Background(), RegisterInput{
 			Email:    "  User@Example.COM ",
 			Password: "correct-horse-battery-staple",
 		})
@@ -43,11 +43,11 @@ func TestRegister(t *testing.T) {
 		assert.Same(t, user, output.User)
 	})
 
-	t.Run("should return error for invalid email without hashing or storing", func(t *testing.T) {
-		store := NewMockUserStore(t)
+	t.Run("should return error for invalid email without hashing or creating", func(t *testing.T) {
+		repo := NewMockUserRepo(t)
 		hasher := NewMockPasswordHasher(t)
 
-		output, err := NewRegister(store, hasher).Execute(context.Background(), RegisterInput{
+		output, err := NewRegister(repo, hasher).Execute(context.Background(), RegisterInput{
 			Email:    "not-an-email",
 			Password: "correct-horse-battery-staple",
 		})
@@ -56,30 +56,30 @@ func TestRegister(t *testing.T) {
 		assert.Nil(t, output)
 	})
 
-	t.Run("should return hasher error without storing", func(t *testing.T) {
+	t.Run("should return hasher error without creating", func(t *testing.T) {
 		hashErr := errors.New("hash failed")
-		store := NewMockUserStore(t)
+		repo := NewMockUserRepo(t)
 		hasher := NewMockPasswordHasher(t)
 
 		hasher.EXPECT().Hash(mock.Anything).Return("", hashErr)
 
-		output, err := NewRegister(store, hasher).Execute(context.Background(), input)
+		output, err := NewRegister(repo, hasher).Execute(context.Background(), input)
 
 		assert.ErrorIs(t, err, hashErr)
 		assert.Nil(t, output)
 	})
 
-	t.Run("should return store error", func(t *testing.T) {
-		storeErr := errors.New("store failed")
-		store := NewMockUserStore(t)
+	t.Run("should return repo error", func(t *testing.T) {
+		repoErr := errors.New("repo failed")
+		repo := NewMockUserRepo(t)
 		hasher := NewMockPasswordHasher(t)
 
 		hasher.EXPECT().Hash(mock.Anything).Return("hashed-password", nil)
-		store.EXPECT().CreateUser(mock.Anything, createUserData).Return(nil, storeErr)
+		repo.EXPECT().CreateUser(mock.Anything, createUserData).Return(nil, repoErr)
 
-		output, err := NewRegister(store, hasher).Execute(context.Background(), input)
+		output, err := NewRegister(repo, hasher).Execute(context.Background(), input)
 
-		assert.ErrorIs(t, err, storeErr)
+		assert.ErrorIs(t, err, repoErr)
 		assert.Nil(t, output)
 	})
 }

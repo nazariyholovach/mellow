@@ -18,13 +18,13 @@ type RegisterOutput struct {
 }
 
 type Register struct {
-	store  UserStore
+	repo   UserRepo
 	hasher PasswordHasher
 }
 
-func NewRegister(store UserStore, hasher PasswordHasher) *Register {
+func NewRegister(repo UserRepo, hasher PasswordHasher) *Register {
 	return &Register{
-		store:  store,
+		repo:   repo,
 		hasher: hasher,
 	}
 }
@@ -32,7 +32,7 @@ func NewRegister(store UserStore, hasher PasswordHasher) *Register {
 func (r *Register) Execute(ctx context.Context, input RegisterInput) (*RegisterOutput, error) {
 	email, err := kernel.NewEmail(input.Email)
 	if err != nil {
-		return nil, fmt.Errorf("invalid email: %w", err)
+		return nil, err
 	}
 
 	passwordHash, err := r.hasher.Hash(input.Password)
@@ -40,7 +40,7 @@ func (r *Register) Execute(ctx context.Context, input RegisterInput) (*RegisterO
 		return nil, fmt.Errorf("hash password: %w", err)
 	}
 
-	user, err := r.store.CreateUser(ctx, CreateUserData{
+	user, err := r.repo.CreateUser(ctx, CreateUserData{
 		Email:        email,
 		PasswordHash: passwordHash,
 	})

@@ -7,18 +7,23 @@ import (
 )
 
 type Dependencies struct {
-	Queries *queries.Queries
-	Hasher  application.PasswordHasher
+	Queries       *queries.Queries
+	Hasher        application.PasswordHasher
+	AccessIssuer  application.AccessTokenIssuer
+	RefreshIssuer application.RefreshTokenIssuer
 }
 
 type Module struct {
 	Register *application.Register
+	Login    *application.Login
 }
 
 func NewModule(deps Dependencies) *Module {
-	userStore := persistence.NewUserStore(deps.Queries)
+	userRepo := persistence.NewUserRepo(deps.Queries)
+	userReader := persistence.NewUserReader(deps.Queries)
 
 	return &Module{
-		Register: application.NewRegister(userStore, deps.Hasher),
+		Register: application.NewRegister(userRepo, deps.Hasher),
+		Login:    application.NewLogin(userReader, deps.Hasher, deps.AccessIssuer, deps.RefreshIssuer),
 	}
 }

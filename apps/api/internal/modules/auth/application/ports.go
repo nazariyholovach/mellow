@@ -7,7 +7,7 @@ import (
 	"github.com/nazariyholovach/mellow/apps/api/internal/shared/kernel"
 )
 
-type UserStore interface {
+type UserRepo interface {
 	CreateUser(ctx context.Context, data CreateUserData) (*domain.User, error)
 }
 
@@ -16,6 +16,25 @@ type CreateUserData struct {
 	PasswordHash string
 }
 
+type UserReader interface {
+	GetUserCredentialsByEmail(ctx context.Context, email kernel.Email) (*UserCredentialsProjection, error)
+}
+
+type UserCredentialsProjection struct {
+	ID           kernel.UUID
+	PasswordHash string
+}
+
 type PasswordHasher interface {
-	Hash(password string) (string, error)
+	Hash(raw string) (string, error)
+	Compare(raw, hashed string) error
+}
+
+type AccessTokenIssuer interface {
+	Generate(userId kernel.UUID) (string, error)
+}
+
+type RefreshTokenIssuer interface {
+	Generate() string
+	Hash(raw string) string
 }
