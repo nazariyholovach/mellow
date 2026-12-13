@@ -9,6 +9,7 @@ import (
 	"github.com/99designs/gqlgen/graphql/handler/transport"
 	"github.com/99designs/gqlgen/graphql/playground"
 	"github.com/nazariyholovach/mellow/apps/api/cfg/env"
+	"github.com/nazariyholovach/mellow/apps/api/internal/transport/graphql"
 	"github.com/nazariyholovach/mellow/apps/api/internal/transport/graphql/generated"
 	"github.com/nazariyholovach/mellow/apps/api/internal/transport/graphql/resolvers"
 )
@@ -22,6 +23,7 @@ func newServer(cfg env.Config, modules *modules) *http.Server {
 		Resolvers: resolver,
 	}))
 	graphqlSrv.AddTransport(transport.POST{})
+	graphqlSrv.SetErrorPresenter(graphql.PresentError)
 
 	if cfg.AppEnv == "development" {
 		graphqlSrv.Use(extension.Introspection{})
