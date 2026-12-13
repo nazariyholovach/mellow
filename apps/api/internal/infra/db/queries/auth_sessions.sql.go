@@ -20,7 +20,9 @@ VALUES
 RETURNING
 	id,
 	user_id,
+	refresh_token_hash,
 	expires_at,
+	revoked_at,
 	created_at
 `
 
@@ -30,20 +32,15 @@ type CreateAuthSessionParams struct {
 	ExpiresAt        time.Time `json:"expires_at"`
 }
 
-type CreateAuthSessionRow struct {
-	ID        uuid.UUID `json:"id"`
-	UserID    uuid.UUID `json:"user_id"`
-	ExpiresAt time.Time `json:"expires_at"`
-	CreatedAt time.Time `json:"created_at"`
-}
-
-func (q *Queries) CreateAuthSession(ctx context.Context, arg CreateAuthSessionParams) (CreateAuthSessionRow, error) {
+func (q *Queries) CreateAuthSession(ctx context.Context, arg CreateAuthSessionParams) (AuthSession, error) {
 	row := q.db.QueryRow(ctx, createAuthSession, arg.UserID, arg.RefreshTokenHash, arg.ExpiresAt)
-	var i CreateAuthSessionRow
+	var i AuthSession
 	err := row.Scan(
 		&i.ID,
 		&i.UserID,
+		&i.RefreshTokenHash,
 		&i.ExpiresAt,
+		&i.RevokedAt,
 		&i.CreatedAt,
 	)
 	return i, err

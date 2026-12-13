@@ -18,7 +18,9 @@ VALUES
 RETURNING
 	id,
 	user_id,
+	refresh_token_hash,
 	expires_at,
+	revoked_at,
 	created_at;
 
 
