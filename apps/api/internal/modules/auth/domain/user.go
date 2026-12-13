@@ -1,6 +1,15 @@
 package domain
 
-import "github.com/nazariyholovach/mellow/apps/api/internal/shared/kernel"
+import (
+	"errors"
+
+	"github.com/nazariyholovach/mellow/apps/api/internal/shared/kernel"
+)
+
+var (
+	ErrUserNotFound      = errors.New("user not found")
+	ErrUserAlreadyExists = errors.New("user already exists")
+)
 
 type User struct {
 	id              kernel.UUID

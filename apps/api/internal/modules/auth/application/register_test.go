@@ -69,6 +69,19 @@ func TestRegister(t *testing.T) {
 		assert.Nil(t, output)
 	})
 
+	t.Run("should return user already exists error", func(t *testing.T) {
+		repo := NewMockUserRepo(t)
+		hasher := NewMockPasswordHasher(t)
+
+		hasher.EXPECT().Hash(mock.Anything).Return("hashed-password", nil)
+		repo.EXPECT().CreateUser(mock.Anything, createUserData).Return(nil, domain.ErrUserAlreadyExists)
+
+		output, err := NewRegister(repo, hasher).Execute(context.Background(), input)
+
+		assert.ErrorIs(t, err, domain.ErrUserAlreadyExists)
+		assert.Nil(t, output)
+	})
+
 	t.Run("should return repo error", func(t *testing.T) {
 		repoErr := errors.New("repo failed")
 		repo := NewMockUserRepo(t)
