@@ -57,9 +57,10 @@ func (i *AccessIssuer) Generate(subject kernel.UUID) (string, error) {
 }
 
 func (i *AccessIssuer) Parse(raw string) (kernel.UUID, error) {
+	var tokenClaims claims
 	token, err := jwt.ParseWithClaims(
 		raw,
-		&claims{},
+		&tokenClaims,
 		func(token *jwt.Token) (any, error) {
 			if token.Method != jwt.SigningMethodHS256 {
 				return nil, ErrInvalidAccessToken
@@ -73,12 +74,7 @@ func (i *AccessIssuer) Parse(raw string) (kernel.UUID, error) {
 		return kernel.UUID{}, ErrInvalidAccessToken
 	}
 
-	c, ok := token.Claims.(*claims)
-	if !ok {
-		return kernel.UUID{}, ErrInvalidAccessToken
-	}
-
-	subject, err := kernel.ParseUUID(c.Subject)
+	subject, err := kernel.ParseUUID(tokenClaims.Subject)
 	if err != nil {
 		return kernel.UUID{}, ErrInvalidAccessToken
 	}
