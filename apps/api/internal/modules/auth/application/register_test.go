@@ -13,20 +13,20 @@ import (
 )
 
 func TestRegister(t *testing.T) {
-	input := RegisterInput{
-		Email:    "user@example.com",
-		Password: "correct-horse-battery-staple",
-	}
-
 	email, err := kernel.NewEmail("user@example.com")
 	require.NoError(t, err)
+
+	input := RegisterInput{
+		Email:    email,
+		Password: "correct-horse-battery-staple",
+	}
 
 	createUserData := CreateUserData{
 		Email:        email,
 		PasswordHash: "hashed-password",
 	}
 
-	t.Run("should create user with normalized email and hashed password", func(t *testing.T) {
+	t.Run("should create user with hashed password", func(t *testing.T) {
 		user := &domain.User{}
 		repo := NewMockUserRepo(t)
 		hasher := NewMockPasswordHasher(t)
@@ -34,26 +34,10 @@ func TestRegister(t *testing.T) {
 		hasher.EXPECT().Hash("correct-horse-battery-staple").Return("hashed-password", nil)
 		repo.EXPECT().CreateUser(mock.Anything, createUserData).Return(user, nil)
 
-		output, err := NewRegister(repo, hasher).Execute(context.Background(), RegisterInput{
-			Email:    "  User@Example.COM ",
-			Password: "correct-horse-battery-staple",
-		})
+		output, err := NewRegister(repo, hasher).Execute(context.Background(), input)
 
 		require.NoError(t, err)
 		assert.Same(t, user, output.User)
-	})
-
-	t.Run("should return error for invalid email without hashing or creating", func(t *testing.T) {
-		repo := NewMockUserRepo(t)
-		hasher := NewMockPasswordHasher(t)
-
-		output, err := NewRegister(repo, hasher).Execute(context.Background(), RegisterInput{
-			Email:    "not-an-email",
-			Password: "correct-horse-battery-staple",
-		})
-
-		assert.ErrorIs(t, err, kernel.ErrInvalidEmail)
-		assert.Nil(t, output)
 	})
 
 	t.Run("should return hasher error without creating", func(t *testing.T) {

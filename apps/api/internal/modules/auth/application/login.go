@@ -12,7 +12,7 @@ import (
 var ErrInvalidCredentials = errors.New("invalid email or password")
 
 type LoginInput struct {
-	Email    string
+	Email    kernel.Email
 	Password string
 }
 
@@ -42,12 +42,7 @@ func NewLogin(userReader UserReader, authSessionRepo AuthSessionRepo, hasher Pas
 }
 
 func (l *Login) Execute(ctx context.Context, input LoginInput) (*LoginOutput, error) {
-	email, err := kernel.NewEmail(input.Email)
-	if err != nil {
-		return nil, err
-	}
-
-	creds, err := l.userReader.GetUserCredentialsByEmail(ctx, email)
+	creds, err := l.userReader.GetUserCredentialsByEmail(ctx, input.Email)
 	if errors.Is(err, domain.ErrUserNotFound) {
 		return nil, ErrInvalidCredentials
 	}

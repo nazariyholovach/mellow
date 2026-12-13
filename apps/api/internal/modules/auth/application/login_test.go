@@ -14,13 +14,13 @@ import (
 )
 
 func TestLogin(t *testing.T) {
-	input := LoginInput{
-		Email:    "user@example.com",
-		Password: "correct-horse-battery-staple",
-	}
-
 	email, err := kernel.NewEmail("user@example.com")
 	require.NoError(t, err)
+
+	input := LoginInput{
+		Email:    email,
+		Password: "correct-horse-battery-staple",
+	}
 
 	creds := &UserCredentialsProjection{
 		ID:           kernel.GenerateUUID(),
@@ -50,10 +50,7 @@ func TestLogin(t *testing.T) {
 		refreshIssuer.EXPECT().Hash("refresh-token").Return("hashed-refresh-token")
 		authSessionRepo.EXPECT().CreateAuthSession(mock.Anything, createAuthSessionData).Return(&domain.AuthSession{}, nil)
 
-		output, err := NewLogin(userReader, authSessionRepo, hasher, accessIssuer, refreshIssuer).Execute(context.Background(), LoginInput{
-			Email:    "  User@Example.COM ",
-			Password: "correct-horse-battery-staple",
-		})
+		output, err := NewLogin(userReader, authSessionRepo, hasher, accessIssuer, refreshIssuer).Execute(context.Background(), input)
 
 		require.NoError(t, err)
 		assert.Equal(t, &LoginOutput{
@@ -62,22 +59,6 @@ func TestLogin(t *testing.T) {
 			RefreshToken:          "refresh-token",
 			RefreshTokenExpiresAt: expiresAt,
 		}, output)
-	})
-
-	t.Run("should return error for invalid email without looking up user", func(t *testing.T) {
-		userReader := NewMockUserReader(t)
-		authSessionRepo := NewMockAuthSessionRepo(t)
-		hasher := NewMockPasswordHasher(t)
-		accessIssuer := NewMockAccessTokenIssuer(t)
-		refreshIssuer := NewMockRefreshTokenIssuer(t)
-
-		output, err := NewLogin(userReader, authSessionRepo, hasher, accessIssuer, refreshIssuer).Execute(context.Background(), LoginInput{
-			Email:    "not-an-email",
-			Password: "correct-horse-battery-staple",
-		})
-
-		assert.ErrorIs(t, err, kernel.ErrInvalidEmail)
-		assert.Nil(t, output)
 	})
 
 	t.Run("should return invalid credentials when user is not found", func(t *testing.T) {

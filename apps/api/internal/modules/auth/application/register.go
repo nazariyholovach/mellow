@@ -9,7 +9,7 @@ import (
 )
 
 type RegisterInput struct {
-	Email    string
+	Email    kernel.Email
 	Password string
 }
 
@@ -30,18 +30,13 @@ func NewRegister(userRepo UserRepo, hasher PasswordHasher) *Register {
 }
 
 func (r *Register) Execute(ctx context.Context, input RegisterInput) (*RegisterOutput, error) {
-	email, err := kernel.NewEmail(input.Email)
-	if err != nil {
-		return nil, err
-	}
-
 	passwordHash, err := r.hasher.Hash(input.Password)
 	if err != nil {
 		return nil, fmt.Errorf("hash password: %w", err)
 	}
 
 	user, err := r.userRepo.CreateUser(ctx, CreateUserData{
-		Email:        email,
+		Email:        input.Email,
 		PasswordHash: passwordHash,
 	})
 	if err != nil {
