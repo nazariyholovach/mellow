@@ -4,6 +4,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/alexedwards/argon2id"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -28,6 +29,13 @@ func TestHash(t *testing.T) {
 
 		assert.NotEqual(t, first, second)
 	})
+
+	t.Run("should encode OWASP minimum parameters", func(t *testing.T) {
+		hashed, err := hasher.Hash("correct-horse-battery-staple")
+
+		require.NoError(t, err)
+		assert.Contains(t, hashed, "$m=19456,t=2,p=1$")
+	})
 }
 
 func TestCompare(t *testing.T) {
@@ -46,6 +54,13 @@ func TestCompare(t *testing.T) {
 
 	t.Run("should be case sensitive", func(t *testing.T) {
 		assert.ErrorIs(t, hasher.Compare("Correct-Horse-Battery-Staple", hashed), ErrMismatch)
+	})
+
+	t.Run("should accept hash created with earlier parameters", func(t *testing.T) {
+		earlier, err := argon2id.CreateHash("correct-horse-battery-staple", argon2id.DefaultParams)
+		require.NoError(t, err)
+
+		assert.NoError(t, hasher.Compare("correct-horse-battery-staple", earlier))
 	})
 
 	t.Run("should reject empty password", func(t *testing.T) {

@@ -45,6 +45,8 @@ func NewLogin(userReader UserReader, authSessionRepo AuthSessionRepo, hasher Pas
 func (l *Login) Execute(ctx context.Context, input LoginInput) (*LoginOutput, error) {
 	creds, err := l.userReader.GetUserCredentialsByEmail(ctx, input.Email)
 	if errors.Is(err, domain.ErrUserNotFound) {
+		// Hashing takes as long as comparing, so a missing email answers as slowly as a wrong password.
+		_, _ = l.hasher.Hash(input.Password)
 		return nil, ErrInvalidCredentials
 	}
 	if err != nil {
