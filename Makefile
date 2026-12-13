@@ -2,7 +2,7 @@
 SERVICES := api
 
 .PHONY: help up build test lint format stop down clean logs shell api \
-        mocks sqlc migrate-create migrate-status migrate-apply migrate-down
+        mocks graphql sqlc migrate-create migrate-status migrate-apply migrate-down
 
 # --------------------------------------------------
 # Development
@@ -58,6 +58,15 @@ format:
 mocks:
 	@cd apps/api && go tool mockery
 
+graphql:
+	@services="$(if $(filter-out $@,$(MAKECMDGOALS)),$(filter-out $@,$(MAKECMDGOALS)),$(SERVICES))"; \
+	for service in $$services; do \
+		case $$service in \
+			api) (cd apps/api && go tool gqlgen generate) ;; \
+			*) echo "Unknown service: $$service"; exit 1 ;; \
+		esac || exit $$?; \
+	done
+
 # --------------------------------------------------
 # Database / SQLC
 # --------------------------------------------------
@@ -108,6 +117,7 @@ help:
 	@echo "  make lint <service>             Run linter"
 	@echo "  make format                     Format all code (go fmt + Prettier)"
 	@echo "  make mocks                      Generate API test mocks from interfaces"
+	@echo "  make graphql [service]          Generate GraphQL code from the schema"
 	@echo ""
 	@echo "Database:"
 	@echo "  make sqlc                       Generate Go code from SQL queries"
