@@ -18,14 +18,14 @@ type RegisterOutput struct {
 }
 
 type Register struct {
-	repo   UserRepo
-	hasher PasswordHasher
+	userRepo UserRepo
+	hasher   PasswordHasher
 }
 
-func NewRegister(repo UserRepo, hasher PasswordHasher) *Register {
+func NewRegister(userRepo UserRepo, hasher PasswordHasher) *Register {
 	return &Register{
-		repo:   repo,
-		hasher: hasher,
+		userRepo: userRepo,
+		hasher:   hasher,
 	}
 }
 
@@ -40,7 +40,7 @@ func (r *Register) Execute(ctx context.Context, input RegisterInput) (*RegisterO
 		return nil, fmt.Errorf("hash password: %w", err)
 	}
 
-	user, err := r.repo.CreateUser(ctx, CreateUserData{
+	user, err := r.userRepo.CreateUser(ctx, CreateUserData{
 		Email:        email,
 		PasswordHash: passwordHash,
 	})
