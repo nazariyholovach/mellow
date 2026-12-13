@@ -31,7 +31,6 @@ VALUES
 RETURNING
 	id,
 	email,
-	password_hash,
 	email_verified_at,
 	created_at,
 	updated_at;

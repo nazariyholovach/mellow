@@ -32,11 +32,10 @@ func (r *AuthSessionRepo) CreateAuthSession(ctx context.Context, data applicatio
 	}
 
 	return domain.RehydrateAuthSession(domain.RehydrateAuthSessionParams{
-		ID:               kernel.NewUUID(row.ID),
-		UserID:           kernel.NewUUID(row.UserID),
-		RefreshTokenHash: string(row.RefreshTokenHash),
-		ExpiresAt:        kernel.NewTimestamp(row.ExpiresAt),
-		RevokedAt:        optional.Map(row.RevokedAt, kernel.NewTimestamp),
-		CreatedAt:        kernel.NewTimestamp(row.CreatedAt),
+		ID:        kernel.NewUUID(row.ID),
+		UserID:    kernel.NewUUID(row.UserID),
+		ExpiresAt: kernel.NewTimestamp(row.ExpiresAt),
+		RevokedAt: optional.Map(row.RevokedAt, kernel.NewTimestamp),
+		CreatedAt: kernel.NewTimestamp(row.CreatedAt),
 	}), nil
 }

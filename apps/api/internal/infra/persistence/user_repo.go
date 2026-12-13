@@ -47,7 +47,6 @@ func (r *UserRepo) CreateUser(ctx context.Context, data application.CreateUserDa
 	return domain.RehydrateUser(domain.RehydrateUserParams{
 		ID:              kernel.NewUUID(row.ID),
 		Email:           email,
-		PasswordHash:    row.PasswordHash,
 		EmailVerifiedAt: optional.Map(row.EmailVerifiedAt, kernel.NewTimestamp),
 		CreatedAt:       kernel.NewTimestamp(row.CreatedAt),
 		UpdatedAt:       kernel.NewTimestamp(row.UpdatedAt),

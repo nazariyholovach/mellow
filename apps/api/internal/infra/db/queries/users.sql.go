@@ -20,7 +20,6 @@ VALUES
 RETURNING
 	id,
 	email,
-	password_hash,
 	email_verified_at,
 	created_at,
 	updated_at
@@ -34,7 +33,6 @@ type CreateUserParams struct {
 type CreateUserRow struct {
 	ID              uuid.UUID  `json:"id"`
 	Email           string     `json:"email"`
-	PasswordHash    string     `json:"password_hash"`
 	EmailVerifiedAt *time.Time `json:"email_verified_at"`
 	CreatedAt       time.Time  `json:"created_at"`
 	UpdatedAt       time.Time  `json:"updated_at"`
@@ -46,7 +44,6 @@ func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (CreateU
 	err := row.Scan(
 		&i.ID,
 		&i.Email,
-		&i.PasswordHash,
 		&i.EmailVerifiedAt,
 		&i.CreatedAt,
 		&i.UpdatedAt,
