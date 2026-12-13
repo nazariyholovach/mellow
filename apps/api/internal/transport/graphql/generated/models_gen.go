@@ -39,5 +39,4 @@ type User struct {
 	EmailVerifiedAt *kernel.Timestamp `json:"emailVerifiedAt,omitempty"`
 	CreatedAt       kernel.Timestamp  `json:"createdAt"`
 	UpdatedAt       kernel.Timestamp  `json:"updatedAt"`
-	DeletedAt       *kernel.Timestamp `json:"deletedAt,omitempty"`
 }
