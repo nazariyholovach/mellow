@@ -6,6 +6,7 @@ import (
 
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/google/uuid"
+	"github.com/nazariyholovach/mellow/apps/api/internal/shared/kernel"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -102,7 +103,7 @@ func TestNewAccessIssuer(t *testing.T) {
 func TestGenerate(t *testing.T) {
 	t.Run("should generate valid token", func(t *testing.T) {
 		issuer := newTestAccessIssuer(t)
-		userID := uuid.New()
+		userID := kernel.GenerateUUID()
 
 		token, err := issuer.Generate(userID)
 
@@ -118,10 +119,10 @@ func TestGenerate(t *testing.T) {
 	t.Run("should generate different tokens for different users", func(t *testing.T) {
 		issuer := newTestAccessIssuer(t)
 
-		token1, err := issuer.Generate(uuid.New())
+		token1, err := issuer.Generate(kernel.GenerateUUID())
 		require.NoError(t, err)
 
-		token2, err := issuer.Generate(uuid.New())
+		token2, err := issuer.Generate(kernel.GenerateUUID())
 		require.NoError(t, err)
 
 		assert.NotEqual(t, token1, token2)
@@ -129,7 +130,7 @@ func TestGenerate(t *testing.T) {
 
 	t.Run("should generate token with correct claims", func(t *testing.T) {
 		issuer := newTestAccessIssuer(t)
-		userID := uuid.New()
+		userID := kernel.GenerateUUID()
 		before := time.Now()
 
 		tokenString, err := issuer.Generate(userID)
@@ -156,7 +157,7 @@ func TestGenerate(t *testing.T) {
 func TestParse(t *testing.T) {
 	t.Run("should parse valid token", func(t *testing.T) {
 		issuer := newTestAccessIssuer(t)
-		userID := uuid.New()
+		userID := kernel.GenerateUUID()
 
 		token, err := issuer.Generate(userID)
 		require.NoError(t, err)
@@ -173,7 +174,7 @@ func TestParse(t *testing.T) {
 		userID, err := issuer.Parse("invalid-token")
 
 		assert.ErrorIs(t, err, ErrInvalidAccessToken)
-		assert.Equal(t, uuid.Nil, userID)
+		assert.Equal(t, kernel.UUID{}, userID)
 	})
 
 	t.Run("should return error for empty token", func(t *testing.T) {
@@ -182,7 +183,7 @@ func TestParse(t *testing.T) {
 		userID, err := issuer.Parse("")
 
 		assert.ErrorIs(t, err, ErrInvalidAccessToken)
-		assert.Equal(t, uuid.Nil, userID)
+		assert.Equal(t, kernel.UUID{}, userID)
 	})
 
 	t.Run("should return error for expired token", func(t *testing.T) {
@@ -196,7 +197,7 @@ func TestParse(t *testing.T) {
 		userID, err := issuer.Parse(token)
 
 		assert.ErrorIs(t, err, ErrInvalidAccessToken)
-		assert.Equal(t, uuid.Nil, userID)
+		assert.Equal(t, kernel.UUID{}, userID)
 	})
 
 	t.Run("should return error for token signed with another secret", func(t *testing.T) {
@@ -206,13 +207,13 @@ func TestParse(t *testing.T) {
 		otherIssuer, err := NewAccessIssuer(cfg)
 		require.NoError(t, err)
 
-		token, err := issuer.Generate(uuid.New())
+		token, err := issuer.Generate(kernel.GenerateUUID())
 		require.NoError(t, err)
 
 		userID, err := otherIssuer.Parse(token)
 
 		assert.ErrorIs(t, err, ErrInvalidAccessToken)
-		assert.Equal(t, uuid.Nil, userID)
+		assert.Equal(t, kernel.UUID{}, userID)
 	})
 
 	t.Run("should return error for token signed with unsupported algorithm", func(t *testing.T) {
@@ -226,7 +227,7 @@ func TestParse(t *testing.T) {
 		userID, err := issuer.Parse(token)
 
 		assert.ErrorIs(t, err, ErrInvalidAccessToken)
-		assert.Equal(t, uuid.Nil, userID)
+		assert.Equal(t, kernel.UUID{}, userID)
 	})
 
 	t.Run("should return error for token without expiration", func(t *testing.T) {
@@ -239,7 +240,7 @@ func TestParse(t *testing.T) {
 		userID, err := issuer.Parse(token)
 
 		assert.ErrorIs(t, err, ErrInvalidAccessToken)
-		assert.Equal(t, uuid.Nil, userID)
+		assert.Equal(t, kernel.UUID{}, userID)
 	})
 
 	t.Run("should return error for invalid UUID in subject", func(t *testing.T) {
@@ -253,6 +254,6 @@ func TestParse(t *testing.T) {
 		userID, err := issuer.Parse(token)
 
 		assert.ErrorIs(t, err, ErrInvalidAccessToken)
-		assert.Equal(t, uuid.Nil, userID)
+		assert.Equal(t, kernel.UUID{}, userID)
 	})
 }

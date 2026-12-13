@@ -5,7 +5,7 @@ import (
 	"time"
 
 	"github.com/golang-jwt/jwt/v5"
-	"github.com/google/uuid"
+	"github.com/nazariyholovach/mellow/apps/api/internal/shared/kernel"
 )
 
 var (
@@ -43,7 +43,7 @@ func NewAccessIssuer(cfg AccessConfig) (*AccessIssuer, error) {
 	}, nil
 }
 
-func (i *AccessIssuer) Generate(subject uuid.UUID) (string, error) {
+func (i *AccessIssuer) Generate(subject kernel.UUID) (string, error) {
 	now := time.Now()
 
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims{
@@ -57,7 +57,7 @@ func (i *AccessIssuer) Generate(subject uuid.UUID) (string, error) {
 	return token.SignedString(i.secret)
 }
 
-func (i *AccessIssuer) Parse(raw string) (uuid.UUID, error) {
+func (i *AccessIssuer) Parse(raw string) (kernel.UUID, error) {
 	token, err := jwt.ParseWithClaims(
 		raw,
 		&claims{},
@@ -71,17 +71,17 @@ func (i *AccessIssuer) Parse(raw string) (uuid.UUID, error) {
 		jwt.WithExpirationRequired(),
 	)
 	if err != nil || !token.Valid {
-		return uuid.Nil, ErrInvalidAccessToken
+		return kernel.UUID{}, ErrInvalidAccessToken
 	}
 
 	c, ok := token.Claims.(*claims)
 	if !ok {
-		return uuid.Nil, ErrInvalidAccessToken
+		return kernel.UUID{}, ErrInvalidAccessToken
 	}
 
-	subject, err := uuid.Parse(c.Subject)
+	subject, err := kernel.ParseUUID(c.Subject)
 	if err != nil {
-		return uuid.Nil, ErrInvalidAccessToken
+		return kernel.UUID{}, ErrInvalidAccessToken
 	}
 
 	return subject, nil
