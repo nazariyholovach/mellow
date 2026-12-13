@@ -24,21 +24,12 @@ func New(ctx context.Context, cfg env.Config) (*App, error) {
 		return nil, fmt.Errorf("initialize dependencies: %w", err)
 	}
 
-	mux := http.NewServeMux()
+	modules := newModule(deps)
 
-	mux.HandleFunc("GET /health", func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Content-Type", "application/json")
-		w.WriteHeader(http.StatusOK)
-		_, _ = w.Write([]byte(`{"status":"ok"}`))
-	})
-
-	srv := http.Server{
-		Addr:    fmt.Sprintf(":%d", cfg.Port),
-		Handler: mux,
-	}
+	srv := newServer(cfg, modules)
 
 	return &App{
-		srv:  &srv,
+		srv:  srv,
 		cfg:  cfg,
 		deps: deps,
 	}, nil
