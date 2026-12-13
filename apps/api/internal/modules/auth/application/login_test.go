@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/google/uuid"
 	"github.com/nazariyholovach/mellow/apps/api/internal/modules/auth/domain"
 	"github.com/nazariyholovach/mellow/apps/api/internal/shared/kernel"
 	"github.com/stretchr/testify/assert"
@@ -23,7 +24,7 @@ func TestLogin(t *testing.T) {
 	}
 
 	user := domain.RehydrateUser(domain.RehydrateUserParams{
-		ID:        kernel.GenerateUUID(),
+		ID:        kernel.NewUUID(uuid.New()),
 		Email:     email,
 		CreatedAt: kernel.NewTimestamp(time.Date(2026, 12, 13, 10, 0, 0, 0, time.UTC)),
 		UpdatedAt: kernel.NewTimestamp(time.Date(2026, 12, 13, 10, 0, 0, 0, time.UTC)),
@@ -71,7 +72,7 @@ func TestLogin(t *testing.T) {
 		}, output)
 	})
 
-	t.Run("should return invalid credentials when user is not found", func(t *testing.T) {
+	t.Run("should hash password and return invalid credentials when user is not found", func(t *testing.T) {
 		userReader := NewMockUserReader(t)
 		authSessionRepo := NewMockAuthSessionRepo(t)
 		hasher := NewMockPasswordHasher(t)
@@ -79,6 +80,7 @@ func TestLogin(t *testing.T) {
 		refreshIssuer := NewMockRefreshTokenIssuer(t)
 
 		userReader.EXPECT().GetUserCredentialsByEmail(mock.Anything, email).Return(nil, domain.ErrUserNotFound)
+		hasher.EXPECT().Hash("correct-horse-battery-staple").Return("hashed-password", nil)
 
 		output, err := NewLogin(userReader, authSessionRepo, hasher, accessIssuer, refreshIssuer).Execute(context.Background(), input)
 

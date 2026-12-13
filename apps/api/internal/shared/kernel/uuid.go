@@ -26,10 +26,6 @@ func ParseUUID(val string) (UUID, error) {
 	return UUID{value: id}, nil
 }
 
-func GenerateUUID() UUID {
-	return UUID{value: uuid.New()}
-}
-
 func (u UUID) UUID() uuid.UUID {
 	return u.value
 }

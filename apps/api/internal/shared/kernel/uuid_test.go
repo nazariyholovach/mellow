@@ -59,30 +59,6 @@ func TestParseUUID(t *testing.T) {
 	})
 }
 
-func TestGenerateUUID(t *testing.T) {
-	t.Run("should generate valid UUID", func(t *testing.T) {
-		id := GenerateUUID()
-
-		parsed, err := uuid.Parse(id.String())
-
-		require.NoError(t, err)
-		assert.NotEqual(t, uuid.Nil, parsed)
-	})
-
-	t.Run("should generate different UUIDs", func(t *testing.T) {
-		assert.NotEqual(t, GenerateUUID(), GenerateUUID())
-	})
-
-	t.Run("should generate UUID that round-trips through ParseUUID", func(t *testing.T) {
-		id := GenerateUUID()
-
-		parsed, err := ParseUUID(id.String())
-
-		require.NoError(t, err)
-		assert.Equal(t, id, parsed)
-	})
-}
-
 func TestNewUUID(t *testing.T) {
 	t.Run("should wrap the given UUID", func(t *testing.T) {
 		val := uuid.MustParse("550e8400-e29b-41d4-a716-446655440000")

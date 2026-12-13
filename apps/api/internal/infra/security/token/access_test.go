@@ -103,7 +103,7 @@ func TestNewAccessIssuer(t *testing.T) {
 func TestGenerate(t *testing.T) {
 	t.Run("should generate valid token", func(t *testing.T) {
 		issuer := newTestAccessIssuer(t)
-		userID := kernel.GenerateUUID()
+		userID := kernel.NewUUID(uuid.New())
 
 		token, err := issuer.Generate(userID)
 
@@ -119,10 +119,10 @@ func TestGenerate(t *testing.T) {
 	t.Run("should generate different tokens for different users", func(t *testing.T) {
 		issuer := newTestAccessIssuer(t)
 
-		token1, err := issuer.Generate(kernel.GenerateUUID())
+		token1, err := issuer.Generate(kernel.NewUUID(uuid.New()))
 		require.NoError(t, err)
 
-		token2, err := issuer.Generate(kernel.GenerateUUID())
+		token2, err := issuer.Generate(kernel.NewUUID(uuid.New()))
 		require.NoError(t, err)
 
 		assert.NotEqual(t, token1, token2)
@@ -130,7 +130,7 @@ func TestGenerate(t *testing.T) {
 
 	t.Run("should generate token with correct claims", func(t *testing.T) {
 		issuer := newTestAccessIssuer(t)
-		userID := kernel.GenerateUUID()
+		userID := kernel.NewUUID(uuid.New())
 		before := time.Now()
 
 		tokenString, err := issuer.Generate(userID)
@@ -157,7 +157,7 @@ func TestGenerate(t *testing.T) {
 func TestParse(t *testing.T) {
 	t.Run("should parse valid token", func(t *testing.T) {
 		issuer := newTestAccessIssuer(t)
-		userID := kernel.GenerateUUID()
+		userID := kernel.NewUUID(uuid.New())
 
 		token, err := issuer.Generate(userID)
 		require.NoError(t, err)
@@ -207,7 +207,7 @@ func TestParse(t *testing.T) {
 		otherIssuer, err := NewAccessIssuer(cfg)
 		require.NoError(t, err)
 
-		token, err := issuer.Generate(kernel.GenerateUUID())
+		token, err := issuer.Generate(kernel.NewUUID(uuid.New()))
 		require.NoError(t, err)
 
 		userID, err := otherIssuer.Parse(token)
