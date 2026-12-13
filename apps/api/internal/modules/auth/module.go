@@ -21,9 +21,10 @@ type Module struct {
 func NewModule(deps Dependencies) *Module {
 	userRepo := persistence.NewUserRepo(deps.Queries)
 	userReader := persistence.NewUserReader(deps.Queries)
+	authSessionRepo := persistence.NewAuthSessionRepo(deps.Queries)
 
 	return &Module{
 		Register: application.NewRegister(userRepo, deps.Hasher),
-		Login:    application.NewLogin(userReader, deps.Hasher, deps.AccessIssuer, deps.RefreshIssuer),
+		Login:    application.NewLogin(userReader, authSessionRepo, deps.Hasher, deps.AccessIssuer, deps.RefreshIssuer),
 	}
 }

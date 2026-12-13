@@ -10,7 +10,6 @@ import (
 
 var (
 	ErrSecretTooShort     = errors.New("token secret must be at least 32 bytes")
-	ErrInvalidTTL         = errors.New("token ttl must be at least 1s")
 	ErrInvalidAccessToken = errors.New("invalid token")
 )
 

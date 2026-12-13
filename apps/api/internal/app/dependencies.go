@@ -26,7 +26,12 @@ func newDependencies(ctx context.Context, cfg env.Config) (*dependencies, error)
 		return nil, fmt.Errorf("initialize access token issuer: %w", err)
 	}
 
-	refreshIssuer := token.NewRefreshIssuer()
+	refreshIssuer, err := token.NewRefreshIssuer(token.RefreshConfig{
+		TTL: cfg.RefreshTokenTTL,
+	})
+	if err != nil {
+		return nil, fmt.Errorf("initialize refresh token issuer: %w", err)
+	}
 
 	hasher := password.NewHasher()
 

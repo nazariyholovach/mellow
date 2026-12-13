@@ -25,6 +25,16 @@ type UserCredentialsProjection struct {
 	PasswordHash string
 }
 
+type AuthSessionRepo interface {
+	CreateAuthSession(ctx context.Context, data CreateAuthSessionData) (*domain.AuthSession, error)
+}
+
+type CreateAuthSessionData struct {
+	UserID           kernel.UUID
+	RefreshTokenHash string
+	ExpiresAt        kernel.Timestamp
+}
+
 type PasswordHasher interface {
 	Hash(raw string) (string, error)
 	Compare(raw, hashed string) error
@@ -37,4 +47,5 @@ type AccessTokenIssuer interface {
 type RefreshTokenIssuer interface {
 	Generate() string
 	Hash(raw string) string
+	ExpiresAt() kernel.Timestamp
 }
