@@ -76,17 +76,17 @@ func (q *Queries) GetAuthSessionByRefreshTokenHash(ctx context.Context, refreshT
 	return i, err
 }
 
-const revokeAuthSession = `-- name: RevokeAuthSession :exec
+const revokeAuthSessionByRefreshTokenHash = `-- name: RevokeAuthSessionByRefreshTokenHash :exec
 UPDATE auth_sessions
 SET
 	revoked_at = NOW()
 WHERE
-	id = $1
+	refresh_token_hash = $1
 	AND revoked_at IS NULL
 `
 
-func (q *Queries) RevokeAuthSession(ctx context.Context, id uuid.UUID) error {
-	_, err := q.db.Exec(ctx, revokeAuthSession, id)
+func (q *Queries) RevokeAuthSessionByRefreshTokenHash(ctx context.Context, refreshTokenHash []byte) error {
+	_, err := q.db.Exec(ctx, revokeAuthSessionByRefreshTokenHash, refreshTokenHash)
 	return err
 }
 

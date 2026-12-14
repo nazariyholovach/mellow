@@ -35,10 +35,10 @@ WHERE
 	AND expires_at > NOW();
 
 
--- name: RevokeAuthSession :exec
+-- name: RevokeAuthSessionByRefreshTokenHash :exec
 UPDATE auth_sessions
 SET
 	revoked_at = NOW()
 WHERE
-	id = $1
+	refresh_token_hash = $1
 	AND revoked_at IS NULL;
