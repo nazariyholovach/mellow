@@ -7,7 +7,6 @@ package resolvers
 
 import (
 	"context"
-	"errors"
 	"fmt"
 
 	"github.com/nazariyholovach/mellow/apps/api/internal/modules/auth/application"
@@ -47,10 +46,6 @@ func (r *mutationResolver) Refresh(ctx context.Context) (*generated.RefreshPaylo
 	output, err := r.auth.Refresh.Execute(ctx, application.RefreshInput{
 		RefreshToken: cookies.GetRefreshToken(middleware.RequestFrom(ctx)),
 	})
-	if errors.Is(err, application.ErrInvalidRefreshToken) {
-		cookies.ClearRefreshToken(middleware.ResponseWriterFrom(ctx))
-		return nil, err
-	}
 	if err != nil {
 		return nil, err
 	}
