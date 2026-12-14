@@ -60,7 +60,16 @@ func (r *mutationResolver) Refresh(ctx context.Context) (*generated.RefreshPaylo
 
 // Logout is the resolver for the logout field.
 func (r *mutationResolver) Logout(ctx context.Context) (bool, error) {
-	panic(fmt.Errorf("not implemented: Logout - logout"))
+	cookies.ClearRefreshToken(middleware.ResponseWriterFrom(ctx))
+
+	err := r.auth.Logout.Execute(ctx, application.LogoutInput{
+		RefreshToken: cookies.GetRefreshToken(middleware.RequestFrom(ctx)),
+	})
+	if err != nil {
+		return false, err
+	}
+
+	return true, nil
 }
 
 // Me is the resolver for the me field.
