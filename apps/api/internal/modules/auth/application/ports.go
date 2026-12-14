@@ -41,12 +41,20 @@ type PasswordHasher interface {
 }
 
 type AccessTokenIssuer interface {
-	Generate(userId kernel.UUID) (string, error)
-	ExpiresAt() kernel.Timestamp
+	Generate(userId kernel.UUID) (IssuedAccessToken, error)
+}
+
+type IssuedAccessToken struct {
+	Value     string
+	ExpiresAt kernel.Timestamp
 }
 
 type RefreshTokenIssuer interface {
-	Generate() string
+	Generate() IssuedRefreshToken
 	Hash(raw string) string
-	ExpiresAt() kernel.Timestamp
+}
+
+type IssuedRefreshToken struct {
+	Value     string
+	ExpiresAt kernel.Timestamp
 }

@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/golang-jwt/jwt/v5"
+	"github.com/nazariyholovach/mellow/apps/api/internal/modules/auth/application"
 	"github.com/nazariyholovach/mellow/apps/api/internal/shared/kernel"
 )
 
@@ -42,18 +43,27 @@ func NewAccessIssuer(cfg AccessConfig) (*AccessIssuer, error) {
 	}, nil
 }
 
-func (i *AccessIssuer) Generate(subject kernel.UUID) (string, error) {
+func (i *AccessIssuer) Generate(subject kernel.UUID) (application.IssuedAccessToken, error) {
 	now := time.Now()
+	expiresAt := jwt.NewNumericDate(now.Add(i.ttl))
 
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims{
 		RegisteredClaims: jwt.RegisteredClaims{
 			Subject:   subject.String(),
 			IssuedAt:  jwt.NewNumericDate(now),
-			ExpiresAt: jwt.NewNumericDate(now.Add(i.ttl)),
+			ExpiresAt: expiresAt,
 		},
 	})
 
-	return token.SignedString(i.secret)
+	signed, err := token.SignedString(i.secret)
+	if err != nil {
+		return application.IssuedAccessToken{}, err
+	}
+
+	return application.IssuedAccessToken{
+		Value:     signed,
+		ExpiresAt: kernel.NewTimestamp(expiresAt.Time),
+	}, nil
 }
 
 func (i *AccessIssuer) Parse(raw string) (kernel.UUID, error) {
@@ -80,8 +90,4 @@ func (i *AccessIssuer) Parse(raw string) (kernel.UUID, error) {
 	}
 
 	return subject, nil
-}
-
-func (i *AccessIssuer) ExpiresAt() kernel.Timestamp {
-	return kernel.NewTimestamp(time.Now().Add(i.ttl))
 }

@@ -6,6 +6,7 @@ import (
 	"encoding/hex"
 	"time"
 
+	"github.com/nazariyholovach/mellow/apps/api/internal/modules/auth/application"
 	"github.com/nazariyholovach/mellow/apps/api/internal/shared/kernel"
 )
 
@@ -27,18 +28,17 @@ func NewRefreshIssuer(cfg RefreshConfig) (*RefreshIssuer, error) {
 	}, nil
 }
 
-func (i *RefreshIssuer) Generate() string {
+func (i *RefreshIssuer) Generate() application.IssuedRefreshToken {
 	raw := make([]byte, 32)
 	rand.Read(raw)
 
-	return hex.EncodeToString(raw)
+	return application.IssuedRefreshToken{
+		Value:     hex.EncodeToString(raw),
+		ExpiresAt: kernel.NewTimestamp(time.Now().Add(i.ttl)),
+	}
 }
 
 func (i *RefreshIssuer) Hash(raw string) string {
 	sum := sha256.Sum256([]byte(raw))
 	return hex.EncodeToString(sum[:])
-}
-
-func (i *RefreshIssuer) ExpiresAt() kernel.Timestamp {
-	return kernel.NewTimestamp(time.Now().Add(i.ttl))
 }

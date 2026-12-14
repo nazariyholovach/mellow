@@ -61,24 +61,22 @@ func (l *Login) Execute(ctx context.Context, input LoginInput) (*LoginOutput, er
 	if err != nil {
 		return nil, fmt.Errorf("generate access token: %w", err)
 	}
-	accessTokenExpiresAt := l.accessIssuer.ExpiresAt()
 
 	refreshToken := l.refreshIssuer.Generate()
-	refreshTokenExpiresAt := l.refreshIssuer.ExpiresAt()
 
 	if _, err := l.authSessionRepo.CreateAuthSession(ctx, CreateAuthSessionData{
 		UserID:           creds.User.ID(),
-		RefreshTokenHash: l.refreshIssuer.Hash(refreshToken),
-		ExpiresAt:        refreshTokenExpiresAt,
+		RefreshTokenHash: l.refreshIssuer.Hash(refreshToken.Value),
+		ExpiresAt:        refreshToken.ExpiresAt,
 	}); err != nil {
 		return nil, fmt.Errorf("create auth session: %w", err)
 	}
 
 	return &LoginOutput{
 		User:                  creds.User,
-		AccessToken:           accessToken,
-		AccessTokenExpiresAt:  accessTokenExpiresAt,
-		RefreshToken:          refreshToken,
-		RefreshTokenExpiresAt: refreshTokenExpiresAt,
+		AccessToken:           accessToken.Value,
+		AccessTokenExpiresAt:  accessToken.ExpiresAt,
+		RefreshToken:          refreshToken.Value,
+		RefreshTokenExpiresAt: refreshToken.ExpiresAt,
 	}, nil
 }

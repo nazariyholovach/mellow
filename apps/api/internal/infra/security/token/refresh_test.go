@@ -72,9 +72,9 @@ func TestRefreshIssuerGenerate(t *testing.T) {
 
 		token := issuer.Generate()
 
-		assert.Len(t, token, 64)
+		assert.Len(t, token.Value, 64)
 
-		decoded, err := hex.DecodeString(token)
+		decoded, err := hex.DecodeString(token.Value)
 		require.NoError(t, err)
 		assert.Len(t, decoded, 32)
 	})
@@ -85,7 +85,24 @@ func TestRefreshIssuerGenerate(t *testing.T) {
 		token1 := issuer.Generate()
 		token2 := issuer.Generate()
 
-		assert.NotEqual(t, token1, token2)
+		assert.NotEqual(t, token1.Value, token2.Value)
+	})
+
+	t.Run("should expire after ttl", func(t *testing.T) {
+		issuer := newTestRefreshIssuer(t)
+		before := time.Now()
+
+		token := issuer.Generate()
+
+		assert.WithinDuration(t, before.Add(validRefreshConfig().TTL), token.ExpiresAt.Time(), time.Second)
+	})
+
+	t.Run("should return expiry in UTC", func(t *testing.T) {
+		issuer := newTestRefreshIssuer(t)
+
+		token := issuer.Generate()
+
+		assert.Equal(t, time.UTC, token.ExpiresAt.Time().Location())
 	})
 }
 
@@ -116,24 +133,5 @@ func TestRefreshIssuerHash(t *testing.T) {
 			"3c469e9d6c5875d37a43f353d4f88e61fcf812c66eee3457465a40b0da4153e0",
 			issuer.Hash("token"),
 		)
-	})
-}
-
-func TestRefreshIssuerExpiresAt(t *testing.T) {
-	t.Run("should return now plus ttl", func(t *testing.T) {
-		issuer := newTestRefreshIssuer(t)
-		before := time.Now()
-
-		expiresAt := issuer.ExpiresAt()
-
-		assert.WithinDuration(t, before.Add(validRefreshConfig().TTL), expiresAt.Time(), time.Second)
-	})
-
-	t.Run("should return time in UTC", func(t *testing.T) {
-		issuer := newTestRefreshIssuer(t)
-
-		expiresAt := issuer.ExpiresAt()
-
-		assert.Equal(t, time.UTC, expiresAt.Time().Location())
 	})
 }

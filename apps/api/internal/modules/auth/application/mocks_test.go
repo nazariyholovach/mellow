@@ -513,67 +513,23 @@ func (_m *MockAccessTokenIssuer) EXPECT() *MockAccessTokenIssuer_Expecter {
 	return &MockAccessTokenIssuer_Expecter{mock: &_m.Mock}
 }
 
-// ExpiresAt provides a mock function for the type MockAccessTokenIssuer
-func (_mock *MockAccessTokenIssuer) ExpiresAt() kernel.Timestamp {
-	ret := _mock.Called()
-
-	if len(ret) == 0 {
-		panic("no return value specified for ExpiresAt")
-	}
-
-	var r0 kernel.Timestamp
-	if returnFunc, ok := ret.Get(0).(func() kernel.Timestamp); ok {
-		r0 = returnFunc()
-	} else {
-		r0 = ret.Get(0).(kernel.Timestamp)
-	}
-	return r0
-}
-
-// MockAccessTokenIssuer_ExpiresAt_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'ExpiresAt'
-type MockAccessTokenIssuer_ExpiresAt_Call struct {
-	*mock.Call
-}
-
-// ExpiresAt is a helper method to define mock.On call
-func (_e *MockAccessTokenIssuer_Expecter) ExpiresAt() *MockAccessTokenIssuer_ExpiresAt_Call {
-	return &MockAccessTokenIssuer_ExpiresAt_Call{Call: _e.mock.On("ExpiresAt")}
-}
-
-func (_c *MockAccessTokenIssuer_ExpiresAt_Call) Run(run func()) *MockAccessTokenIssuer_ExpiresAt_Call {
-	_c.Call.Run(func(args mock.Arguments) {
-		run()
-	})
-	return _c
-}
-
-func (_c *MockAccessTokenIssuer_ExpiresAt_Call) Return(timestamp kernel.Timestamp) *MockAccessTokenIssuer_ExpiresAt_Call {
-	_c.Call.Return(timestamp)
-	return _c
-}
-
-func (_c *MockAccessTokenIssuer_ExpiresAt_Call) RunAndReturn(run func() kernel.Timestamp) *MockAccessTokenIssuer_ExpiresAt_Call {
-	_c.Call.Return(run)
-	return _c
-}
-
 // Generate provides a mock function for the type MockAccessTokenIssuer
-func (_mock *MockAccessTokenIssuer) Generate(userId kernel.UUID) (string, error) {
+func (_mock *MockAccessTokenIssuer) Generate(userId kernel.UUID) (IssuedAccessToken, error) {
 	ret := _mock.Called(userId)
 
 	if len(ret) == 0 {
 		panic("no return value specified for Generate")
 	}
 
-	var r0 string
+	var r0 IssuedAccessToken
 	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(kernel.UUID) (string, error)); ok {
+	if returnFunc, ok := ret.Get(0).(func(kernel.UUID) (IssuedAccessToken, error)); ok {
 		return returnFunc(userId)
 	}
-	if returnFunc, ok := ret.Get(0).(func(kernel.UUID) string); ok {
+	if returnFunc, ok := ret.Get(0).(func(kernel.UUID) IssuedAccessToken); ok {
 		r0 = returnFunc(userId)
 	} else {
-		r0 = ret.Get(0).(string)
+		r0 = ret.Get(0).(IssuedAccessToken)
 	}
 	if returnFunc, ok := ret.Get(1).(func(kernel.UUID) error); ok {
 		r1 = returnFunc(userId)
@@ -607,12 +563,12 @@ func (_c *MockAccessTokenIssuer_Generate_Call) Run(run func(userId kernel.UUID))
 	return _c
 }
 
-func (_c *MockAccessTokenIssuer_Generate_Call) Return(s string, err error) *MockAccessTokenIssuer_Generate_Call {
-	_c.Call.Return(s, err)
+func (_c *MockAccessTokenIssuer_Generate_Call) Return(issuedAccessToken IssuedAccessToken, err error) *MockAccessTokenIssuer_Generate_Call {
+	_c.Call.Return(issuedAccessToken, err)
 	return _c
 }
 
-func (_c *MockAccessTokenIssuer_Generate_Call) RunAndReturn(run func(userId kernel.UUID) (string, error)) *MockAccessTokenIssuer_Generate_Call {
+func (_c *MockAccessTokenIssuer_Generate_Call) RunAndReturn(run func(userId kernel.UUID) (IssuedAccessToken, error)) *MockAccessTokenIssuer_Generate_Call {
 	_c.Call.Return(run)
 	return _c
 }
@@ -653,63 +609,19 @@ func (_m *MockRefreshTokenIssuer) EXPECT() *MockRefreshTokenIssuer_Expecter {
 	return &MockRefreshTokenIssuer_Expecter{mock: &_m.Mock}
 }
 
-// ExpiresAt provides a mock function for the type MockRefreshTokenIssuer
-func (_mock *MockRefreshTokenIssuer) ExpiresAt() kernel.Timestamp {
-	ret := _mock.Called()
-
-	if len(ret) == 0 {
-		panic("no return value specified for ExpiresAt")
-	}
-
-	var r0 kernel.Timestamp
-	if returnFunc, ok := ret.Get(0).(func() kernel.Timestamp); ok {
-		r0 = returnFunc()
-	} else {
-		r0 = ret.Get(0).(kernel.Timestamp)
-	}
-	return r0
-}
-
-// MockRefreshTokenIssuer_ExpiresAt_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'ExpiresAt'
-type MockRefreshTokenIssuer_ExpiresAt_Call struct {
-	*mock.Call
-}
-
-// ExpiresAt is a helper method to define mock.On call
-func (_e *MockRefreshTokenIssuer_Expecter) ExpiresAt() *MockRefreshTokenIssuer_ExpiresAt_Call {
-	return &MockRefreshTokenIssuer_ExpiresAt_Call{Call: _e.mock.On("ExpiresAt")}
-}
-
-func (_c *MockRefreshTokenIssuer_ExpiresAt_Call) Run(run func()) *MockRefreshTokenIssuer_ExpiresAt_Call {
-	_c.Call.Run(func(args mock.Arguments) {
-		run()
-	})
-	return _c
-}
-
-func (_c *MockRefreshTokenIssuer_ExpiresAt_Call) Return(timestamp kernel.Timestamp) *MockRefreshTokenIssuer_ExpiresAt_Call {
-	_c.Call.Return(timestamp)
-	return _c
-}
-
-func (_c *MockRefreshTokenIssuer_ExpiresAt_Call) RunAndReturn(run func() kernel.Timestamp) *MockRefreshTokenIssuer_ExpiresAt_Call {
-	_c.Call.Return(run)
-	return _c
-}
-
 // Generate provides a mock function for the type MockRefreshTokenIssuer
-func (_mock *MockRefreshTokenIssuer) Generate() string {
+func (_mock *MockRefreshTokenIssuer) Generate() IssuedRefreshToken {
 	ret := _mock.Called()
 
 	if len(ret) == 0 {
 		panic("no return value specified for Generate")
 	}
 
-	var r0 string
-	if returnFunc, ok := ret.Get(0).(func() string); ok {
+	var r0 IssuedRefreshToken
+	if returnFunc, ok := ret.Get(0).(func() IssuedRefreshToken); ok {
 		r0 = returnFunc()
 	} else {
-		r0 = ret.Get(0).(string)
+		r0 = ret.Get(0).(IssuedRefreshToken)
 	}
 	return r0
 }
@@ -731,12 +643,12 @@ func (_c *MockRefreshTokenIssuer_Generate_Call) Run(run func()) *MockRefreshToke
 	return _c
 }
 
-func (_c *MockRefreshTokenIssuer_Generate_Call) Return(s string) *MockRefreshTokenIssuer_Generate_Call {
-	_c.Call.Return(s)
+func (_c *MockRefreshTokenIssuer_Generate_Call) Return(issuedRefreshToken IssuedRefreshToken) *MockRefreshTokenIssuer_Generate_Call {
+	_c.Call.Return(issuedRefreshToken)
 	return _c
 }
 
-func (_c *MockRefreshTokenIssuer_Generate_Call) RunAndReturn(run func() string) *MockRefreshTokenIssuer_Generate_Call {
+func (_c *MockRefreshTokenIssuer_Generate_Call) RunAndReturn(run func() IssuedRefreshToken) *MockRefreshTokenIssuer_Generate_Call {
 	_c.Call.Return(run)
 	return _c
 }

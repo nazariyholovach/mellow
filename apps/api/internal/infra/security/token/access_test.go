@@ -108,9 +108,9 @@ func TestGenerate(t *testing.T) {
 		token, err := issuer.Generate(userID)
 
 		require.NoError(t, err)
-		require.NotEmpty(t, token)
+		require.NotEmpty(t, token.Value)
 
-		parsedID, err := issuer.Parse(token)
+		parsedID, err := issuer.Parse(token.Value)
 
 		require.NoError(t, err)
 		assert.Equal(t, userID, parsedID)
@@ -125,7 +125,7 @@ func TestGenerate(t *testing.T) {
 		token2, err := issuer.Generate(kernel.NewUUID(uuid.New()))
 		require.NoError(t, err)
 
-		assert.NotEqual(t, token1, token2)
+		assert.NotEqual(t, token1.Value, token2.Value)
 	})
 
 	t.Run("should generate token with correct claims", func(t *testing.T) {
@@ -133,12 +133,12 @@ func TestGenerate(t *testing.T) {
 		userID := kernel.NewUUID(uuid.New())
 		before := time.Now()
 
-		tokenString, err := issuer.Generate(userID)
+		issued, err := issuer.Generate(userID)
 		require.NoError(t, err)
 
 		claims := &jwt.RegisteredClaims{}
 		token, err := jwt.ParseWithClaims(
-			tokenString,
+			issued.Value,
 			claims,
 			func(token *jwt.Token) (any, error) {
 				return validAccessConfig().Secret, nil
@@ -152,6 +152,30 @@ func TestGenerate(t *testing.T) {
 		assert.WithinDuration(t, before, claims.IssuedAt.Time, time.Second)
 		assert.WithinDuration(t, before.Add(validAccessConfig().TTL), claims.ExpiresAt.Time, time.Second)
 	})
+
+	t.Run("should return the expiry signed into the token", func(t *testing.T) {
+		issuer := newTestAccessIssuer(t)
+
+		issued, err := issuer.Generate(kernel.NewUUID(uuid.New()))
+		require.NoError(t, err)
+
+		claims := &jwt.RegisteredClaims{}
+		_, err = jwt.ParseWithClaims(issued.Value, claims, func(token *jwt.Token) (any, error) {
+			return validAccessConfig().Secret, nil
+		})
+		require.NoError(t, err)
+
+		assert.True(t, claims.ExpiresAt.Equal(issued.ExpiresAt.Time()))
+	})
+
+	t.Run("should return expiry in UTC", func(t *testing.T) {
+		issuer := newTestAccessIssuer(t)
+
+		issued, err := issuer.Generate(kernel.NewUUID(uuid.New()))
+		require.NoError(t, err)
+
+		assert.Equal(t, time.UTC, issued.ExpiresAt.Time().Location())
+	})
 }
 
 func TestParse(t *testing.T) {
@@ -162,7 +186,7 @@ func TestParse(t *testing.T) {
 		token, err := issuer.Generate(userID)
 		require.NoError(t, err)
 
-		parsedID, err := issuer.Parse(token)
+		parsedID, err := issuer.Parse(token.Value)
 
 		require.NoError(t, err)
 		assert.Equal(t, userID, parsedID)
@@ -210,7 +234,7 @@ func TestParse(t *testing.T) {
 		token, err := issuer.Generate(kernel.NewUUID(uuid.New()))
 		require.NoError(t, err)
 
-		userID, err := otherIssuer.Parse(token)
+		userID, err := otherIssuer.Parse(token.Value)
 
 		assert.ErrorIs(t, err, ErrInvalidAccessToken)
 		assert.Equal(t, kernel.UUID{}, userID)
@@ -255,24 +279,5 @@ func TestParse(t *testing.T) {
 
 		assert.ErrorIs(t, err, ErrInvalidAccessToken)
 		assert.Equal(t, kernel.UUID{}, userID)
-	})
-}
-
-func TestAccessIssuerExpiresAt(t *testing.T) {
-	t.Run("should return now plus ttl", func(t *testing.T) {
-		issuer := newTestAccessIssuer(t)
-		before := time.Now()
-
-		expiresAt := issuer.ExpiresAt()
-
-		assert.WithinDuration(t, before.Add(validAccessConfig().TTL), expiresAt.Time(), time.Second)
-	})
-
-	t.Run("should return time in UTC", func(t *testing.T) {
-		issuer := newTestAccessIssuer(t)
-
-		expiresAt := issuer.ExpiresAt()
-
-		assert.Equal(t, time.UTC, expiresAt.Time().Location())
 	})
 }
