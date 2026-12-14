@@ -39,9 +39,9 @@ func NewRefresh(authReader AuthSessionReader, authRepo AuthSessionRepo, accessIs
 }
 
 func (r *Refresh) Execute(ctx context.Context, input RefreshInput) (*RefreshOutput, error) {
-	oldRefreshHash := r.refreshIssuer.Hash(input.RefreshToken)
+	oldRefreshTokenHash := r.refreshIssuer.Hash(input.RefreshToken)
 
-	session, err := r.authReader.GetAuthSessionByRefreshTokenHash(ctx, oldRefreshHash)
+	session, err := r.authReader.GetAuthSessionByRefreshTokenHash(ctx, oldRefreshTokenHash)
 	if errors.Is(err, domain.ErrAuthSessionNotFound) {
 		return nil, ErrInvalidRefreshToken
 	}
@@ -61,7 +61,7 @@ func (r *Refresh) Execute(ctx context.Context, input RefreshInput) (*RefreshOutp
 		ID:                  session.ID,
 		RefreshTokenHash:    refreshTokenHash,
 		ExpiresAt:           refreshToken.ExpiresAt,
-		OldRefreshTokenHash: oldRefreshHash,
+		OldRefreshTokenHash: oldRefreshTokenHash,
 	})
 	if errors.Is(err, domain.ErrAuthSessionNotFound) {
 		return nil, ErrInvalidRefreshToken
