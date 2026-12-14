@@ -24,6 +24,12 @@ type Mutation struct {
 type Query struct {
 }
 
+// The refresh token is not part of the payload: it is set as an httpOnly cookie.
+type RefreshPayload struct {
+	AccessToken          string           `json:"accessToken"`
+	AccessTokenExpiresAt kernel.Timestamp `json:"accessTokenExpiresAt"`
+}
+
 type RegisterInput struct {
 	Email    kernel.Email `json:"email"`
 	Password string       `json:"password"`

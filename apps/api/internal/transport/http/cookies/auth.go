@@ -31,3 +31,12 @@ func ClearRefreshToken(w http.ResponseWriter) {
 		MaxAge:   -1,
 	})
 }
+
+func GetRefreshToken(r *http.Request) string {
+	cookie, err := r.Cookie(refreshTokenCookie)
+	if err != nil {
+		return ""
+	}
+
+	return cookie.Value
+}

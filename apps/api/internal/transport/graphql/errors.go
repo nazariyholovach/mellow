@@ -13,10 +13,11 @@ import (
 )
 
 const (
-	codeInvalidCredentials = "INVALID_CREDENTIALS"
-	codeEmailTaken         = "EMAIL_TAKEN"
-	codeInvalidPassword    = "INVALID_PASSWORD"
-	codeInternal           = "INTERNAL"
+	codeInvalidCredentials  = "INVALID_CREDENTIALS"
+	codeInvalidRefreshToken = "INVALID_REFRESH_TOKEN"
+	codeEmailTaken          = "EMAIL_TAKEN"
+	codeInvalidPassword     = "INVALID_PASSWORD"
+	codeInternal            = "INTERNAL"
 )
 
 var clientErrors = []struct {
@@ -26,6 +27,7 @@ var clientErrors = []struct {
 }{
 	// auth
 	{authapp.ErrInvalidCredentials, "invalid email or password", codeInvalidCredentials},
+	{authapp.ErrInvalidRefreshToken, "refresh token is invalid or expired", codeInvalidRefreshToken},
 	{authdomain.ErrUserAlreadyExists, "email is already taken", codeEmailTaken},
 	{authdomain.ErrPasswordTooShort, fmt.Sprintf("password must be at least %d characters", authdomain.MinPasswordLength), codeInvalidPassword},
 	{authdomain.ErrPasswordTooLong, fmt.Sprintf("password must be at most %d characters", authdomain.MaxPasswordLength), codeInvalidPassword},

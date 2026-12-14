@@ -41,6 +41,23 @@ func (r *mutationResolver) Login(ctx context.Context, input generated.LoginInput
 	}, nil
 }
 
+// Refresh is the resolver for the refresh field.
+func (r *mutationResolver) Refresh(ctx context.Context) (*generated.RefreshPayload, error) {
+	output, err := r.auth.Refresh.Execute(ctx, application.RefreshInput{
+		RefreshToken: cookies.GetRefreshToken(middleware.RequestFrom(ctx)),
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	cookies.SetRefreshToken(middleware.ResponseWriterFrom(ctx), output.RefreshToken, output.RefreshTokenExpiresAt)
+
+	return &generated.RefreshPayload{
+		AccessToken:          output.AccessToken,
+		AccessTokenExpiresAt: output.AccessTokenExpiresAt,
+	}, nil
+}
+
 // Me is the resolver for the me field.
 func (r *queryResolver) Me(ctx context.Context) (*generated.User, error) {
 	panic(fmt.Errorf("not implemented: Me - me"))

@@ -16,15 +16,18 @@ type Dependencies struct {
 type Module struct {
 	Register *application.Register
 	Login    *application.Login
+	Refresh  *application.Refresh
 }
 
 func NewModule(deps Dependencies) *Module {
-	userRepo := persistence.NewUserRepo(deps.Queries)
 	userReader := persistence.NewUserReader(deps.Queries)
+	userRepo := persistence.NewUserRepo(deps.Queries)
+	authSessionReader := persistence.NewAuthSessionReader(deps.Queries)
 	authSessionRepo := persistence.NewAuthSessionRepo(deps.Queries)
 
 	return &Module{
 		Register: application.NewRegister(userRepo, deps.Hasher),
 		Login:    application.NewLogin(userReader, authSessionRepo, deps.Hasher, deps.AccessIssuer, deps.RefreshIssuer),
+		Refresh:  application.NewRefresh(authSessionReader, authSessionRepo, deps.AccessIssuer, deps.RefreshIssuer),
 	}
 }

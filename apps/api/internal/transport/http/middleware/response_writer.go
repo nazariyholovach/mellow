@@ -19,5 +19,6 @@ func ResponseWriterFrom(ctx context.Context) http.ResponseWriter {
 	if !ok {
 		panic("middleware.WithResponseWriter is not installed")
 	}
+
 	return w
 }
