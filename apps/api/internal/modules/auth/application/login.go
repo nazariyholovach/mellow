@@ -43,17 +43,19 @@ func NewLogin(userReader UserReader, authSessionRepo AuthSessionRepo, hasher Pas
 }
 
 func (l *Login) Execute(ctx context.Context, input LoginInput) (*LoginOutput, error) {
+	password := domain.NormalizePassword(input.Password)
+
 	creds, err := l.userReader.GetUserCredentialsByEmail(ctx, input.Email)
 	if errors.Is(err, domain.ErrUserNotFound) {
 		// Hashing takes as long as comparing, so a missing email answers as slowly as a wrong password.
-		_, _ = l.hasher.Hash(input.Password)
+		_, _ = l.hasher.Hash(password)
 		return nil, ErrInvalidCredentials
 	}
 	if err != nil {
 		return nil, fmt.Errorf("get user credentials by email: %w", err)
 	}
 
-	if err := l.hasher.Compare(input.Password, creds.PasswordHash); err != nil {
+	if err := l.hasher.Compare(password, creds.PasswordHash); err != nil {
 		return nil, ErrInvalidCredentials
 	}
 

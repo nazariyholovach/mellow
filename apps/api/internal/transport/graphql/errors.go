@@ -3,6 +3,7 @@ package graphql
 import (
 	"context"
 	"errors"
+	"fmt"
 	"log/slog"
 
 	"github.com/99designs/gqlgen/graphql"
@@ -14,6 +15,7 @@ import (
 const (
 	codeInvalidCredentials = "INVALID_CREDENTIALS"
 	codeEmailTaken         = "EMAIL_TAKEN"
+	codeInvalidPassword    = "INVALID_PASSWORD"
 	codeInternal           = "INTERNAL"
 )
 
@@ -25,6 +27,9 @@ var clientErrors = []struct {
 	// auth
 	{authapp.ErrInvalidCredentials, "invalid email or password", codeInvalidCredentials},
 	{authdomain.ErrUserAlreadyExists, "email is already taken", codeEmailTaken},
+	{authdomain.ErrPasswordTooShort, fmt.Sprintf("password must be at least %d characters", authdomain.MinPasswordLength), codeInvalidPassword},
+	{authdomain.ErrPasswordTooLong, fmt.Sprintf("password must be at most %d characters", authdomain.MaxPasswordLength), codeInvalidPassword},
+	{authdomain.ErrPasswordInvalidCharacter, "password may contain only latin letters, digits, symbols and spaces", codeInvalidPassword},
 }
 
 func PresentError(ctx context.Context, err error) *gqlerror.Error {

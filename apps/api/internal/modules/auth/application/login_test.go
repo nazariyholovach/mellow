@@ -76,6 +76,28 @@ func TestLogin(t *testing.T) {
 		}, output)
 	})
 
+	t.Run("should compare trimmed password", func(t *testing.T) {
+		userReader := NewMockUserReader(t)
+		authSessionRepo := NewMockAuthSessionRepo(t)
+		hasher := NewMockPasswordHasher(t)
+		accessIssuer := NewMockAccessTokenIssuer(t)
+		refreshIssuer := NewMockRefreshTokenIssuer(t)
+
+		userReader.EXPECT().GetUserCredentialsByEmail(mock.Anything, email).Return(creds, nil)
+		hasher.EXPECT().Compare("correct-horse-battery-staple", "hashed-password").Return(nil)
+		accessIssuer.EXPECT().Generate(user.ID()).Return(accessToken, nil)
+		refreshIssuer.EXPECT().Generate().Return(refreshToken)
+		refreshIssuer.EXPECT().Hash("refresh-token").Return("hashed-refresh-token")
+		authSessionRepo.EXPECT().CreateAuthSession(mock.Anything, createAuthSessionData).Return(&domain.AuthSession{}, nil)
+
+		_, err := NewLogin(userReader, authSessionRepo, hasher, accessIssuer, refreshIssuer).Execute(context.Background(), LoginInput{
+			Email:    email,
+			Password: "  correct-horse-battery-staple  ",
+		})
+
+		require.NoError(t, err)
+	})
+
 	t.Run("should hash password and return invalid credentials when user is not found", func(t *testing.T) {
 		userReader := NewMockUserReader(t)
 		authSessionRepo := NewMockAuthSessionRepo(t)

@@ -30,7 +30,12 @@ func NewRegister(userRepo UserRepo, hasher PasswordHasher) *Register {
 }
 
 func (r *Register) Execute(ctx context.Context, input RegisterInput) (*RegisterOutput, error) {
-	passwordHash, err := r.hasher.Hash(input.Password)
+	password, err := domain.NewPassword(input.Password)
+	if err != nil {
+		return nil, fmt.Errorf("validate password: %w", err)
+	}
+
+	passwordHash, err := r.hasher.Hash(password.Plaintext())
 	if err != nil {
 		return nil, fmt.Errorf("hash password: %w", err)
 	}

@@ -3,6 +3,7 @@ package application
 import (
 	"context"
 	"errors"
+	"strings"
 	"testing"
 
 	"github.com/nazariyholovach/mellow/apps/api/internal/modules/auth/domain"
@@ -35,6 +36,47 @@ func TestRegister(t *testing.T) {
 		repo.EXPECT().CreateUser(mock.Anything, createUserData).Return(user, nil)
 
 		output, err := NewRegister(repo, hasher).Execute(context.Background(), input)
+
+		require.NoError(t, err)
+		assert.Same(t, user, output.User)
+	})
+
+	t.Run("should reject invalid password without hashing or creating", func(t *testing.T) {
+		for _, tc := range []struct {
+			password string
+			err      error
+		}{
+			{"", domain.ErrPasswordTooShort},
+			{"short", domain.ErrPasswordTooShort},
+			{strings.Repeat("a", domain.MaxPasswordLength+1), domain.ErrPasswordTooLong},
+			{"     hello     ", domain.ErrPasswordTooShort},
+			{"пароль12345", domain.ErrPasswordInvalidCharacter},
+		} {
+			repo := NewMockUserRepo(t)
+			hasher := NewMockPasswordHasher(t)
+
+			output, err := NewRegister(repo, hasher).Execute(context.Background(), RegisterInput{
+				Email:    email,
+				Password: tc.password,
+			})
+
+			assert.ErrorIs(t, err, tc.err, tc.password)
+			assert.Nil(t, output, tc.password)
+		}
+	})
+
+	t.Run("should hash trimmed password", func(t *testing.T) {
+		user := &domain.User{}
+		repo := NewMockUserRepo(t)
+		hasher := NewMockPasswordHasher(t)
+
+		hasher.EXPECT().Hash("correct-horse-battery-staple").Return("hashed-password", nil)
+		repo.EXPECT().CreateUser(mock.Anything, createUserData).Return(user, nil)
+
+		output, err := NewRegister(repo, hasher).Execute(context.Background(), RegisterInput{
+			Email:    email,
+			Password: "  correct-horse-battery-staple  ",
+		})
 
 		require.NoError(t, err)
 		assert.Same(t, user, output.User)
