@@ -2,7 +2,6 @@
 SELECT
 	id,
 	user_id,
-	code_hash,
 	attempts,
 	resend_count,
 	last_sent_at,
@@ -13,14 +12,21 @@ WHERE
 	user_id = $1;
 
 
--- name: CreateEmailVerification :exec
+-- name: CreateEmailVerification :one
 INSERT INTO
 	email_verifications (user_id, code_hash, expires_at)
 VALUES
-	($1, $2, $3);
+	($1, $2, $3)
+RETURNING
+	id,
+	user_id,
+	attempts,
+	resend_count,
+	last_sent_at,
+	expires_at;
 
 
--- name: UpdateEmailVerificationCode :exec
+-- name: UpdateEmailVerificationCode :one
 UPDATE email_verifications
 SET
 	code_hash = $1,
@@ -29,16 +35,27 @@ SET
 	last_sent_at = NOW(),
 	expires_at = $2
 WHERE
-	user_id = $3;
+	user_id = $3
+RETURNING
+	id,
+	user_id,
+	attempts,
+	resend_count,
+	last_sent_at,
+	expires_at;
 
 
--- name: IncrementEmailVerificationAttempts :exec
+-- name: IncrementEmailVerificationAttempts :one
 UPDATE email_verifications
 SET
 	attempts = attempts + 1
 WHERE
 	user_id = $1
-	AND attempts < 5;
+	AND attempts < 5
+	AND expires_at > NOW()
+RETURNING
+	code_hash,
+	attempts;
 
 
 -- name: DeleteEmailVerification :exec

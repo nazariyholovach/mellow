@@ -13,7 +13,11 @@ type Timestamp struct {
 	value time.Time
 }
 
-func NewTimestamp(val string) (Timestamp, error) {
+func NewTimestamp(t time.Time) Timestamp {
+	return Timestamp{value: t.UTC()}
+}
+
+func ParseTimestamp(val string) (Timestamp, error) {
 	parsed, err := time.Parse(time.RFC3339, val)
 	if err != nil {
 		return Timestamp{}, fmt.Errorf("%w: %v", ErrInvalidTimestamp, err)
@@ -36,6 +40,10 @@ func NewTimestamp(val string) (Timestamp, error) {
 	return Timestamp{value: utc}, nil
 }
 
+func (t Timestamp) Time() time.Time {
+	return t.value
+}
+
 func (t Timestamp) String() string {
-	return t.value.Format(time.RFC3339Nano)
+	return t.value.Format("2006-01-02T15:04:05.000Z07:00")
 }

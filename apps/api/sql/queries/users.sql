@@ -1,7 +1,6 @@
 -- name: GetUser :one
 SELECT
 	id,
-	name,
 	email,
 	email_verified_at,
 	created_at,
@@ -13,10 +12,14 @@ WHERE
 	AND deleted_at IS NULL;
 
 
--- name: GetUserByEmail :one
+-- name: GetUserCredentialsByEmail :one
 SELECT
 	id,
-	password_hash
+	email,
+	password_hash,
+	email_verified_at,
+	created_at,
+	updated_at
 FROM
 	users
 WHERE
@@ -26,24 +29,18 @@ WHERE
 
 -- name: CreateUser :one
 INSERT INTO
-	users (name, email, password_hash)
+	users (email, password_hash)
 VALUES
-	($1, $2, $3)
+	($1, $2)
 RETURNING
-	id;
+	id,
+	email,
+	email_verified_at,
+	created_at,
+	updated_at;
 
 
--- name: UpdateUser :exec
-UPDATE users
-SET
-	name = $1,
-	updated_at = NOW()
-WHERE
-	id = $2
-	AND deleted_at IS NULL;
-
-
--- name: UpdateUserPassword :exec
+-- name: UpdateUserPassword :execrows
 UPDATE users
 SET
 	password_hash = $1,
@@ -53,7 +50,7 @@ WHERE
 	AND deleted_at IS NULL;
 
 
--- name: VerifyUserEmail :exec
+-- name: VerifyUserEmail :one
 UPDATE users
 SET
 	email_verified_at = NOW(),
@@ -61,4 +58,10 @@ SET
 WHERE
 	id = $1
 	AND email_verified_at IS NULL
-	AND deleted_at IS NULL;
+	AND deleted_at IS NULL
+RETURNING
+	id,
+	email,
+	email_verified_at,
+	created_at,
+	updated_at;

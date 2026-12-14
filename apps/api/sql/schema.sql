@@ -3,7 +3,6 @@
 -- ============================================================
 CREATE TABLE users (
 	id UUID PRIMARY KEY DEFAULT UUIDV7(),
-	name VARCHAR(255) NOT NULL,
 	email VARCHAR(255) NOT NULL UNIQUE,
 	password_hash VARCHAR(255) NOT NULL,
 	email_verified_at TIMESTAMPTZ NULL,
