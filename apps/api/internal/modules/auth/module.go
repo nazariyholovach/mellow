@@ -17,6 +17,7 @@ type Module struct {
 	Register *application.Register
 	Login    *application.Login
 	Refresh  *application.Refresh
+	Logout   *application.Logout
 }
 
 func NewModule(deps Dependencies) *Module {
@@ -29,5 +30,6 @@ func NewModule(deps Dependencies) *Module {
 		Register: application.NewRegister(userRepo, deps.Hasher),
 		Login:    application.NewLogin(userReader, authSessionRepo, deps.Hasher, deps.AccessIssuer, deps.RefreshIssuer),
 		Refresh:  application.NewRefresh(authSessionReader, authSessionRepo, deps.AccessIssuer, deps.RefreshIssuer),
+		Logout:   application.NewLogout(authSessionRepo, deps.RefreshIssuer),
 	}
 }

@@ -55,3 +55,7 @@ func (r *AuthSessionRepo) UpdateAuthSessionRefreshToken(ctx context.Context, dat
 
 	return nil
 }
+
+func (r *AuthSessionRepo) RevokeAuthSessionByRefreshTokenHash(ctx context.Context, data application.RevokeAuthSessionByRefreshTokenHashData) error {
+	return r.queries.RevokeAuthSessionByRefreshTokenHash(ctx, []byte(data.RefreshTokenHash))
+}

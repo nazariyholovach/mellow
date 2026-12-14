@@ -324,6 +324,63 @@ func (_c *MockAuthSessionRepo_CreateAuthSession_Call) RunAndReturn(run func(ctx 
 	return _c
 }
 
+// RevokeAuthSessionByRefreshTokenHash provides a mock function for the type MockAuthSessionRepo
+func (_mock *MockAuthSessionRepo) RevokeAuthSessionByRefreshTokenHash(ctx context.Context, data RevokeAuthSessionByRefreshTokenHashData) error {
+	ret := _mock.Called(ctx, data)
+
+	if len(ret) == 0 {
+		panic("no return value specified for RevokeAuthSessionByRefreshTokenHash")
+	}
+
+	var r0 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, RevokeAuthSessionByRefreshTokenHashData) error); ok {
+		r0 = returnFunc(ctx, data)
+	} else {
+		r0 = ret.Error(0)
+	}
+	return r0
+}
+
+// MockAuthSessionRepo_RevokeAuthSessionByRefreshTokenHash_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'RevokeAuthSessionByRefreshTokenHash'
+type MockAuthSessionRepo_RevokeAuthSessionByRefreshTokenHash_Call struct {
+	*mock.Call
+}
+
+// RevokeAuthSessionByRefreshTokenHash is a helper method to define mock.On call
+//   - ctx context.Context
+//   - data RevokeAuthSessionByRefreshTokenHashData
+func (_e *MockAuthSessionRepo_Expecter) RevokeAuthSessionByRefreshTokenHash(ctx any, data any) *MockAuthSessionRepo_RevokeAuthSessionByRefreshTokenHash_Call {
+	return &MockAuthSessionRepo_RevokeAuthSessionByRefreshTokenHash_Call{Call: _e.mock.On("RevokeAuthSessionByRefreshTokenHash", ctx, data)}
+}
+
+func (_c *MockAuthSessionRepo_RevokeAuthSessionByRefreshTokenHash_Call) Run(run func(ctx context.Context, data RevokeAuthSessionByRefreshTokenHashData)) *MockAuthSessionRepo_RevokeAuthSessionByRefreshTokenHash_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 RevokeAuthSessionByRefreshTokenHashData
+		if args[1] != nil {
+			arg1 = args[1].(RevokeAuthSessionByRefreshTokenHashData)
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *MockAuthSessionRepo_RevokeAuthSessionByRefreshTokenHash_Call) Return(err error) *MockAuthSessionRepo_RevokeAuthSessionByRefreshTokenHash_Call {
+	_c.Call.Return(err)
+	return _c
+}
+
+func (_c *MockAuthSessionRepo_RevokeAuthSessionByRefreshTokenHash_Call) RunAndReturn(run func(ctx context.Context, data RevokeAuthSessionByRefreshTokenHashData) error) *MockAuthSessionRepo_RevokeAuthSessionByRefreshTokenHash_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
 // UpdateAuthSessionRefreshToken provides a mock function for the type MockAuthSessionRepo
 func (_mock *MockAuthSessionRepo) UpdateAuthSessionRefreshToken(ctx context.Context, data UpdateAuthSessionRefreshTokenData) error {
 	ret := _mock.Called(ctx, data)
