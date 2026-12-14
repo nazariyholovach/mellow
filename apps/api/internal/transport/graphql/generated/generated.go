@@ -44,11 +44,17 @@ type ComplexityRoot struct {
 
 	Mutation struct {
 		Login    func(childComplexity int, input LoginInput) int
+		Refresh  func(childComplexity int) int
 		Register func(childComplexity int, input RegisterInput) int
 	}
 
 	Query struct {
 		Me func(childComplexity int) int
+	}
+
+	RefreshPayload struct {
+		AccessToken          func(childComplexity int) int
+		AccessTokenExpiresAt func(childComplexity int) int
 	}
 
 	RegisterPayload struct {
@@ -71,6 +77,7 @@ type ComplexityRoot struct {
 type MutationResolver interface {
 	Register(ctx context.Context, input RegisterInput) (*RegisterPayload, error)
 	Login(ctx context.Context, input LoginInput) (*LoginPayload, error)
+	Refresh(ctx context.Context) (*RefreshPayload, error)
 }
 type QueryResolver interface {
 	Me(ctx context.Context) (*User, error)
@@ -124,6 +131,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Mutation.Login(childComplexity, args["input"].(LoginInput)), true
+	case "Mutation.refresh":
+		if e.ComplexityRoot.Mutation.Refresh == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Mutation.Refresh(childComplexity), true
 	case "Mutation.register":
 		if e.ComplexityRoot.Mutation.Register == nil {
 			break
@@ -142,6 +155,19 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Query.Me(childComplexity), true
+
+	case "RefreshPayload.accessToken":
+		if e.ComplexityRoot.RefreshPayload.AccessToken == nil {
+			break
+		}
+
+		return e.ComplexityRoot.RefreshPayload.AccessToken(childComplexity), true
+	case "RefreshPayload.accessTokenExpiresAt":
+		if e.ComplexityRoot.RefreshPayload.AccessTokenExpiresAt == nil {
+			break
+		}
+
+		return e.ComplexityRoot.RefreshPayload.AccessTokenExpiresAt(childComplexity), true
 
 	case "RegisterPayload.user":
 		if e.ComplexityRoot.RegisterPayload.User == nil {
@@ -299,6 +325,14 @@ type LoginPayload {
 	user: User!
 }
 
+"""
+The refresh token is not part of the payload: it is set as an httpOnly cookie.
+"""
+type RefreshPayload {
+	accessToken: String!
+	accessTokenExpiresAt: Timestamp!
+}
+
 extend type Query {
 	me: User
 }
@@ -306,6 +340,7 @@ extend type Query {
 extend type Mutation {
 	register(input: RegisterInput!): RegisterPayload!
 	login(input: LoginInput!): LoginPayload!
+	refresh: RefreshPayload!
 }
 `, BuiltIn: false},
 	{Name: "../schema/schema.graphqls", Input: `scalar UUID
@@ -333,6 +368,16 @@ func (ec *executionContext) childFields_LoginPayload(ctx context.Context, field 
 		return ec.fieldContext_LoginPayload_user(ctx, field)
 	}
 	return nil, fmt.Errorf("no field named %q was found under type LoginPayload", field.Name)
+}
+
+func (ec *executionContext) childFields_RefreshPayload(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "accessToken":
+		return ec.fieldContext_RefreshPayload_accessToken(ctx, field)
+	case "accessTokenExpiresAt":
+		return ec.fieldContext_RefreshPayload_accessTokenExpiresAt(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type RefreshPayload", field.Name)
 }
 
 func (ec *executionContext) childFields_RegisterPayload(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
@@ -757,6 +802,38 @@ func (ec *executionContext) fieldContext_Mutation_login(ctx context.Context, fie
 	return fc, nil
 }
 
+func (ec *executionContext) _Mutation_refresh(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_refresh(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return ec.Resolvers.Mutation().Refresh(ctx)
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *RefreshPayload) graphql.Marshaler {
+			return ec.marshalNRefreshPayload2ᚖgithubᚗcomᚋnazariyholovachᚋmellowᚋappsᚋapiᚋinternalᚋtransportᚋgraphqlᚋgeneratedᚐRefreshPayload(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Mutation_refresh(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_RefreshPayload(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _Query_me(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -863,6 +940,52 @@ func (ec *executionContext) fieldContext_Query___schema(_ context.Context, field
 		},
 	}
 	return fc, nil
+}
+
+func (ec *executionContext) _RefreshPayload_accessToken(ctx context.Context, field graphql.CollectedField, obj *RefreshPayload) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_RefreshPayload_accessToken(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.AccessToken, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_RefreshPayload_accessToken(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("RefreshPayload", field, false, false, "String")
+}
+
+func (ec *executionContext) _RefreshPayload_accessTokenExpiresAt(ctx context.Context, field graphql.CollectedField, obj *RefreshPayload) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_RefreshPayload_accessTokenExpiresAt(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.AccessTokenExpiresAt, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v kernel.Timestamp) graphql.Marshaler {
+			return ec.marshalNTimestamp2githubᚗcomᚋnazariyholovachᚋmellowᚋappsᚋapiᚋinternalᚋsharedᚋkernelᚐTimestamp(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_RefreshPayload_accessTokenExpiresAt(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("RefreshPayload", field, false, false, "Timestamp")
 }
 
 func (ec *executionContext) _RegisterPayload_user(ctx context.Context, field graphql.CollectedField, obj *RegisterPayload) (ret graphql.Marshaler) {
@@ -2267,6 +2390,13 @@ func (ec *executionContext) _Mutation(ctx context.Context, sel ast.SelectionSet)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
+		case "refresh":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_refresh(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
 		}
@@ -2322,6 +2452,44 @@ func (ec *executionContext) _Query(ctx context.Context, sel ast.SelectionSet) gr
 			})
 			if out.Values[i] == graphql.Null {
 				atomic.AddUint32(&out.Invalids, 1)
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
+
+	return out
+}
+
+var refreshPayloadImplementors = []string{"RefreshPayload"}
+
+func (ec *executionContext) _RefreshPayload(ctx context.Context, sel ast.SelectionSet, obj *RefreshPayload) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, refreshPayloadImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := graphql.NewDeferredGroup(ctx)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("RefreshPayload")
+		case "accessToken":
+			out.Values[i] = ec._RefreshPayload_accessToken(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "accessTokenExpiresAt":
+			out.Values[i] = ec._RefreshPayload_accessTokenExpiresAt(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
 			}
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
@@ -2827,6 +2995,14 @@ func (ec *executionContext) marshalNLoginPayload2ᚖgithubᚗcomᚋnazariyholova
 		return graphql.Null
 	}
 	return ec._LoginPayload(ctx, sel, v)
+}
+
+func (ec *executionContext) marshalNRefreshPayload2ᚖgithubᚗcomᚋnazariyholovachᚋmellowᚋappsᚋapiᚋinternalᚋtransportᚋgraphqlᚋgeneratedᚐRefreshPayload(ctx context.Context, sel ast.SelectionSet, v *RefreshPayload) graphql.Marshaler {
+	if v == nil {
+		graphql.AddInvalidNullError(ctx, "RefreshPayload!")
+		return graphql.Null
+	}
+	return ec._RefreshPayload(ctx, sel, v)
 }
 
 func (ec *executionContext) unmarshalNRegisterInput2githubᚗcomᚋnazariyholovachᚋmellowᚋappsᚋapiᚋinternalᚋtransportᚋgraphqlᚋgeneratedᚐRegisterInput(ctx context.Context, v any) (RegisterInput, error) {

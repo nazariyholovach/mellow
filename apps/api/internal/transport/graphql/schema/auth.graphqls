@@ -29,6 +29,14 @@ type LoginPayload {
 	user: User!
 }
 
+"""
+The refresh token is not part of the payload: it is set as an httpOnly cookie.
+"""
+type RefreshPayload {
+	accessToken: String!
+	accessTokenExpiresAt: Timestamp!
+}
+
 extend type Query {
 	me: User
 }
@@ -36,4 +44,5 @@ extend type Query {
 extend type Mutation {
 	register(input: RegisterInput!): RegisterPayload!
 	login(input: LoginInput!): LoginPayload!
+	refresh: RefreshPayload!
 }

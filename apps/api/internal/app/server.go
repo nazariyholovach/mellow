@@ -33,6 +33,7 @@ func newServer(cfg env.Config, modules *modules) *http.Server {
 
 	mux.Handle("POST /graphql", middleware.Chain(
 		graphqlSrv,
+		middleware.WithRequest,
 		middleware.WithResponseWriter,
 	))
 

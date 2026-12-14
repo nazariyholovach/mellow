@@ -1,6 +1,12 @@
 package domain
 
-import "github.com/nazariyholovach/mellow/apps/api/internal/shared/kernel"
+import (
+	"errors"
+
+	"github.com/nazariyholovach/mellow/apps/api/internal/shared/kernel"
+)
+
+var ErrAuthSessionNotFound = errors.New("auth session not found")
 
 type AuthSession struct {
 	id        kernel.UUID

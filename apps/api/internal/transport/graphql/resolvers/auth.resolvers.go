@@ -7,6 +7,7 @@ package resolvers
 
 import (
 	"context"
+	"errors"
 	"fmt"
 
 	"github.com/nazariyholovach/mellow/apps/api/internal/modules/auth/application"
@@ -38,6 +39,27 @@ func (r *mutationResolver) Login(ctx context.Context, input generated.LoginInput
 		AccessToken:          output.AccessToken,
 		AccessTokenExpiresAt: output.AccessTokenExpiresAt,
 		User:                 toUser(output.User),
+	}, nil
+}
+
+// Refresh is the resolver for the refresh field.
+func (r *mutationResolver) Refresh(ctx context.Context) (*generated.RefreshPayload, error) {
+	output, err := r.auth.Refresh.Execute(ctx, application.RefreshInput{
+		RefreshToken: cookies.GetRefreshToken(middleware.RequestFrom(ctx)),
+	})
+	if errors.Is(err, application.ErrInvalidRefreshToken) {
+		cookies.ClearRefreshToken(middleware.ResponseWriterFrom(ctx))
+		return nil, err
+	}
+	if err != nil {
+		return nil, err
+	}
+
+	cookies.SetRefreshToken(middleware.ResponseWriterFrom(ctx), output.RefreshToken, output.RefreshTokenExpiresAt)
+
+	return &generated.RefreshPayload{
+		AccessToken:          output.AccessToken,
+		AccessTokenExpiresAt: output.AccessTokenExpiresAt,
 	}, nil
 }
 

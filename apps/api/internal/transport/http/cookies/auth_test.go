@@ -64,3 +64,22 @@ func TestClearRefreshToken(t *testing.T) {
 		assert.Equal(t, setCookies[0].Path, clearCookies[0].Path)
 	})
 }
+
+func TestGetRefreshToken(t *testing.T) {
+	t.Run("should read the refresh token set by SetRefreshToken", func(t *testing.T) {
+		rec := httptest.NewRecorder()
+		SetRefreshToken(rec, "refresh-token", kernel.NewTimestamp(time.Now().Add(time.Hour)))
+		req := httptest.NewRequest(http.MethodPost, "/graphql", nil)
+		for _, cookie := range rec.Result().Cookies() {
+			req.AddCookie(cookie)
+		}
+
+		assert.Equal(t, "refresh-token", GetRefreshToken(req))
+	})
+
+	t.Run("should return empty string when the cookie is missing", func(t *testing.T) {
+		req := httptest.NewRequest(http.MethodPost, "/graphql", nil)
+
+		assert.Empty(t, GetRefreshToken(req))
+	})
+}

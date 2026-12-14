@@ -38,3 +38,20 @@ func (r *AuthSessionRepo) CreateAuthSession(ctx context.Context, data applicatio
 		CreatedAt: kernel.NewTimestamp(row.CreatedAt),
 	}), nil
 }
+
+func (r *AuthSessionRepo) UpdateAuthSessionRefreshToken(ctx context.Context, data application.UpdateAuthSessionRefreshTokenData) error {
+	rows, err := r.queries.UpdateAuthSessionRefreshToken(ctx, queries.UpdateAuthSessionRefreshTokenParams{
+		ID:                 data.ID.UUID(),
+		RefreshTokenHash:   []byte(data.RefreshTokenHash),
+		ExpiresAt:          data.ExpiresAt.Time(),
+		RefreshTokenHash_2: []byte(data.OldRefreshTokenHash),
+	})
+	if err != nil {
+		return err
+	}
+	if rows == 0 {
+		return domain.ErrAuthSessionNotFound
+	}
+
+	return nil
+}
