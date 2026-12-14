@@ -71,4 +71,3 @@ func TestLoad(t *testing.T) {
 		assert.Equal(t, Config{}, cfg)
 	})
 }
-
