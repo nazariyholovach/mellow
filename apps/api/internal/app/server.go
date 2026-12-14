@@ -12,6 +12,7 @@ import (
 	"github.com/nazariyholovach/mellow/apps/api/internal/transport/graphql"
 	"github.com/nazariyholovach/mellow/apps/api/internal/transport/graphql/generated"
 	"github.com/nazariyholovach/mellow/apps/api/internal/transport/graphql/resolvers"
+	"github.com/nazariyholovach/mellow/apps/api/internal/transport/http/middleware"
 )
 
 func newServer(cfg env.Config, modules *modules) *http.Server {
@@ -30,7 +31,10 @@ func newServer(cfg env.Config, modules *modules) *http.Server {
 		mux.Handle("GET /playground", playground.Handler("Mellow", "/graphql"))
 	}
 
-	mux.Handle("POST /graphql", graphqlSrv)
+	mux.Handle("POST /graphql", middleware.Chain(
+		graphqlSrv,
+		middleware.WithResponseWriter,
+	))
 
 	return &http.Server{
 		Addr:    fmt.Sprintf(":%d", cfg.Port),

@@ -11,6 +11,8 @@ import (
 
 	"github.com/nazariyholovach/mellow/apps/api/internal/modules/auth/application"
 	"github.com/nazariyholovach/mellow/apps/api/internal/transport/graphql/generated"
+	"github.com/nazariyholovach/mellow/apps/api/internal/transport/http/cookies"
+	"github.com/nazariyholovach/mellow/apps/api/internal/transport/http/middleware"
 )
 
 // Register is the resolver for the register field.
@@ -29,6 +31,8 @@ func (r *mutationResolver) Login(ctx context.Context, input generated.LoginInput
 	if err != nil {
 		return nil, err
 	}
+
+	cookies.SetRefreshToken(middleware.ResponseWriterFrom(ctx), output.RefreshToken, output.RefreshTokenExpiresAt)
 
 	return &generated.LoginPayload{
 		AccessToken:          output.AccessToken,
