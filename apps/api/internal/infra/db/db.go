@@ -6,11 +6,14 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/nazariyholovach/mellow/apps/api/internal/infra/db/queries"
 )
 
 var ErrConnectionFailed = errors.New("database connection failed")
+
+type txKey struct{}
 
 type Config struct {
 	URL string
@@ -55,7 +58,36 @@ func NewDatabase(ctx context.Context, cfg Config) (*Database, error) {
 	}, nil
 }
 
-func (d *Database) Queries() *queries.Queries {
+func (d *Database) Tx(ctx context.Context, fn func(ctx context.Context) error) error {
+	if _, ok := ctx.Value(txKey{}).(pgx.Tx); ok {
+		return fn(ctx)
+	}
+
+	tx, err := d.pool.Begin(ctx)
+	if err != nil {
+		return fmt.Errorf("begin transaction: %w", err)
+	}
+
+	defer func() {
+		_ = tx.Rollback(context.WithoutCancel(ctx))
+	}()
+
+	if err := fn(context.WithValue(ctx, txKey{}, tx)); err != nil {
+		return err
+	}
+
+	if err := tx.Commit(ctx); err != nil {
+		return fmt.Errorf("commit transaction: %w", err)
+	}
+
+	return nil
+}
+
+func (d *Database) Queries(ctx context.Context) *queries.Queries {
+	if tx, ok := ctx.Value(txKey{}).(pgx.Tx); ok {
+		return d.queries.WithTx(tx)
+	}
+
 	return d.queries
 }
 

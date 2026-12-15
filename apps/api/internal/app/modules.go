@@ -11,7 +11,7 @@ type modules struct {
 func newModule(deps *dependencies) *modules {
 	return &modules{
 		auth: auth.NewModule(auth.Dependencies{
-			Queries:       deps.database.Queries(),
+			Database:      deps.database,
 			Hasher:        deps.hasher,
 			AccessIssuer:  deps.accessIssuer,
 			RefreshIssuer: deps.refreshIssuer,
