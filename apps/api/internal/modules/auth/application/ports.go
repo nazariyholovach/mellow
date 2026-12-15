@@ -28,6 +28,7 @@ type UserCredentialsProjection struct {
 type AuthSessionRepo interface {
 	CreateAuthSession(ctx context.Context, data CreateAuthSessionData) (*domain.AuthSession, error)
 	UpdateAuthSessionRefreshToken(ctx context.Context, data UpdateAuthSessionRefreshTokenData) error
+	RevokeAuthSessionByRefreshTokenHash(ctx context.Context, data RevokeAuthSessionByRefreshTokenHashData) error
 }
 
 type CreateAuthSessionData struct {
@@ -41,6 +42,10 @@ type UpdateAuthSessionRefreshTokenData struct {
 	RefreshTokenHash    string
 	ExpiresAt           kernel.Timestamp
 	OldRefreshTokenHash string
+}
+
+type RevokeAuthSessionByRefreshTokenHashData struct {
+	RefreshTokenHash string
 }
 
 type AuthSessionReader interface {

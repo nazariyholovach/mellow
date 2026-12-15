@@ -58,6 +58,20 @@ func (r *mutationResolver) Refresh(ctx context.Context) (*generated.RefreshPaylo
 	}, nil
 }
 
+// Logout is the resolver for the logout field.
+func (r *mutationResolver) Logout(ctx context.Context) (bool, error) {
+	cookies.ClearRefreshToken(middleware.ResponseWriterFrom(ctx))
+
+	err := r.auth.Logout.Execute(ctx, application.LogoutInput{
+		RefreshToken: cookies.GetRefreshToken(middleware.RequestFrom(ctx)),
+	})
+	if err != nil {
+		return false, err
+	}
+
+	return true, nil
+}
+
 // Me is the resolver for the me field.
 func (r *queryResolver) Me(ctx context.Context) (*generated.User, error) {
 	panic(fmt.Errorf("not implemented: Me - me"))
