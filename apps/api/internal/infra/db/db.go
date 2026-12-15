@@ -13,6 +13,8 @@ import (
 
 var ErrConnectionFailed = errors.New("database connection failed")
 
+const rollbackTimeout = 5 * time.Second
+
 type txKey struct{}
 
 type Config struct {
@@ -69,7 +71,9 @@ func (d *Database) Tx(ctx context.Context, fn func(ctx context.Context) error) e
 	}
 
 	defer func() {
-		_ = tx.Rollback(context.WithoutCancel(ctx))
+		ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), rollbackTimeout)
+		defer cancel()
+		_ = tx.Rollback(ctx)
 	}()
 
 	if err := fn(context.WithValue(ctx, txKey{}, tx)); err != nil {
