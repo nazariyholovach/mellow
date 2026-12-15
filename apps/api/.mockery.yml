@@ -10,3 +10,4 @@ packages:
       recursive: true
       exclude-subpkg-regex:
         - /domain$
+  github.com/nazariyholovach/mellow/apps/api/internal/infra/emailer: {}

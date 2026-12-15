@@ -6,6 +6,7 @@ import (
 
 	"github.com/nazariyholovach/mellow/apps/api/cfg/env"
 	"github.com/nazariyholovach/mellow/apps/api/internal/infra/db"
+	"github.com/nazariyholovach/mellow/apps/api/internal/infra/emailer"
 	"github.com/nazariyholovach/mellow/apps/api/internal/infra/security/password"
 	"github.com/nazariyholovach/mellow/apps/api/internal/infra/security/token"
 )
@@ -15,6 +16,7 @@ type dependencies struct {
 	refreshIssuer *token.RefreshIssuer
 	hasher        *password.Hasher
 	database      *db.Database
+	emailer       *emailer.Sender
 }
 
 func newDependencies(ctx context.Context, cfg env.Config) (*dependencies, error) {
@@ -42,11 +44,17 @@ func newDependencies(ctx context.Context, cfg env.Config) (*dependencies, error)
 		return nil, fmt.Errorf("initialize database: %w", err)
 	}
 
+	emailSender := emailer.NewSender(emailer.Config{
+		APIKey: cfg.ResendAPIKey,
+		From:   cfg.EmailFrom,
+	})
+
 	return &dependencies{
 		accessIssuer:  accessIssuer,
 		refreshIssuer: refreshIssuer,
 		hasher:        hasher,
 		database:      database,
+		emailer:       emailSender,
 	}, nil
 }
 
