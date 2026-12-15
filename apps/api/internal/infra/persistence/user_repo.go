@@ -7,6 +7,7 @@ import (
 
 	"github.com/jackc/pgerrcode"
 	"github.com/jackc/pgx/v5/pgconn"
+	"github.com/nazariyholovach/mellow/apps/api/internal/infra/db"
 	"github.com/nazariyholovach/mellow/apps/api/internal/infra/db/queries"
 	"github.com/nazariyholovach/mellow/apps/api/internal/modules/auth/application"
 	"github.com/nazariyholovach/mellow/apps/api/internal/modules/auth/domain"
@@ -15,17 +16,17 @@ import (
 )
 
 type UserRepo struct {
-	queries *queries.Queries
+	database *db.Database
 }
 
-func NewUserRepo(queries *queries.Queries) *UserRepo {
+func NewUserRepo(database *db.Database) *UserRepo {
 	return &UserRepo{
-		queries: queries,
+		database: database,
 	}
 }
 
 func (r *UserRepo) CreateUser(ctx context.Context, data application.CreateUserData) (*domain.User, error) {
-	row, err := r.queries.CreateUser(ctx, queries.CreateUserParams{
+	row, err := r.database.Queries(ctx).CreateUser(ctx, queries.CreateUserParams{
 		Email:        data.Email.String(),
 		PasswordHash: data.PasswordHash,
 	})

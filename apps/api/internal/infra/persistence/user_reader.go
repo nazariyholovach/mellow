@@ -6,7 +6,7 @@ import (
 	"fmt"
 
 	"github.com/jackc/pgx/v5"
-	"github.com/nazariyholovach/mellow/apps/api/internal/infra/db/queries"
+	"github.com/nazariyholovach/mellow/apps/api/internal/infra/db"
 	"github.com/nazariyholovach/mellow/apps/api/internal/modules/auth/application"
 	"github.com/nazariyholovach/mellow/apps/api/internal/modules/auth/domain"
 	"github.com/nazariyholovach/mellow/apps/api/internal/shared/kernel"
@@ -14,17 +14,17 @@ import (
 )
 
 type UserReader struct {
-	queries *queries.Queries
+	database *db.Database
 }
 
-func NewUserReader(queries *queries.Queries) *UserReader {
+func NewUserReader(database *db.Database) *UserReader {
 	return &UserReader{
-		queries: queries,
+		database: database,
 	}
 }
 
 func (r *UserReader) GetUserCredentialsByEmail(ctx context.Context, email kernel.Email) (*application.UserCredentialsProjection, error) {
-	row, err := r.queries.GetUserCredentialsByEmail(ctx, email.String())
+	row, err := r.database.Queries(ctx).GetUserCredentialsByEmail(ctx, email.String())
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, domain.ErrUserNotFound
 	}

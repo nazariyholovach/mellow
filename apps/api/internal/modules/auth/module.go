@@ -1,13 +1,13 @@
 package auth
 
 import (
-	"github.com/nazariyholovach/mellow/apps/api/internal/infra/db/queries"
+	"github.com/nazariyholovach/mellow/apps/api/internal/infra/db"
 	"github.com/nazariyholovach/mellow/apps/api/internal/infra/persistence"
 	"github.com/nazariyholovach/mellow/apps/api/internal/modules/auth/application"
 )
 
 type Dependencies struct {
-	Queries       *queries.Queries
+	Database      *db.Database
 	Hasher        application.PasswordHasher
 	AccessIssuer  application.AccessTokenIssuer
 	RefreshIssuer application.RefreshTokenIssuer
@@ -21,10 +21,10 @@ type Module struct {
 }
 
 func NewModule(deps Dependencies) *Module {
-	userReader := persistence.NewUserReader(deps.Queries)
-	userRepo := persistence.NewUserRepo(deps.Queries)
-	authSessionReader := persistence.NewAuthSessionReader(deps.Queries)
-	authSessionRepo := persistence.NewAuthSessionRepo(deps.Queries)
+	userReader := persistence.NewUserReader(deps.Database)
+	userRepo := persistence.NewUserRepo(deps.Database)
+	authSessionReader := persistence.NewAuthSessionReader(deps.Database)
+	authSessionRepo := persistence.NewAuthSessionRepo(deps.Database)
 
 	return &Module{
 		Register: application.NewRegister(userRepo, deps.Hasher),

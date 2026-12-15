@@ -3,6 +3,7 @@ package persistence
 import (
 	"context"
 
+	"github.com/nazariyholovach/mellow/apps/api/internal/infra/db"
 	"github.com/nazariyholovach/mellow/apps/api/internal/infra/db/queries"
 	"github.com/nazariyholovach/mellow/apps/api/internal/modules/auth/application"
 	"github.com/nazariyholovach/mellow/apps/api/internal/modules/auth/domain"
@@ -11,17 +12,17 @@ import (
 )
 
 type AuthSessionRepo struct {
-	queries *queries.Queries
+	database *db.Database
 }
 
-func NewAuthSessionRepo(queries *queries.Queries) *AuthSessionRepo {
+func NewAuthSessionRepo(database *db.Database) *AuthSessionRepo {
 	return &AuthSessionRepo{
-		queries: queries,
+		database: database,
 	}
 }
 
 func (r *AuthSessionRepo) CreateAuthSession(ctx context.Context, data application.CreateAuthSessionData) (*domain.AuthSession, error) {
-	row, err := r.queries.CreateAuthSession(ctx, queries.CreateAuthSessionParams{
+	row, err := r.database.Queries(ctx).CreateAuthSession(ctx, queries.CreateAuthSessionParams{
 		UserID:           data.UserID.UUID(),
 		RefreshTokenHash: []byte(data.RefreshTokenHash),
 		ExpiresAt:        data.ExpiresAt.Time(),
@@ -40,7 +41,7 @@ func (r *AuthSessionRepo) CreateAuthSession(ctx context.Context, data applicatio
 }
 
 func (r *AuthSessionRepo) UpdateAuthSessionRefreshToken(ctx context.Context, data application.UpdateAuthSessionRefreshTokenData) error {
-	rows, err := r.queries.UpdateAuthSessionRefreshToken(ctx, queries.UpdateAuthSessionRefreshTokenParams{
+	rows, err := r.database.Queries(ctx).UpdateAuthSessionRefreshToken(ctx, queries.UpdateAuthSessionRefreshTokenParams{
 		ID:                 data.ID.UUID(),
 		RefreshTokenHash:   []byte(data.RefreshTokenHash),
 		ExpiresAt:          data.ExpiresAt.Time(),
@@ -57,5 +58,5 @@ func (r *AuthSessionRepo) UpdateAuthSessionRefreshToken(ctx context.Context, dat
 }
 
 func (r *AuthSessionRepo) RevokeAuthSessionByRefreshTokenHash(ctx context.Context, data application.RevokeAuthSessionByRefreshTokenHashData) error {
-	return r.queries.RevokeAuthSessionByRefreshTokenHash(ctx, []byte(data.RefreshTokenHash))
+	return r.database.Queries(ctx).RevokeAuthSessionByRefreshTokenHash(ctx, []byte(data.RefreshTokenHash))
 }
