@@ -27,6 +27,13 @@ type Config struct {
 	DatabaseURL string `env:"DATABASE_URL,required,notEmpty"`
 
 	// ─────────────────────────────────────
+	// Email
+	// ─────────────────────────────────────
+
+	ResendAPIKey string `env:"RESEND_API_KEY,required,notEmpty"`
+	EmailFrom    string `env:"EMAIL_FROM,required,notEmpty"`
+
+	// ─────────────────────────────────────
 	// Authentication
 	// ─────────────────────────────────────
 

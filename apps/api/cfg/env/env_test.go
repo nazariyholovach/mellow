@@ -4,70 +4,73 @@ import (
 	"testing"
 	"time"
 
+	"github.com/caarlos0/env/v11"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
 
 func TestLoad(t *testing.T) {
+	fields, err := env.GetFieldParams(&Config{})
+	require.NoError(t, err)
+
 	t.Run("should load defaults when only required variables are set", func(t *testing.T) {
-		t.Setenv("APP_ENV", "")
-		t.Setenv("API_PORT", "")
-		t.Setenv("ACCESS_TOKEN_TTL", "")
-		t.Setenv("REFRESH_TOKEN_TTL", "")
-		t.Setenv("DATABASE_URL", "postgres://localhost:5432/mellow")
-		t.Setenv("ACCESS_TOKEN_SECRET", "secret")
+		for _, field := range fields {
+			if field.Required {
+				t.Setenv(field.Key, "value")
+			}
+			if field.HasDefaultValue {
+				t.Setenv(field.Key, "")
+			}
+		}
 
 		cfg, err := Load()
 
 		require.NoError(t, err)
-		assert.Equal(t, Config{
-			AppEnv:            "development",
-			Port:              8080,
-			DatabaseURL:       "postgres://localhost:5432/mellow",
-			AccessTokenSecret: "secret",
-			AccessTokenTTL:    15 * time.Minute,
-			RefreshTokenTTL:   168 * time.Hour,
-		}, cfg)
+		assert.Equal(t, "development", cfg.AppEnv)
+		assert.Equal(t, 8080, cfg.Port)
+		assert.Equal(t, 15*time.Minute, cfg.AccessTokenTTL)
+		assert.Equal(t, 168*time.Hour, cfg.RefreshTokenTTL)
 	})
 
 	t.Run("should load custom values", func(t *testing.T) {
+		for _, field := range fields {
+			if field.Required {
+				t.Setenv(field.Key, "value")
+			}
+		}
 		t.Setenv("APP_ENV", "production")
 		t.Setenv("API_PORT", "9090")
 		t.Setenv("DATABASE_URL", "postgres://db:5432/mellow")
-		t.Setenv("ACCESS_TOKEN_SECRET", "secret")
 		t.Setenv("ACCESS_TOKEN_TTL", "5m")
 		t.Setenv("REFRESH_TOKEN_TTL", "24h")
 
 		cfg, err := Load()
 
 		require.NoError(t, err)
-		assert.Equal(t, Config{
-			AppEnv:            "production",
-			Port:              9090,
-			DatabaseURL:       "postgres://db:5432/mellow",
-			AccessTokenSecret: "secret",
-			AccessTokenTTL:    5 * time.Minute,
-			RefreshTokenTTL:   24 * time.Hour,
-		}, cfg)
+		assert.Equal(t, "production", cfg.AppEnv)
+		assert.Equal(t, 9090, cfg.Port)
+		assert.Equal(t, "postgres://db:5432/mellow", cfg.DatabaseURL)
+		assert.Equal(t, 5*time.Minute, cfg.AccessTokenTTL)
+		assert.Equal(t, 24*time.Hour, cfg.RefreshTokenTTL)
 	})
 
-	t.Run("should return error when access token secret is missing", func(t *testing.T) {
-		t.Setenv("ACCESS_TOKEN_SECRET", "")
-		t.Setenv("DATABASE_URL", "postgres://localhost:5432/mellow")
+	for _, missing := range fields {
+		if !missing.Required {
+			continue
+		}
 
-		cfg, err := Load()
+		t.Run("should return error when "+missing.Key+" is missing", func(t *testing.T) {
+			for _, field := range fields {
+				if field.Required {
+					t.Setenv(field.Key, "value")
+				}
+			}
+			t.Setenv(missing.Key, "")
 
-		assert.ErrorContains(t, err, "ACCESS_TOKEN_SECRET")
-		assert.Equal(t, Config{}, cfg)
-	})
+			cfg, err := Load()
 
-	t.Run("should return error when database url is missing", func(t *testing.T) {
-		t.Setenv("DATABASE_URL", "")
-		t.Setenv("ACCESS_TOKEN_SECRET", "secret")
-
-		cfg, err := Load()
-
-		assert.ErrorContains(t, err, "DATABASE_URL")
-		assert.Equal(t, Config{}, cfg)
-	})
+			assert.ErrorContains(t, err, missing.Key)
+			assert.Equal(t, Config{}, cfg)
+		})
+	}
 }
