@@ -21,8 +21,8 @@ func NewEmailVerificationReader(database *db.Database) *EmailVerificationReader 
 	}
 }
 
-func (r *EmailVerificationReader) GetEmailVerificationByUserID(ctx context.Context, userID kernel.UUID) (*application.EmailVerificationProjection, error) {
-	row, err := r.database.Queries(ctx).GetEmailVerificationByUserID(ctx, userID.UUID())
+func (r *EmailVerificationReader) GetEmailVerificationProgressByUserID(ctx context.Context, userID kernel.UUID) (*application.EmailVerificationProgressProjection, error) {
+	row, err := r.database.Queries(ctx).GetEmailVerificationProgressByUserID(ctx, userID.UUID())
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, domain.ErrEmailVerificationNotFound
 	}
@@ -30,7 +30,7 @@ func (r *EmailVerificationReader) GetEmailVerificationByUserID(ctx context.Conte
 		return nil, err
 	}
 
-	return &application.EmailVerificationProjection{
+	return &application.EmailVerificationProgressProjection{
 		Attempts:    int(row.Attempts),
 		ResendCount: int(row.ResendCount),
 		LastSentAt:  kernel.NewTimestamp(row.LastSentAt),

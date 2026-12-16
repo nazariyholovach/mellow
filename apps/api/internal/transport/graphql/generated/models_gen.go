@@ -6,6 +6,12 @@ import (
 	"github.com/nazariyholovach/mellow/apps/api/internal/shared/kernel"
 )
 
+type EmailVerificationProgress struct {
+	Attempts    int              `json:"attempts"`
+	ResendCount int              `json:"resendCount"`
+	LastSentAt  kernel.Timestamp `json:"lastSentAt"`
+}
+
 type LoginInput struct {
 	Email    kernel.Email `json:"email"`
 	Password string       `json:"password"`
