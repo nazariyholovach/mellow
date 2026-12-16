@@ -21,7 +21,7 @@
 		"ports.go": "${capture}_test.go, mocks_test.go",
 		"package.json": "pnpm-lock.yaml, pnpm-workspace.yaml, .prettierrc.json, .prettierignore",
 		".env.example": ".env",
-		".gitignore": ".dockerignore"
+		".gitignore": ".gitattributes, .dockerignore"
 	},
 
 	"editor.formatOnSave": true,
