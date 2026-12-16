@@ -12,11 +12,12 @@ import (
 )
 
 type dependencies struct {
-	accessIssuer  *token.AccessIssuer
-	refreshIssuer *token.RefreshIssuer
-	hasher        *password.Hasher
-	database      *db.Database
-	emailer       *emailer.Sender
+	accessIssuer           *token.AccessIssuer
+	refreshIssuer          *token.RefreshIssuer
+	verificationCodeIssuer *token.VerificationCodeIssuer
+	hasher                 *password.Hasher
+	database               *db.Database
+	emailer                *emailer.Sender
 }
 
 func newDependencies(ctx context.Context, cfg env.Config) (*dependencies, error) {
@@ -35,6 +36,14 @@ func newDependencies(ctx context.Context, cfg env.Config) (*dependencies, error)
 		return nil, fmt.Errorf("initialize refresh token issuer: %w", err)
 	}
 
+	verificationCodeIssuer, err := token.NewVerificationCodeIssuer(token.VerificationCodeConfig{
+		Secret: cfg.EmailVerificationSecret,
+		TTL:    cfg.EmailVerificationTTL,
+	})
+	if err != nil {
+		return nil, fmt.Errorf("initialize verification issuer: %w", err)
+	}
+
 	hasher := password.NewHasher()
 
 	database, err := db.NewDatabase(ctx, db.Config{
@@ -50,11 +59,12 @@ func newDependencies(ctx context.Context, cfg env.Config) (*dependencies, error)
 	})
 
 	return &dependencies{
-		accessIssuer:  accessIssuer,
-		refreshIssuer: refreshIssuer,
-		hasher:        hasher,
-		database:      database,
-		emailer:       emailSender,
+		accessIssuer:           accessIssuer,
+		refreshIssuer:          refreshIssuer,
+		verificationCodeIssuer: verificationCodeIssuer,
+		hasher:                 hasher,
+		database:               database,
+		emailer:                emailSender,
 	}, nil
 }
 

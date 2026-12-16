@@ -3,10 +3,13 @@ package application
 import (
 	"context"
 	"fmt"
+	"time"
 
 	"github.com/nazariyholovach/mellow/apps/api/internal/modules/auth/domain"
 	"github.com/nazariyholovach/mellow/apps/api/internal/shared/kernel"
 )
+
+const emailVerificationTemplate = "email_verification"
 
 type RegisterInput struct {
 	Email    kernel.Email
@@ -18,14 +21,22 @@ type RegisterOutput struct {
 }
 
 type Register struct {
-	userRepo UserRepo
-	hasher   PasswordHasher
+	transactor             Transactor
+	userRepo               UserRepo
+	emailVerificationRepo  EmailVerificationRepo
+	hasher                 PasswordHasher
+	verificationCodeIssuer VerificationCodeIssuer
+	emailer                Emailer
 }
 
-func NewRegister(userRepo UserRepo, hasher PasswordHasher) *Register {
+func NewRegister(transactor Transactor, userRepo UserRepo, emailVerificationRepo EmailVerificationRepo, hasher PasswordHasher, verificationCodeIssuer VerificationCodeIssuer, emailer Emailer) *Register {
 	return &Register{
-		userRepo: userRepo,
-		hasher:   hasher,
+		transactor:             transactor,
+		userRepo:               userRepo,
+		emailVerificationRepo:  emailVerificationRepo,
+		hasher:                 hasher,
+		verificationCodeIssuer: verificationCodeIssuer,
+		emailer:                emailer,
 	}
 }
 
@@ -40,13 +51,44 @@ func (r *Register) Execute(ctx context.Context, input RegisterInput) (*RegisterO
 		return nil, fmt.Errorf("hash password: %w", err)
 	}
 
-	user, err := r.userRepo.CreateUser(ctx, CreateUserData{
-		Email:        input.Email,
-		PasswordHash: passwordHash,
+	var user *domain.User
+	var verificationCode IssuedVerificationCode
+
+	err = r.transactor.Tx(ctx, func(ctx context.Context) error {
+		user, err = r.userRepo.CreateUser(ctx, CreateUserData{
+			Email:        input.Email,
+			PasswordHash: passwordHash,
+		})
+		if err != nil {
+			return fmt.Errorf("create user: %w", err)
+		}
+
+		verificationCode = r.verificationCodeIssuer.Generate()
+
+		err = r.emailVerificationRepo.CreateEmailVerification(ctx, CreateEmailVerificationData{
+			UserID:    user.ID(),
+			CodeHash:  r.verificationCodeIssuer.Hash(verificationCode.Value),
+			ExpiresAt: verificationCode.ExpiresAt,
+		})
+		if err != nil {
+			return fmt.Errorf("create email verification: %w", err)
+		}
+
+		return nil
 	})
 	if err != nil {
-		return nil, fmt.Errorf("register user: %w", err)
+		return nil, err
 	}
+
+	go func() {
+		ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
+		defer cancel()
+
+		// TODO: Log the send error once there is a general logger.
+		_ = r.emailer.Send(ctx, user.Email(), emailVerificationTemplate, struct{ Code string }{
+			Code: verificationCode.Value,
+		})
+	}()
 
 	return &RegisterOutput{
 		User: user,

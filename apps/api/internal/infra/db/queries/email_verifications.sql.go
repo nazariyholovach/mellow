@@ -12,18 +12,11 @@ import (
 	"github.com/google/uuid"
 )
 
-const createEmailVerification = `-- name: CreateEmailVerification :one
+const createEmailVerification = `-- name: CreateEmailVerification :exec
 INSERT INTO
 	email_verifications (user_id, code_hash, expires_at)
 VALUES
 	($1, $2, $3)
-RETURNING
-	id,
-	user_id,
-	attempts,
-	resend_count,
-	last_sent_at,
-	expires_at
 `
 
 type CreateEmailVerificationParams struct {
@@ -32,27 +25,9 @@ type CreateEmailVerificationParams struct {
 	ExpiresAt time.Time `json:"expires_at"`
 }
 
-type CreateEmailVerificationRow struct {
-	ID          uuid.UUID `json:"id"`
-	UserID      uuid.UUID `json:"user_id"`
-	Attempts    int16     `json:"attempts"`
-	ResendCount int16     `json:"resend_count"`
-	LastSentAt  time.Time `json:"last_sent_at"`
-	ExpiresAt   time.Time `json:"expires_at"`
-}
-
-func (q *Queries) CreateEmailVerification(ctx context.Context, arg CreateEmailVerificationParams) (CreateEmailVerificationRow, error) {
-	row := q.db.QueryRow(ctx, createEmailVerification, arg.UserID, arg.CodeHash, arg.ExpiresAt)
-	var i CreateEmailVerificationRow
-	err := row.Scan(
-		&i.ID,
-		&i.UserID,
-		&i.Attempts,
-		&i.ResendCount,
-		&i.LastSentAt,
-		&i.ExpiresAt,
-	)
-	return i, err
+func (q *Queries) CreateEmailVerification(ctx context.Context, arg CreateEmailVerificationParams) error {
+	_, err := q.db.Exec(ctx, createEmailVerification, arg.UserID, arg.CodeHash, arg.ExpiresAt)
+	return err
 }
 
 const deleteEmailVerification = `-- name: DeleteEmailVerification :exec

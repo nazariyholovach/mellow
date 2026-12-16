@@ -12,7 +12,7 @@ import (
 
 type Querier interface {
 	CreateAuthSession(ctx context.Context, arg CreateAuthSessionParams) (CreateAuthSessionRow, error)
-	CreateEmailVerification(ctx context.Context, arg CreateEmailVerificationParams) (CreateEmailVerificationRow, error)
+	CreateEmailVerification(ctx context.Context, arg CreateEmailVerificationParams) error
 	CreateUser(ctx context.Context, arg CreateUserParams) (CreateUserRow, error)
 	DeleteEmailVerification(ctx context.Context, userID uuid.UUID) error
 	GetAuthSessionByRefreshTokenHash(ctx context.Context, refreshTokenHash []byte) (GetAuthSessionByRefreshTokenHashRow, error)

@@ -5,6 +5,7 @@ import (
 	"context"
 	"fmt"
 
+	"github.com/nazariyholovach/mellow/apps/api/internal/shared/kernel"
 	"github.com/resend/resend-go/v4"
 )
 
@@ -25,26 +26,20 @@ func NewSender(cfg Config) *Sender {
 	}
 }
 
-type Message struct {
-	To       string
-	Template string
-	Data     any
-}
-
-func (s *Sender) Send(ctx context.Context, msg Message) error {
-	tmpl, ok := templates[msg.Template]
+func (s *Sender) Send(ctx context.Context, to kernel.Email, template string, data any) error {
+	tmpl, ok := templates[template]
 	if !ok {
-		return fmt.Errorf("%w: %q", errUnknownTemplate, msg.Template)
+		return fmt.Errorf("%w: %q", errUnknownTemplate, template)
 	}
 
 	var body bytes.Buffer
-	if err := tmpl.HTML.Execute(&body, msg.Data); err != nil {
+	if err := tmpl.HTML.Execute(&body, data); err != nil {
 		return fmt.Errorf("render template: %w", err)
 	}
 
 	_, err := s.client.Emails.SendWithContext(ctx, &resend.SendEmailRequest{
 		From:    s.from,
-		To:      []string{msg.To},
+		To:      []string{to.String()},
 		Subject: tmpl.Subject,
 		Html:    body.String(),
 	})

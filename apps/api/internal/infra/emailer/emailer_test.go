@@ -8,11 +8,15 @@ import (
 	"net/url"
 	"testing"
 
+	"github.com/nazariyholovach/mellow/apps/api/internal/shared/kernel"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
 
 func TestSend(t *testing.T) {
+	email, err := kernel.NewEmail("user@mellow.test")
+	require.NoError(t, err)
+
 	t.Run("should send rendered template to recipient", func(t *testing.T) {
 		var sent struct {
 			From    string   `json:"from"`
@@ -30,11 +34,7 @@ func TestSend(t *testing.T) {
 		sender := NewSender(Config{APIKey: "api-key", From: "Mellow <noreply@mellow.test>"})
 		sender.client.BaseURL, _ = url.Parse(server.URL + "/")
 
-		err := sender.Send(context.Background(), Message{
-			To:       "user@mellow.test",
-			Template: emailVerificationTemplate,
-			Data:     struct{ Code string }{Code: "123456"},
-		})
+		err := sender.Send(context.Background(), email, emailVerificationTemplate, struct{ Code string }{Code: "123456"})
 
 		require.NoError(t, err)
 		assert.Equal(t, "Mellow <noreply@mellow.test>", sent.From)
@@ -53,11 +53,7 @@ func TestSend(t *testing.T) {
 		sender := NewSender(Config{APIKey: "api-key", From: "Mellow <noreply@mellow.test>"})
 		sender.client.BaseURL, _ = url.Parse(server.URL + "/")
 
-		err := sender.Send(context.Background(), Message{
-			To:       "user@mellow.test",
-			Template: emailVerificationTemplate,
-			Data:     struct{ Code string }{Code: "123456"},
-		})
+		err := sender.Send(context.Background(), email, emailVerificationTemplate, struct{ Code string }{Code: "123456"})
 
 		assert.Error(t, err)
 	})
@@ -65,10 +61,7 @@ func TestSend(t *testing.T) {
 	t.Run("should return error when template is unknown", func(t *testing.T) {
 		sender := NewSender(Config{APIKey: "api-key", From: "Mellow <noreply@mellow.test>"})
 
-		err := sender.Send(context.Background(), Message{
-			To:       "user@mellow.test",
-			Template: "unknown",
-		})
+		err := sender.Send(context.Background(), email, "unknown", nil)
 
 		assert.ErrorIs(t, err, errUnknownTemplate)
 	})
@@ -76,11 +69,7 @@ func TestSend(t *testing.T) {
 	t.Run("should return error when data does not match template", func(t *testing.T) {
 		sender := NewSender(Config{APIKey: "api-key", From: "Mellow <noreply@mellow.test>"})
 
-		err := sender.Send(context.Background(), Message{
-			To:       "user@mellow.test",
-			Template: emailVerificationTemplate,
-			Data:     struct{ Name string }{Name: "user"},
-		})
+		err := sender.Send(context.Background(), email, emailVerificationTemplate, struct{ Name string }{Name: "user"})
 
 		assert.ErrorContains(t, err, "render template")
 	})

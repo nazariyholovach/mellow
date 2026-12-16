@@ -40,6 +40,13 @@ type Config struct {
 	AccessTokenSecret string        `env:"ACCESS_TOKEN_SECRET,required,notEmpty"`
 	AccessTokenTTL    time.Duration `env:"ACCESS_TOKEN_TTL" envDefault:"15m"`
 	RefreshTokenTTL   time.Duration `env:"REFRESH_TOKEN_TTL" envDefault:"168h"`
+
+	// ─────────────────────────────────────
+	// Email Verification
+	// ─────────────────────────────────────
+
+	EmailVerificationSecret string        `env:"EMAIL_VERIFICATION_SECRET,required,notEmpty"`
+	EmailVerificationTTL    time.Duration `env:"EMAIL_VERIFICATION_TTL" envDefault:"15m"`
 }
 
 func Load() (Config, error) {

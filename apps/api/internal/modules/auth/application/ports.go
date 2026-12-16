@@ -7,6 +7,10 @@ import (
 	"github.com/nazariyholovach/mellow/apps/api/internal/shared/kernel"
 )
 
+type Transactor interface {
+	Tx(ctx context.Context, fn func(ctx context.Context) error) error
+}
+
 type UserRepo interface {
 	CreateUser(ctx context.Context, data CreateUserData) (*domain.User, error)
 }
@@ -23,6 +27,16 @@ type UserReader interface {
 type UserCredentialsProjection struct {
 	User         *domain.User
 	PasswordHash string
+}
+
+type EmailVerificationRepo interface {
+	CreateEmailVerification(ctx context.Context, data CreateEmailVerificationData) error
+}
+
+type CreateEmailVerificationData struct {
+	UserID    kernel.UUID
+	CodeHash  string
+	ExpiresAt kernel.Timestamp
 }
 
 type AuthSessionRepo interface {
@@ -79,4 +93,18 @@ type RefreshTokenIssuer interface {
 type IssuedRefreshToken struct {
 	Value     string
 	ExpiresAt kernel.Timestamp
+}
+
+type VerificationCodeIssuer interface {
+	Generate() IssuedVerificationCode
+	Hash(raw string) string
+}
+
+type IssuedVerificationCode struct {
+	Value     string
+	ExpiresAt kernel.Timestamp
+}
+
+type Emailer interface {
+	Send(ctx context.Context, to kernel.Email, template string, data any) error
 }
