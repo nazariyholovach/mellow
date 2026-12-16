@@ -35,14 +35,14 @@ type EmailVerificationReader interface {
 }
 
 type EmailVerificationProjection struct {
-	CodeHash  string
-	Attempts  int
-	ExpiresAt kernel.Timestamp
+	Attempts    int
+	ResendCount int
+	LastSentAt  kernel.Timestamp
 }
 
 type EmailVerificationRepo interface {
 	CreateEmailVerification(ctx context.Context, data CreateEmailVerificationData) error
-	IncrementEmailVerificationAttemptsByUserID(ctx context.Context, userID kernel.UUID) error
+	IncrementEmailVerificationAttemptsByUserID(ctx context.Context, userID kernel.UUID) (string, error)
 	DeleteEmailVerificationByUserID(ctx context.Context, userID kernel.UUID) error
 }
 

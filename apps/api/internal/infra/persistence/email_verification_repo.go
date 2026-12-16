@@ -2,10 +2,13 @@ package persistence
 
 import (
 	"context"
+	"errors"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/nazariyholovach/mellow/apps/api/internal/infra/db"
 	"github.com/nazariyholovach/mellow/apps/api/internal/infra/db/queries"
 	"github.com/nazariyholovach/mellow/apps/api/internal/modules/auth/application"
+	"github.com/nazariyholovach/mellow/apps/api/internal/modules/auth/domain"
 	"github.com/nazariyholovach/mellow/apps/api/internal/shared/kernel"
 )
 
@@ -27,8 +30,16 @@ func (r *EmailVerificationRepo) CreateEmailVerification(ctx context.Context, dat
 	})
 }
 
-func (r *EmailVerificationRepo) IncrementEmailVerificationAttemptsByUserID(ctx context.Context, userID kernel.UUID) error {
-	return r.database.Queries(ctx).IncrementEmailVerificationAttemptsByUserID(ctx, userID.UUID())
+func (r *EmailVerificationRepo) IncrementEmailVerificationAttemptsByUserID(ctx context.Context, userID kernel.UUID) (string, error) {
+	codeHash, err := r.database.Queries(ctx).IncrementEmailVerificationAttemptsByUserID(ctx, userID.UUID())
+	if errors.Is(err, pgx.ErrNoRows) {
+		return "", domain.ErrEmailVerificationNotFound
+	}
+	if err != nil {
+		return "", err
+	}
+
+	return string(codeHash), nil
 }
 
 func (r *EmailVerificationRepo) DeleteEmailVerificationByUserID(ctx context.Context, userID kernel.UUID) error {

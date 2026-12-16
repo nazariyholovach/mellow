@@ -625,20 +625,29 @@ func (_c *MockEmailVerificationRepo_DeleteEmailVerificationByUserID_Call) RunAnd
 }
 
 // IncrementEmailVerificationAttemptsByUserID provides a mock function for the type MockEmailVerificationRepo
-func (_mock *MockEmailVerificationRepo) IncrementEmailVerificationAttemptsByUserID(ctx context.Context, userID kernel.UUID) error {
+func (_mock *MockEmailVerificationRepo) IncrementEmailVerificationAttemptsByUserID(ctx context.Context, userID kernel.UUID) (string, error) {
 	ret := _mock.Called(ctx, userID)
 
 	if len(ret) == 0 {
 		panic("no return value specified for IncrementEmailVerificationAttemptsByUserID")
 	}
 
-	var r0 error
-	if returnFunc, ok := ret.Get(0).(func(context.Context, kernel.UUID) error); ok {
+	var r0 string
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, kernel.UUID) (string, error)); ok {
+		return returnFunc(ctx, userID)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, kernel.UUID) string); ok {
 		r0 = returnFunc(ctx, userID)
 	} else {
-		r0 = ret.Error(0)
+		r0 = ret.Get(0).(string)
 	}
-	return r0
+	if returnFunc, ok := ret.Get(1).(func(context.Context, kernel.UUID) error); ok {
+		r1 = returnFunc(ctx, userID)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
 }
 
 // MockEmailVerificationRepo_IncrementEmailVerificationAttemptsByUserID_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'IncrementEmailVerificationAttemptsByUserID'
@@ -671,12 +680,12 @@ func (_c *MockEmailVerificationRepo_IncrementEmailVerificationAttemptsByUserID_C
 	return _c
 }
 
-func (_c *MockEmailVerificationRepo_IncrementEmailVerificationAttemptsByUserID_Call) Return(err error) *MockEmailVerificationRepo_IncrementEmailVerificationAttemptsByUserID_Call {
-	_c.Call.Return(err)
+func (_c *MockEmailVerificationRepo_IncrementEmailVerificationAttemptsByUserID_Call) Return(s string, err error) *MockEmailVerificationRepo_IncrementEmailVerificationAttemptsByUserID_Call {
+	_c.Call.Return(s, err)
 	return _c
 }
 
-func (_c *MockEmailVerificationRepo_IncrementEmailVerificationAttemptsByUserID_Call) RunAndReturn(run func(ctx context.Context, userID kernel.UUID) error) *MockEmailVerificationRepo_IncrementEmailVerificationAttemptsByUserID_Call {
+func (_c *MockEmailVerificationRepo_IncrementEmailVerificationAttemptsByUserID_Call) RunAndReturn(run func(ctx context.Context, userID kernel.UUID) (string, error)) *MockEmailVerificationRepo_IncrementEmailVerificationAttemptsByUserID_Call {
 	_c.Call.Return(run)
 	return _c
 }

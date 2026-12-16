@@ -26,7 +26,6 @@ type Module struct {
 func NewModule(deps Dependencies) *Module {
 	userReader := persistence.NewUserReader(deps.Database)
 	userRepo := persistence.NewUserRepo(deps.Database)
-	emailVerificationReader := persistence.NewEmailVerificationReader(deps.Database)
 	emailVerificationRepo := persistence.NewEmailVerificationRepo(deps.Database)
 	authSessionReader := persistence.NewAuthSessionReader(deps.Database)
 	authSessionRepo := persistence.NewAuthSessionRepo(deps.Database)
@@ -36,6 +35,6 @@ func NewModule(deps Dependencies) *Module {
 		Login:       application.NewLogin(userReader, authSessionRepo, deps.Hasher, deps.AccessIssuer, deps.RefreshIssuer),
 		Refresh:     application.NewRefresh(authSessionReader, authSessionRepo, deps.AccessIssuer, deps.RefreshIssuer),
 		Logout:      application.NewLogout(authSessionRepo, deps.RefreshIssuer),
-		VerifyEmail: application.NewVerifyEmail(deps.Database, userRepo, emailVerificationReader, emailVerificationRepo, deps.VerificationCodeIssuer),
+		VerifyEmail: application.NewVerifyEmail(deps.Database, userRepo, emailVerificationRepo, deps.VerificationCodeIssuer),
 	}
 }

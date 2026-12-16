@@ -44,8 +44,8 @@ func (q *Queries) DeleteEmailVerificationByUserID(ctx context.Context, userID uu
 const getEmailVerificationByUserID = `-- name: GetEmailVerificationByUserID :one
 SELECT
 	attempts,
-	code_hash,
-	expires_at
+	resend_count,
+	last_sent_at
 FROM
 	email_verifications
 WHERE
@@ -53,19 +53,19 @@ WHERE
 `
 
 type GetEmailVerificationByUserIDRow struct {
-	Attempts  int16     `json:"attempts"`
-	CodeHash  []byte    `json:"code_hash"`
-	ExpiresAt time.Time `json:"expires_at"`
+	Attempts    int16     `json:"attempts"`
+	ResendCount int16     `json:"resend_count"`
+	LastSentAt  time.Time `json:"last_sent_at"`
 }
 
 func (q *Queries) GetEmailVerificationByUserID(ctx context.Context, userID uuid.UUID) (GetEmailVerificationByUserIDRow, error) {
 	row := q.db.QueryRow(ctx, getEmailVerificationByUserID, userID)
 	var i GetEmailVerificationByUserIDRow
-	err := row.Scan(&i.Attempts, &i.CodeHash, &i.ExpiresAt)
+	err := row.Scan(&i.Attempts, &i.ResendCount, &i.LastSentAt)
 	return i, err
 }
 
-const incrementEmailVerificationAttemptsByUserID = `-- name: IncrementEmailVerificationAttemptsByUserID :exec
+const incrementEmailVerificationAttemptsByUserID = `-- name: IncrementEmailVerificationAttemptsByUserID :one
 UPDATE email_verifications
 SET
 	attempts = attempts + 1
@@ -73,11 +73,15 @@ WHERE
 	user_id = $1
 	AND attempts < 5
 	AND expires_at > NOW()
+RETURNING
+	code_hash
 `
 
-func (q *Queries) IncrementEmailVerificationAttemptsByUserID(ctx context.Context, userID uuid.UUID) error {
-	_, err := q.db.Exec(ctx, incrementEmailVerificationAttemptsByUserID, userID)
-	return err
+func (q *Queries) IncrementEmailVerificationAttemptsByUserID(ctx context.Context, userID uuid.UUID) ([]byte, error) {
+	row := q.db.QueryRow(ctx, incrementEmailVerificationAttemptsByUserID, userID)
+	var code_hash []byte
+	err := row.Scan(&code_hash)
+	return code_hash, err
 }
 
 const updateEmailVerificationCodeByUserID = `-- name: UpdateEmailVerificationCodeByUserID :one

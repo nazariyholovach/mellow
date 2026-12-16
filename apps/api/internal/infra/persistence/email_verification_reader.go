@@ -31,8 +31,8 @@ func (r *EmailVerificationReader) GetEmailVerificationByUserID(ctx context.Conte
 	}
 
 	return &application.EmailVerificationProjection{
-		CodeHash:  string(row.CodeHash),
-		Attempts:  int(row.Attempts),
-		ExpiresAt: kernel.NewTimestamp(row.ExpiresAt),
+		Attempts:    int(row.Attempts),
+		ResendCount: int(row.ResendCount),
+		LastSentAt:  kernel.NewTimestamp(row.LastSentAt),
 	}, nil
 }

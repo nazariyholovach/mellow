@@ -14,15 +14,13 @@ import (
 )
 
 const (
-	codeInternal                    = "INTERNAL"
-	codeUnauthenticated             = "UNAUTHENTICATED"
-	codeInvalidCredentials          = "INVALID_CREDENTIALS"
-	codeInvalidRefreshToken         = "INVALID_REFRESH_TOKEN"
-	codeEmailTaken                  = "EMAIL_TAKEN"
-	codeInvalidPassword             = "INVALID_PASSWORD"
-	codeInvalidVerificationCode     = "INVALID_VERIFICATION_CODE"
-	codeVerificationCodeExpired     = "VERIFICATION_CODE_EXPIRED"
-	codeTooManyVerificationAttempts = "TOO_MANY_VERIFICATION_ATTEMPTS"
+	codeInternal                = "INTERNAL"
+	codeUnauthenticated         = "UNAUTHENTICATED"
+	codeInvalidCredentials      = "INVALID_CREDENTIALS"
+	codeInvalidRefreshToken     = "INVALID_REFRESH_TOKEN"
+	codeEmailTaken              = "EMAIL_TAKEN"
+	codeInvalidPassword         = "INVALID_PASSWORD"
+	codeInvalidVerificationCode = "INVALID_VERIFICATION_CODE"
 )
 
 var clientErrors = []struct {
@@ -39,8 +37,6 @@ var clientErrors = []struct {
 	{authdomain.ErrPasswordTooLong, fmt.Sprintf("password must be at most %d characters", authdomain.MaxPasswordLength), codeInvalidPassword},
 	{authdomain.ErrPasswordInvalidCharacter, "password may contain only latin letters, digits, symbols and spaces", codeInvalidPassword},
 	{authapp.ErrInvalidVerificationCode, "verification code is invalid", codeInvalidVerificationCode},
-	{authapp.ErrVerificationCodeExpired, "verification code has expired", codeVerificationCodeExpired},
-	{authapp.ErrTooManyVerificationAttempts, "too many attempts, request a new code", codeTooManyVerificationAttempts},
 }
 
 func PresentError(ctx context.Context, err error) *gqlerror.Error {

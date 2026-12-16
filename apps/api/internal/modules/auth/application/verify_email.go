@@ -4,19 +4,12 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"time"
 
 	"github.com/nazariyholovach/mellow/apps/api/internal/modules/auth/domain"
 	"github.com/nazariyholovach/mellow/apps/api/internal/shared/kernel"
 )
 
-var (
-	ErrInvalidVerificationCode     = errors.New("invalid verification code")
-	ErrVerificationCodeExpired     = errors.New("verification code expired")
-	ErrTooManyVerificationAttempts = errors.New("too many verification attempts")
-)
-
-const maxEmailVerificationAttempts = 5
+var ErrInvalidVerificationCode = errors.New("invalid verification code")
 
 type VerifyEmailInput struct {
 	UserID kernel.UUID
@@ -24,45 +17,31 @@ type VerifyEmailInput struct {
 }
 
 type VerifyEmail struct {
-	transactor              Transactor
-	userRepo                UserRepo
-	emailVerificationReader EmailVerificationReader
-	emailVerificationRepo   EmailVerificationRepo
-	verificationCodeIssuer  VerificationCodeIssuer
+	transactor             Transactor
+	userRepo               UserRepo
+	emailVerificationRepo  EmailVerificationRepo
+	verificationCodeIssuer VerificationCodeIssuer
 }
 
-func NewVerifyEmail(transactor Transactor, userRepo UserRepo, emailVerificationReader EmailVerificationReader, emailVerificationRepo EmailVerificationRepo, verificationCodeIssuer VerificationCodeIssuer) *VerifyEmail {
+func NewVerifyEmail(transactor Transactor, userRepo UserRepo, emailVerificationRepo EmailVerificationRepo, verificationCodeIssuer VerificationCodeIssuer) *VerifyEmail {
 	return &VerifyEmail{
-		transactor:              transactor,
-		userRepo:                userRepo,
-		emailVerificationReader: emailVerificationReader,
-		emailVerificationRepo:   emailVerificationRepo,
-		verificationCodeIssuer:  verificationCodeIssuer,
+		transactor:             transactor,
+		userRepo:               userRepo,
+		emailVerificationRepo:  emailVerificationRepo,
+		verificationCodeIssuer: verificationCodeIssuer,
 	}
 }
 
 func (v *VerifyEmail) Execute(ctx context.Context, input VerifyEmailInput) error {
-	emailVerification, err := v.emailVerificationReader.GetEmailVerificationByUserID(ctx, input.UserID)
+	codeHash, err := v.emailVerificationRepo.IncrementEmailVerificationAttemptsByUserID(ctx, input.UserID)
 	if errors.Is(err, domain.ErrEmailVerificationNotFound) {
 		return ErrInvalidVerificationCode
 	}
 	if err != nil {
-		return fmt.Errorf("get email verification by user id: %w", err)
+		return fmt.Errorf("increment email verification attempts by user id: %w", err)
 	}
 
-	if emailVerification.Attempts >= maxEmailVerificationAttempts {
-		return ErrTooManyVerificationAttempts
-	}
-	if time.Now().After(emailVerification.ExpiresAt.Time()) {
-		return ErrVerificationCodeExpired
-	}
-
-	if !v.verificationCodeIssuer.Compare(input.Code, emailVerification.CodeHash) {
-		err = v.emailVerificationRepo.IncrementEmailVerificationAttemptsByUserID(ctx, input.UserID)
-		if err != nil {
-			return fmt.Errorf("increment email verification attempts by user id: %w", err)
-		}
-
+	if !v.verificationCodeIssuer.Compare(input.Code, codeHash) {
 		return ErrInvalidVerificationCode
 	}
 
