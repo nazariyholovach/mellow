@@ -12,18 +12,11 @@ WHERE
 	user_id = $1;
 
 
--- name: CreateEmailVerification :one
+-- name: CreateEmailVerification :exec
 INSERT INTO
 	email_verifications (user_id, code_hash, expires_at)
 VALUES
-	($1, $2, $3)
-RETURNING
-	id,
-	user_id,
-	attempts,
-	resend_count,
-	last_sent_at,
-	expires_at;
+	($1, $2, $3);
 
 
 -- name: UpdateEmailVerificationCode :one

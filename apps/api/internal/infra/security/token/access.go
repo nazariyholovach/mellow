@@ -9,10 +9,7 @@ import (
 	"github.com/nazariyholovach/mellow/apps/api/internal/shared/kernel"
 )
 
-var (
-	ErrSecretTooShort     = errors.New("token secret must be at least 32 bytes")
-	ErrInvalidAccessToken = errors.New("invalid token")
-)
+var ErrInvalidAccessToken = errors.New("invalid token")
 
 type AccessConfig struct {
 	Secret []byte
