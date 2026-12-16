@@ -406,24 +406,24 @@ func (_m *MockEmailVerificationReader) EXPECT() *MockEmailVerificationReader_Exp
 	return &MockEmailVerificationReader_Expecter{mock: &_m.Mock}
 }
 
-// GetEmailVerificationByUserID provides a mock function for the type MockEmailVerificationReader
-func (_mock *MockEmailVerificationReader) GetEmailVerificationByUserID(ctx context.Context, userID kernel.UUID) (*EmailVerificationProjection, error) {
+// GetEmailVerificationProgressByUserID provides a mock function for the type MockEmailVerificationReader
+func (_mock *MockEmailVerificationReader) GetEmailVerificationProgressByUserID(ctx context.Context, userID kernel.UUID) (*EmailVerificationProgressProjection, error) {
 	ret := _mock.Called(ctx, userID)
 
 	if len(ret) == 0 {
-		panic("no return value specified for GetEmailVerificationByUserID")
+		panic("no return value specified for GetEmailVerificationProgressByUserID")
 	}
 
-	var r0 *EmailVerificationProjection
+	var r0 *EmailVerificationProgressProjection
 	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(context.Context, kernel.UUID) (*EmailVerificationProjection, error)); ok {
+	if returnFunc, ok := ret.Get(0).(func(context.Context, kernel.UUID) (*EmailVerificationProgressProjection, error)); ok {
 		return returnFunc(ctx, userID)
 	}
-	if returnFunc, ok := ret.Get(0).(func(context.Context, kernel.UUID) *EmailVerificationProjection); ok {
+	if returnFunc, ok := ret.Get(0).(func(context.Context, kernel.UUID) *EmailVerificationProgressProjection); ok {
 		r0 = returnFunc(ctx, userID)
 	} else {
 		if ret.Get(0) != nil {
-			r0 = ret.Get(0).(*EmailVerificationProjection)
+			r0 = ret.Get(0).(*EmailVerificationProgressProjection)
 		}
 	}
 	if returnFunc, ok := ret.Get(1).(func(context.Context, kernel.UUID) error); ok {
@@ -434,19 +434,19 @@ func (_mock *MockEmailVerificationReader) GetEmailVerificationByUserID(ctx conte
 	return r0, r1
 }
 
-// MockEmailVerificationReader_GetEmailVerificationByUserID_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'GetEmailVerificationByUserID'
-type MockEmailVerificationReader_GetEmailVerificationByUserID_Call struct {
+// MockEmailVerificationReader_GetEmailVerificationProgressByUserID_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'GetEmailVerificationProgressByUserID'
+type MockEmailVerificationReader_GetEmailVerificationProgressByUserID_Call struct {
 	*mock.Call
 }
 
-// GetEmailVerificationByUserID is a helper method to define mock.On call
+// GetEmailVerificationProgressByUserID is a helper method to define mock.On call
 //   - ctx context.Context
 //   - userID kernel.UUID
-func (_e *MockEmailVerificationReader_Expecter) GetEmailVerificationByUserID(ctx any, userID any) *MockEmailVerificationReader_GetEmailVerificationByUserID_Call {
-	return &MockEmailVerificationReader_GetEmailVerificationByUserID_Call{Call: _e.mock.On("GetEmailVerificationByUserID", ctx, userID)}
+func (_e *MockEmailVerificationReader_Expecter) GetEmailVerificationProgressByUserID(ctx any, userID any) *MockEmailVerificationReader_GetEmailVerificationProgressByUserID_Call {
+	return &MockEmailVerificationReader_GetEmailVerificationProgressByUserID_Call{Call: _e.mock.On("GetEmailVerificationProgressByUserID", ctx, userID)}
 }
 
-func (_c *MockEmailVerificationReader_GetEmailVerificationByUserID_Call) Run(run func(ctx context.Context, userID kernel.UUID)) *MockEmailVerificationReader_GetEmailVerificationByUserID_Call {
+func (_c *MockEmailVerificationReader_GetEmailVerificationProgressByUserID_Call) Run(run func(ctx context.Context, userID kernel.UUID)) *MockEmailVerificationReader_GetEmailVerificationProgressByUserID_Call {
 	_c.Call.Run(func(args mock.Arguments) {
 		var arg0 context.Context
 		if args[0] != nil {
@@ -464,12 +464,12 @@ func (_c *MockEmailVerificationReader_GetEmailVerificationByUserID_Call) Run(run
 	return _c
 }
 
-func (_c *MockEmailVerificationReader_GetEmailVerificationByUserID_Call) Return(emailVerificationProjection *EmailVerificationProjection, err error) *MockEmailVerificationReader_GetEmailVerificationByUserID_Call {
-	_c.Call.Return(emailVerificationProjection, err)
+func (_c *MockEmailVerificationReader_GetEmailVerificationProgressByUserID_Call) Return(emailVerificationProgressProjection *EmailVerificationProgressProjection, err error) *MockEmailVerificationReader_GetEmailVerificationProgressByUserID_Call {
+	_c.Call.Return(emailVerificationProgressProjection, err)
 	return _c
 }
 
-func (_c *MockEmailVerificationReader_GetEmailVerificationByUserID_Call) RunAndReturn(run func(ctx context.Context, userID kernel.UUID) (*EmailVerificationProjection, error)) *MockEmailVerificationReader_GetEmailVerificationByUserID_Call {
+func (_c *MockEmailVerificationReader_GetEmailVerificationProgressByUserID_Call) RunAndReturn(run func(ctx context.Context, userID kernel.UUID) (*EmailVerificationProgressProjection, error)) *MockEmailVerificationReader_GetEmailVerificationProgressByUserID_Call {
 	_c.Call.Return(run)
 	return _c
 }

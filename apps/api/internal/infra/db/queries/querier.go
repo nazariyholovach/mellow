@@ -16,7 +16,7 @@ type Querier interface {
 	CreateUser(ctx context.Context, arg CreateUserParams) (CreateUserRow, error)
 	DeleteEmailVerificationByUserID(ctx context.Context, userID uuid.UUID) error
 	GetAuthSessionByRefreshTokenHash(ctx context.Context, refreshTokenHash []byte) (GetAuthSessionByRefreshTokenHashRow, error)
-	GetEmailVerificationByUserID(ctx context.Context, userID uuid.UUID) (GetEmailVerificationByUserIDRow, error)
+	GetEmailVerificationProgressByUserID(ctx context.Context, userID uuid.UUID) (GetEmailVerificationProgressByUserIDRow, error)
 	GetUser(ctx context.Context, id uuid.UUID) (GetUserRow, error)
 	GetUserCredentialsByEmail(ctx context.Context, email string) (GetUserCredentialsByEmailRow, error)
 	IncrementEmailVerificationAttemptsByUserID(ctx context.Context, userID uuid.UUID) ([]byte, error)

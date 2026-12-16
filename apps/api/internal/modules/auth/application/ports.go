@@ -31,10 +31,10 @@ type CreateUserData struct {
 }
 
 type EmailVerificationReader interface {
-	GetEmailVerificationByUserID(ctx context.Context, userID kernel.UUID) (*EmailVerificationProjection, error)
+	GetEmailVerificationProgressByUserID(ctx context.Context, userID kernel.UUID) (*EmailVerificationProgressProjection, error)
 }
 
-type EmailVerificationProjection struct {
+type EmailVerificationProgressProjection struct {
 	Attempts    int
 	ResendCount int
 	LastSentAt  kernel.Timestamp

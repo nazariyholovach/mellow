@@ -41,7 +41,7 @@ func (q *Queries) DeleteEmailVerificationByUserID(ctx context.Context, userID uu
 	return err
 }
 
-const getEmailVerificationByUserID = `-- name: GetEmailVerificationByUserID :one
+const getEmailVerificationProgressByUserID = `-- name: GetEmailVerificationProgressByUserID :one
 SELECT
 	attempts,
 	resend_count,
@@ -52,15 +52,15 @@ WHERE
 	user_id = $1
 `
 
-type GetEmailVerificationByUserIDRow struct {
+type GetEmailVerificationProgressByUserIDRow struct {
 	Attempts    int16     `json:"attempts"`
 	ResendCount int16     `json:"resend_count"`
 	LastSentAt  time.Time `json:"last_sent_at"`
 }
 
-func (q *Queries) GetEmailVerificationByUserID(ctx context.Context, userID uuid.UUID) (GetEmailVerificationByUserIDRow, error) {
-	row := q.db.QueryRow(ctx, getEmailVerificationByUserID, userID)
-	var i GetEmailVerificationByUserIDRow
+func (q *Queries) GetEmailVerificationProgressByUserID(ctx context.Context, userID uuid.UUID) (GetEmailVerificationProgressByUserIDRow, error) {
+	row := q.db.QueryRow(ctx, getEmailVerificationProgressByUserID, userID)
+	var i GetEmailVerificationProgressByUserIDRow
 	err := row.Scan(&i.Attempts, &i.ResendCount, &i.LastSentAt)
 	return i, err
 }

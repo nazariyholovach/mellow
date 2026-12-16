@@ -14,13 +14,14 @@ import (
 )
 
 const (
-	codeInternal                = "INTERNAL"
-	codeUnauthenticated         = "UNAUTHENTICATED"
-	codeInvalidCredentials      = "INVALID_CREDENTIALS"
-	codeInvalidRefreshToken     = "INVALID_REFRESH_TOKEN"
-	codeEmailTaken              = "EMAIL_TAKEN"
-	codeInvalidPassword         = "INVALID_PASSWORD"
-	codeInvalidVerificationCode = "INVALID_VERIFICATION_CODE"
+	codeInternal                  = "INTERNAL"
+	codeUnauthenticated           = "UNAUTHENTICATED"
+	codeInvalidCredentials        = "INVALID_CREDENTIALS"
+	codeInvalidRefreshToken       = "INVALID_REFRESH_TOKEN"
+	codeEmailTaken                = "EMAIL_TAKEN"
+	codeInvalidPassword           = "INVALID_PASSWORD"
+	codeInvalidVerificationCode   = "INVALID_VERIFICATION_CODE"
+	codeEmailVerificationNotFound = "EMAIL_VERIFICATION_NOT_FOUND"
 )
 
 var clientErrors = []struct {
@@ -37,6 +38,7 @@ var clientErrors = []struct {
 	{authdomain.ErrPasswordTooLong, fmt.Sprintf("password must be at most %d characters", authdomain.MaxPasswordLength), codeInvalidPassword},
 	{authdomain.ErrPasswordInvalidCharacter, "password may contain only latin letters, digits, symbols and spaces", codeInvalidPassword},
 	{authapp.ErrInvalidVerificationCode, "verification code is invalid", codeInvalidVerificationCode},
+	{authdomain.ErrEmailVerificationNotFound, "no pending email verification", codeEmailVerificationNotFound},
 }
 
 func PresentError(ctx context.Context, err error) *gqlerror.Error {

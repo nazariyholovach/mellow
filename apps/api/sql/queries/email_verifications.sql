@@ -1,4 +1,4 @@
--- name: GetEmailVerificationByUserID :one
+-- name: GetEmailVerificationProgressByUserID :one
 SELECT
 	attempts,
 	resend_count,

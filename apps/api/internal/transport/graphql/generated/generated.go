@@ -38,6 +38,12 @@ type DirectiveRoot struct {
 }
 
 type ComplexityRoot struct {
+	EmailVerificationProgress struct {
+		Attempts    func(childComplexity int) int
+		LastSentAt  func(childComplexity int) int
+		ResendCount func(childComplexity int) int
+	}
+
 	LoginPayload struct {
 		AccessToken          func(childComplexity int) int
 		AccessTokenExpiresAt func(childComplexity int) int
@@ -53,7 +59,8 @@ type ComplexityRoot struct {
 	}
 
 	Query struct {
-		Me func(childComplexity int) int
+		EmailVerification func(childComplexity int) int
+		Me                func(childComplexity int) int
 	}
 
 	RefreshPayload struct {
@@ -87,6 +94,7 @@ type MutationResolver interface {
 }
 type QueryResolver interface {
 	Me(ctx context.Context) (*User, error)
+	EmailVerification(ctx context.Context) (*EmailVerificationProgress, error)
 }
 
 // endregion ************************** generated!.gotpl **************************
@@ -106,6 +114,25 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 	ec := newExecutionContext(nil, e, nil)
 	_ = ec
 	switch typeName + "." + field {
+
+	case "EmailVerificationProgress.attempts":
+		if e.ComplexityRoot.EmailVerificationProgress.Attempts == nil {
+			break
+		}
+
+		return e.ComplexityRoot.EmailVerificationProgress.Attempts(childComplexity), true
+	case "EmailVerificationProgress.lastSentAt":
+		if e.ComplexityRoot.EmailVerificationProgress.LastSentAt == nil {
+			break
+		}
+
+		return e.ComplexityRoot.EmailVerificationProgress.LastSentAt(childComplexity), true
+	case "EmailVerificationProgress.resendCount":
+		if e.ComplexityRoot.EmailVerificationProgress.ResendCount == nil {
+			break
+		}
+
+		return e.ComplexityRoot.EmailVerificationProgress.ResendCount(childComplexity), true
 
 	case "LoginPayload.accessToken":
 		if e.ComplexityRoot.LoginPayload.AccessToken == nil {
@@ -171,6 +198,13 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Mutation.VerifyEmail(childComplexity, args["input"].(VerifyEmailInput)), true
+
+	case "Query.emailVerification":
+		if e.ComplexityRoot.Query.EmailVerification == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Query.EmailVerification(childComplexity), true
 
 	case "Query.me":
 		if e.ComplexityRoot.Query.Me == nil {
@@ -361,8 +395,15 @@ input VerifyEmailInput {
 	code: String!
 }
 
+type EmailVerificationProgress {
+	attempts: Int!
+	resendCount: Int!
+	lastSentAt: Timestamp!
+}
+
 extend type Query {
 	me: User @auth
+	emailVerification: EmailVerificationProgress! @auth
 }
 
 extend type Mutation {
@@ -389,6 +430,18 @@ var parsedSchema = gqlparser.MustLoadSchema(sources...)
 // childFields_* functions provide shared child field context lookups.
 // Each function is generated once per unique object type, deduplicating the
 // switch statements that were previously inlined in every fieldContext_* function.
+
+func (ec *executionContext) childFields_EmailVerificationProgress(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "attempts":
+		return ec.fieldContext_EmailVerificationProgress_attempts(ctx, field)
+	case "resendCount":
+		return ec.fieldContext_EmailVerificationProgress_resendCount(ctx, field)
+	case "lastSentAt":
+		return ec.fieldContext_EmailVerificationProgress_lastSentAt(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type EmailVerificationProgress", field.Name)
+}
 
 func (ec *executionContext) childFields_LoginPayload(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 	switch field.Name {
@@ -681,6 +734,75 @@ func (ec *executionContext) field___Type_inputFields_args(ctx context.Context, r
 // endregion ***************************** args.gotpl *****************************
 
 // region    **************************** field.gotpl *****************************
+
+func (ec *executionContext) _EmailVerificationProgress_attempts(ctx context.Context, field graphql.CollectedField, obj *EmailVerificationProgress) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_EmailVerificationProgress_attempts(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Attempts, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v int) graphql.Marshaler {
+			return ec.marshalNInt2int(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_EmailVerificationProgress_attempts(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("EmailVerificationProgress", field, false, false, "Int")
+}
+
+func (ec *executionContext) _EmailVerificationProgress_resendCount(ctx context.Context, field graphql.CollectedField, obj *EmailVerificationProgress) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_EmailVerificationProgress_resendCount(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.ResendCount, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v int) graphql.Marshaler {
+			return ec.marshalNInt2int(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_EmailVerificationProgress_resendCount(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("EmailVerificationProgress", field, false, false, "Int")
+}
+
+func (ec *executionContext) _EmailVerificationProgress_lastSentAt(ctx context.Context, field graphql.CollectedField, obj *EmailVerificationProgress) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_EmailVerificationProgress_lastSentAt(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.LastSentAt, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v kernel.Timestamp) graphql.Marshaler {
+			return ec.marshalNTimestamp2githubᚗcomᚋnazariyholovachᚋmellowᚋappsᚋapiᚋinternalᚋsharedᚋkernelᚐTimestamp(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_EmailVerificationProgress_lastSentAt(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("EmailVerificationProgress", field, false, false, "Timestamp")
+}
 
 func (ec *executionContext) _LoginPayload_accessToken(ctx context.Context, field graphql.CollectedField, obj *LoginPayload) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
@@ -1000,6 +1122,51 @@ func (ec *executionContext) fieldContext_Query_me(_ context.Context, field graph
 		IsResolver: true,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			return ec.childFields_User(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Query_emailVerification(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Query_emailVerification(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return ec.Resolvers.Query().EmailVerification(ctx)
+		},
+		func(ctx context.Context, next graphql.Resolver) graphql.Resolver {
+			directive0 := next
+
+			directive1 := func(ctx context.Context) (any, error) {
+				if ec.Directives.Auth == nil {
+					var zeroVal *EmailVerificationProgress
+					return zeroVal, errors.New("directive auth is not implemented")
+				}
+				return ec.Directives.Auth(ctx, nil, directive0)
+			}
+
+			next = directive1
+			return next
+		},
+		func(ctx context.Context, selections ast.SelectionSet, v *EmailVerificationProgress) graphql.Marshaler {
+			return ec.marshalNEmailVerificationProgress2ᚖgithubᚗcomᚋnazariyholovachᚋmellowᚋappsᚋapiᚋinternalᚋtransportᚋgraphqlᚋgeneratedᚐEmailVerificationProgress(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Query_emailVerification(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Query",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_EmailVerificationProgress(ctx, field)
 		},
 	}
 	return fc, nil
@@ -2495,6 +2662,49 @@ func UnmarshalVerifyEmailInput(ctx context.Context, raw any) (VerifyEmailInput, 
 
 // region    **************************** object.gotpl ****************************
 
+var emailVerificationProgressImplementors = []string{"EmailVerificationProgress"}
+
+func (ec *executionContext) _EmailVerificationProgress(ctx context.Context, sel ast.SelectionSet, obj *EmailVerificationProgress) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, emailVerificationProgressImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := graphql.NewDeferredGroup(ctx)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("EmailVerificationProgress")
+		case "attempts":
+			out.Values[i] = ec._EmailVerificationProgress_attempts(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "resendCount":
+			out.Values[i] = ec._EmailVerificationProgress_resendCount(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "lastSentAt":
+			out.Values[i] = ec._EmailVerificationProgress_lastSentAt(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
+
+	return out
+}
+
 var loginPayloadImplementors = []string{"LoginPayload"}
 
 func (ec *executionContext) _LoginPayload(ctx context.Context, sel ast.SelectionSet, obj *LoginPayload) graphql.Marshaler {
@@ -2633,6 +2843,12 @@ func (ec *executionContext) _Query(ctx context.Context, sel ast.SelectionSet) gr
 				true, false,
 				func(ctx context.Context) graphql.Marshaler {
 					return ec._Query_me(ctx, field)
+				})
+		case "emailVerification":
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_emailVerification(ctx, field)
 				})
 		case "__type":
 			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
@@ -3175,6 +3391,28 @@ func (ec *executionContext) marshalNEmail2githubᚗcomᚋnazariyholovachᚋmello
 	res := scalars.MarshalEmail(v)
 	if res == graphql.Null {
 		graphql.AddInvalidNullFromMarshaler(ctx, "Email!")
+	}
+	return res
+}
+
+func (ec *executionContext) marshalNEmailVerificationProgress2ᚖgithubᚗcomᚋnazariyholovachᚋmellowᚋappsᚋapiᚋinternalᚋtransportᚋgraphqlᚋgeneratedᚐEmailVerificationProgress(ctx context.Context, sel ast.SelectionSet, v *EmailVerificationProgress) graphql.Marshaler {
+	if v == nil {
+		graphql.AddInvalidNullError(ctx, "EmailVerificationProgress!")
+		return graphql.Null
+	}
+	return ec._EmailVerificationProgress(ctx, sel, v)
+}
+
+func (ec *executionContext) unmarshalNInt2int(ctx context.Context, v any) (int, error) {
+	res, err := graphql.UnmarshalInt(v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalNInt2int(ctx context.Context, sel ast.SelectionSet, v int) graphql.Marshaler {
+	_ = sel
+	res := graphql.MarshalInt(v)
+	if res == graphql.Null {
+		graphql.AddInvalidNullFromMarshaler(ctx, "Int!")
 	}
 	return res
 }
