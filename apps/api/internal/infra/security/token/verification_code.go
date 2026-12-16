@@ -51,3 +51,7 @@ func (i *VerificationCodeIssuer) Hash(raw string) string {
 	mac.Write([]byte(raw))
 	return hex.EncodeToString(mac.Sum(nil))
 }
+
+func (i *VerificationCodeIssuer) Compare(raw, hashed string) bool {
+	return hmac.Equal([]byte(i.Hash(raw)), []byte(hashed))
+}

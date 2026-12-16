@@ -53,3 +53,15 @@ func (r *UserRepo) CreateUser(ctx context.Context, data application.CreateUserDa
 		UpdatedAt:       kernel.NewTimestamp(row.UpdatedAt),
 	}), nil
 }
+
+func (r *UserRepo) VerifyUserEmail(ctx context.Context, id kernel.UUID) error {
+	rows, err := r.database.Queries(ctx).VerifyUserEmail(ctx, id.UUID())
+	if err != nil {
+		return err
+	}
+	if rows == 0 {
+		return domain.ErrUserNotFound
+	}
+
+	return nil
+}

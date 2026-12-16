@@ -35,17 +35,14 @@ RETURNING
 	expires_at;
 
 
--- name: IncrementEmailVerificationAttemptsByUserID :one
+-- name: IncrementEmailVerificationAttemptsByUserID :exec
 UPDATE email_verifications
 SET
 	attempts = attempts + 1
 WHERE
 	user_id = $1
 	AND attempts < 5
-	AND expires_at > NOW()
-RETURNING
-	code_hash,
-	attempts;
+	AND expires_at > NOW();
 
 
 -- name: DeleteEmailVerificationByUserID :exec

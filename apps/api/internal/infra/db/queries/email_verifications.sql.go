@@ -65,7 +65,7 @@ func (q *Queries) GetEmailVerificationByUserID(ctx context.Context, userID uuid.
 	return i, err
 }
 
-const incrementEmailVerificationAttemptsByUserID = `-- name: IncrementEmailVerificationAttemptsByUserID :one
+const incrementEmailVerificationAttemptsByUserID = `-- name: IncrementEmailVerificationAttemptsByUserID :exec
 UPDATE email_verifications
 SET
 	attempts = attempts + 1
@@ -73,21 +73,11 @@ WHERE
 	user_id = $1
 	AND attempts < 5
 	AND expires_at > NOW()
-RETURNING
-	code_hash,
-	attempts
 `
 
-type IncrementEmailVerificationAttemptsByUserIDRow struct {
-	CodeHash []byte `json:"code_hash"`
-	Attempts int16  `json:"attempts"`
-}
-
-func (q *Queries) IncrementEmailVerificationAttemptsByUserID(ctx context.Context, userID uuid.UUID) (IncrementEmailVerificationAttemptsByUserIDRow, error) {
-	row := q.db.QueryRow(ctx, incrementEmailVerificationAttemptsByUserID, userID)
-	var i IncrementEmailVerificationAttemptsByUserIDRow
-	err := row.Scan(&i.CodeHash, &i.Attempts)
-	return i, err
+func (q *Queries) IncrementEmailVerificationAttemptsByUserID(ctx context.Context, userID uuid.UUID) error {
+	_, err := q.db.Exec(ctx, incrementEmailVerificationAttemptsByUserID, userID)
+	return err
 }
 
 const updateEmailVerificationCodeByUserID = `-- name: UpdateEmailVerificationCodeByUserID :one
