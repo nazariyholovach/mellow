@@ -9,15 +9,18 @@ import (
 	"github.com/99designs/gqlgen/graphql"
 	authapp "github.com/nazariyholovach/mellow/apps/api/internal/modules/auth/application"
 	authdomain "github.com/nazariyholovach/mellow/apps/api/internal/modules/auth/domain"
+	"github.com/nazariyholovach/mellow/apps/api/internal/transport/graphql/directives"
 	"github.com/vektah/gqlparser/v2/gqlerror"
 )
 
 const (
-	codeInvalidCredentials  = "INVALID_CREDENTIALS"
-	codeInvalidRefreshToken = "INVALID_REFRESH_TOKEN"
-	codeEmailTaken          = "EMAIL_TAKEN"
-	codeInvalidPassword     = "INVALID_PASSWORD"
-	codeInternal            = "INTERNAL"
+	codeInternal                = "INTERNAL"
+	codeUnauthenticated         = "UNAUTHENTICATED"
+	codeInvalidCredentials      = "INVALID_CREDENTIALS"
+	codeInvalidRefreshToken     = "INVALID_REFRESH_TOKEN"
+	codeEmailTaken              = "EMAIL_TAKEN"
+	codeInvalidPassword         = "INVALID_PASSWORD"
+	codeInvalidVerificationCode = "INVALID_VERIFICATION_CODE"
 )
 
 var clientErrors = []struct {
@@ -26,12 +29,14 @@ var clientErrors = []struct {
 	code string
 }{
 	// auth
+	{directives.ErrUnauthenticated, "authentication required", codeUnauthenticated},
 	{authapp.ErrInvalidCredentials, "invalid email or password", codeInvalidCredentials},
 	{authapp.ErrInvalidRefreshToken, "refresh token is invalid or expired", codeInvalidRefreshToken},
 	{authdomain.ErrUserAlreadyExists, "email is already taken", codeEmailTaken},
 	{authdomain.ErrPasswordTooShort, fmt.Sprintf("password must be at least %d characters", authdomain.MinPasswordLength), codeInvalidPassword},
 	{authdomain.ErrPasswordTooLong, fmt.Sprintf("password must be at most %d characters", authdomain.MaxPasswordLength), codeInvalidPassword},
 	{authdomain.ErrPasswordInvalidCharacter, "password may contain only latin letters, digits, symbols and spaces", codeInvalidPassword},
+	{authapp.ErrInvalidVerificationCode, "verification code is invalid", codeInvalidVerificationCode},
 }
 
 func PresentError(ctx context.Context, err error) *gqlerror.Error {

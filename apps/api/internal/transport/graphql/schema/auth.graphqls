@@ -37,8 +37,12 @@ type RefreshPayload {
 	accessTokenExpiresAt: Timestamp!
 }
 
+input VerifyEmailInput {
+	code: String!
+}
+
 extend type Query {
-	me: User
+	me: User @auth
 }
 
 extend type Mutation {
@@ -46,4 +50,5 @@ extend type Mutation {
 	login(input: LoginInput!): LoginPayload!
 	refresh: RefreshPayload!
 	logout: Boolean!
+	verifyEmail(input: VerifyEmailInput!): Boolean! @auth
 }

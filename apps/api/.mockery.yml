@@ -11,3 +11,4 @@ packages:
       exclude-subpkg-regex:
         - /domain$
   github.com/nazariyholovach/mellow/apps/api/internal/infra/emailer: {}
+  github.com/nazariyholovach/mellow/apps/api/internal/transport/http/middleware: {}

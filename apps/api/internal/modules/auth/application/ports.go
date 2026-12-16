@@ -11,15 +11,6 @@ type Transactor interface {
 	Tx(ctx context.Context, fn func(ctx context.Context) error) error
 }
 
-type UserRepo interface {
-	CreateUser(ctx context.Context, data CreateUserData) (*domain.User, error)
-}
-
-type CreateUserData struct {
-	Email        kernel.Email
-	PasswordHash string
-}
-
 type UserReader interface {
 	GetUserCredentialsByEmail(ctx context.Context, email kernel.Email) (*UserCredentialsProjection, error)
 }
@@ -29,14 +20,45 @@ type UserCredentialsProjection struct {
 	PasswordHash string
 }
 
+type UserRepo interface {
+	CreateUser(ctx context.Context, data CreateUserData) (*domain.User, error)
+	VerifyUserEmail(ctx context.Context, id kernel.UUID) error
+}
+
+type CreateUserData struct {
+	Email        kernel.Email
+	PasswordHash string
+}
+
+type EmailVerificationReader interface {
+	GetEmailVerificationByUserID(ctx context.Context, userID kernel.UUID) (*EmailVerificationProjection, error)
+}
+
+type EmailVerificationProjection struct {
+	Attempts    int
+	ResendCount int
+	LastSentAt  kernel.Timestamp
+}
+
 type EmailVerificationRepo interface {
 	CreateEmailVerification(ctx context.Context, data CreateEmailVerificationData) error
+	IncrementEmailVerificationAttemptsByUserID(ctx context.Context, userID kernel.UUID) (string, error)
+	DeleteEmailVerificationByUserID(ctx context.Context, userID kernel.UUID) error
 }
 
 type CreateEmailVerificationData struct {
 	UserID    kernel.UUID
 	CodeHash  string
 	ExpiresAt kernel.Timestamp
+}
+
+type AuthSessionReader interface {
+	GetAuthSessionByRefreshTokenHash(ctx context.Context, hash string) (*AuthSessionProjection, error)
+}
+
+type AuthSessionProjection struct {
+	ID     kernel.UUID
+	UserID kernel.UUID
 }
 
 type AuthSessionRepo interface {
@@ -60,15 +82,6 @@ type UpdateAuthSessionRefreshTokenData struct {
 
 type RevokeAuthSessionByRefreshTokenHashData struct {
 	RefreshTokenHash string
-}
-
-type AuthSessionReader interface {
-	GetAuthSessionByRefreshTokenHash(ctx context.Context, hash string) (*AuthSessionProjection, error)
-}
-
-type AuthSessionProjection struct {
-	ID     kernel.UUID
-	UserID kernel.UUID
 }
 
 type PasswordHasher interface {
@@ -98,6 +111,7 @@ type IssuedRefreshToken struct {
 type VerificationCodeIssuer interface {
 	Generate() IssuedVerificationCode
 	Hash(raw string) string
+	Compare(raw, hashed string) bool
 }
 
 type IssuedVerificationCode struct {

@@ -185,3 +185,50 @@ func TestVerificationCodeIssuerHash(t *testing.T) {
 		)
 	})
 }
+
+func TestVerificationCodeIssuerCompare(t *testing.T) {
+	cfg := VerificationCodeConfig{
+		Secret: "test-secret-that-is-at-least-32-bytes",
+		TTL:    15 * time.Minute,
+	}
+
+	t.Run("should match code with its hash", func(t *testing.T) {
+		issuer, err := NewVerificationCodeIssuer(cfg)
+		require.NoError(t, err)
+
+		assert.True(t, issuer.Compare("123456", issuer.Hash("123456")))
+	})
+
+	t.Run("should not match different code", func(t *testing.T) {
+		issuer, err := NewVerificationCodeIssuer(cfg)
+		require.NoError(t, err)
+
+		assert.False(t, issuer.Compare("654321", issuer.Hash("123456")))
+	})
+
+	t.Run("should not match hash made with different secret", func(t *testing.T) {
+		issuer, err := NewVerificationCodeIssuer(cfg)
+		require.NoError(t, err)
+		otherIssuer, err := NewVerificationCodeIssuer(VerificationCodeConfig{
+			Secret: "another-secret-that-is-at-least-32-bytes",
+			TTL:    cfg.TTL,
+		})
+		require.NoError(t, err)
+
+		assert.False(t, issuer.Compare("123456", otherIssuer.Hash("123456")))
+	})
+
+	t.Run("should not match raw code used as hash", func(t *testing.T) {
+		issuer, err := NewVerificationCodeIssuer(cfg)
+		require.NoError(t, err)
+
+		assert.False(t, issuer.Compare("123456", "123456"))
+	})
+
+	t.Run("should not match empty hash", func(t *testing.T) {
+		issuer, err := NewVerificationCodeIssuer(cfg)
+		require.NoError(t, err)
+
+		assert.False(t, issuer.Compare("123456", ""))
+	})
+}

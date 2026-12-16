@@ -50,7 +50,7 @@ WHERE
 	AND deleted_at IS NULL;
 
 
--- name: VerifyUserEmail :one
+-- name: VerifyUserEmail :execrows
 UPDATE users
 SET
 	email_verified_at = NOW(),
@@ -58,10 +58,4 @@ SET
 WHERE
 	id = $1
 	AND email_verified_at IS NULL
-	AND deleted_at IS NULL
-RETURNING
-	id,
-	email,
-	email_verified_at,
-	created_at,
-	updated_at;
+	AND deleted_at IS NULL;
