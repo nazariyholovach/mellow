@@ -26,7 +26,7 @@ func New(ctx context.Context, cfg env.Config) (*App, error) {
 
 	modules := newModule(deps)
 
-	srv := newServer(cfg, modules)
+	srv := newServer(cfg, deps, modules)
 
 	return &App{
 		srv:  srv,

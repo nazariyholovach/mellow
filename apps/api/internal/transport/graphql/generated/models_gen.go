@@ -46,3 +46,7 @@ type User struct {
 	CreatedAt       kernel.Timestamp  `json:"createdAt"`
 	UpdatedAt       kernel.Timestamp  `json:"updatedAt"`
 }
+
+type VerifyEmailInput struct {
+	Code string `json:"code"`
+}

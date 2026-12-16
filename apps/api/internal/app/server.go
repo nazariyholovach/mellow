@@ -10,18 +10,22 @@ import (
 	"github.com/99designs/gqlgen/graphql/playground"
 	"github.com/nazariyholovach/mellow/apps/api/cfg/env"
 	"github.com/nazariyholovach/mellow/apps/api/internal/transport/graphql"
+	"github.com/nazariyholovach/mellow/apps/api/internal/transport/graphql/directives"
 	"github.com/nazariyholovach/mellow/apps/api/internal/transport/graphql/generated"
 	"github.com/nazariyholovach/mellow/apps/api/internal/transport/graphql/resolvers"
 	"github.com/nazariyholovach/mellow/apps/api/internal/transport/http/middleware"
 )
 
-func newServer(cfg env.Config, modules *modules) *http.Server {
+func newServer(cfg env.Config, deps *dependencies, modules *modules) *http.Server {
 	resolver := resolvers.NewResolver(modules.auth)
 
 	mux := http.NewServeMux()
 
 	graphqlSrv := handler.New(generated.NewExecutableSchema(generated.Config{
 		Resolvers: resolver,
+		Directives: generated.DirectiveRoot{
+			Auth: directives.Auth,
+		},
 	}))
 	graphqlSrv.AddTransport(transport.POST{})
 	graphqlSrv.SetErrorPresenter(graphql.PresentError)
@@ -35,6 +39,7 @@ func newServer(cfg env.Config, modules *modules) *http.Server {
 		graphqlSrv,
 		middleware.WithRequest,
 		middleware.WithResponseWriter,
+		middleware.WithAuth(deps.accessIssuer),
 	))
 
 	return &http.Server{

@@ -72,6 +72,19 @@ func (r *mutationResolver) Logout(ctx context.Context) (bool, error) {
 	return true, nil
 }
 
+// VerifyEmail is the resolver for the verifyEmail field.
+func (r *mutationResolver) VerifyEmail(ctx context.Context, input generated.VerifyEmailInput) (bool, error) {
+	err := r.auth.VerifyEmail.Execute(ctx, application.VerifyEmailInput{
+		UserID: middleware.UserIDFrom(ctx),
+		Code:   input.Code,
+	})
+	if err != nil {
+		return false, err
+	}
+
+	return true, nil
+}
+
 // Me is the resolver for the me field.
 func (r *queryResolver) Me(ctx context.Context) (*generated.User, error) {
 	panic(fmt.Errorf("not implemented: Me - me"))

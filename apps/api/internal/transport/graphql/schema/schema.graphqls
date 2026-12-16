@@ -3,5 +3,7 @@ scalar Email
 scalar Timestamp
 scalar URL
 
+directive @auth on FIELD_DEFINITION
+
 type Query
 type Mutation
