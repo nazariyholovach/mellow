@@ -1,2 +1,12 @@
+* text=auto eol=lf
+
+*.go diff=golang
+*.css diff=css
+*.scss diff=css
+*.html diff=html
+
 *.graphqls linguist-detectable
 *.sql linguist-detectable
+
+pnpm-lock.yaml -diff linguist-generated
+**/routeTree.gen.ts linguist-generated
