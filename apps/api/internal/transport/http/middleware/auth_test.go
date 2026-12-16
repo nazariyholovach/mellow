@@ -29,6 +29,22 @@ func TestWithAuth(t *testing.T) {
 		assert.Equal(t, userID, got)
 	})
 
+	t.Run("should match the bearer scheme case-insensitively and keep the token case", func(t *testing.T) {
+		userID := kernel.NewUUID(uuid.New())
+		parser := NewMockAccessTokenParser(t)
+		parser.EXPECT().Parse("Access-Token").Return(userID, nil)
+		req := httptest.NewRequest(http.MethodPost, "/", nil)
+		req.Header.Set("Authorization", "bearer Access-Token")
+		var got kernel.UUID
+		handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			got = UserIDFrom(r.Context())
+		})
+
+		WithAuth(parser)(handler).ServeHTTP(httptest.NewRecorder(), req)
+
+		assert.Equal(t, userID, got)
+	})
+
 	t.Run("should pass the request through without a user when the header is missing", func(t *testing.T) {
 		parser := NewMockAccessTokenParser(t)
 		called := false
