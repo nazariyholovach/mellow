@@ -40,6 +40,6 @@ func NewModule(deps Dependencies) *Module {
 		Logout:                  application.NewLogout(authSessionRepo, deps.RefreshIssuer),
 		GetEmailVerification:    application.NewGetEmailVerification(emailVerificationReader),
 		VerifyEmail:             application.NewVerifyEmail(deps.Database, userRepo, emailVerificationRepo, deps.VerificationCodeIssuer),
-		ResendEmailVerification: application.NewResendEmailVerification(emailVerificationReader, emailVerificationRepo, deps.VerificationCodeIssuer, deps.Emailer),
+		ResendEmailVerification: application.NewResendEmailVerification(deps.Database, emailVerificationReader, emailVerificationRepo, deps.VerificationCodeIssuer, deps.Emailer),
 	}
 }

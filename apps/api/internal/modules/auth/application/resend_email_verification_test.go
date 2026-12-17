@@ -42,6 +42,7 @@ func TestResendEmailVerification(t *testing.T) {
 	}
 
 	t.Run("should update the code, send it and return the next resend time", func(t *testing.T) {
+		transactor := NewMockTransactor(t)
 		emailVerificationReader := NewMockEmailVerificationReader(t)
 		emailVerificationRepo := NewMockEmailVerificationRepo(t)
 		verificationCodeIssuer := NewMockVerificationCodeIssuer(t)
@@ -51,6 +52,9 @@ func TestResendEmailVerification(t *testing.T) {
 
 		emailVerificationReader.EXPECT().GetEmailVerificationByUserID(mock.Anything, input.UserID).
 			Return(domain.RehydrateEmailVerification(cooledDownVerificationParams), nil)
+		transactor.EXPECT().Tx(mock.Anything, mock.Anything).RunAndReturn(func(ctx context.Context, fn func(ctx context.Context) error) error {
+			return fn(ctx)
+		})
 		verificationCodeIssuer.EXPECT().Generate().Return(verificationCode)
 		verificationCodeIssuer.EXPECT().Hash("012345").Return("hashed-code")
 		emailVerificationRepo.EXPECT().UpdateEmailVerificationCodeByUserID(mock.Anything, mock.Anything).
@@ -58,16 +62,11 @@ func TestResendEmailVerification(t *testing.T) {
 				updateData = data
 			}).
 			Return(nil)
-		sent := make(chan struct{})
-		emailer.EXPECT().Send(mock.Anything, email, emailVerificationTemplate, struct{ Code string }{Code: "012345"}).
-			Run(func(ctx context.Context, to kernel.Email, template string, data any) {
-				close(sent)
-			}).
-			Return(nil)
+		emailer.EXPECT().Send(mock.Anything, email, emailVerificationTemplate, struct{ Code string }{Code: "012345"}).Return(nil)
 
 		before := time.Now()
 
-		output, err := NewResendEmailVerification(emailVerificationReader, emailVerificationRepo, verificationCodeIssuer, emailer).
+		output, err := NewResendEmailVerification(transactor, emailVerificationReader, emailVerificationRepo, verificationCodeIssuer, emailer).
 			Execute(context.Background(), input)
 
 		require.NoError(t, err)
@@ -83,15 +82,10 @@ func TestResendEmailVerification(t *testing.T) {
 			Email:        email,
 			NextResendAt: kernel.NewTimestamp(updateData.LastSentAt.Time().Add(4 * time.Minute)),
 		}, output)
-
-		select {
-		case <-sent:
-		case <-time.After(time.Second):
-			t.Fatal("verification email was not sent")
-		}
 	})
 
 	t.Run("should return email verification not found", func(t *testing.T) {
+		transactor := NewMockTransactor(t)
 		emailVerificationReader := NewMockEmailVerificationReader(t)
 		emailVerificationRepo := NewMockEmailVerificationRepo(t)
 		verificationCodeIssuer := NewMockVerificationCodeIssuer(t)
@@ -99,7 +93,7 @@ func TestResendEmailVerification(t *testing.T) {
 
 		emailVerificationReader.EXPECT().GetEmailVerificationByUserID(mock.Anything, input.UserID).Return(nil, domain.ErrEmailVerificationNotFound)
 
-		output, err := NewResendEmailVerification(emailVerificationReader, emailVerificationRepo, verificationCodeIssuer, emailer).
+		output, err := NewResendEmailVerification(transactor, emailVerificationReader, emailVerificationRepo, verificationCodeIssuer, emailer).
 			Execute(context.Background(), input)
 
 		assert.ErrorIs(t, err, domain.ErrEmailVerificationNotFound)
@@ -107,6 +101,7 @@ func TestResendEmailVerification(t *testing.T) {
 	})
 
 	t.Run("should return email already verified", func(t *testing.T) {
+		transactor := NewMockTransactor(t)
 		emailVerificationReader := NewMockEmailVerificationReader(t)
 		emailVerificationRepo := NewMockEmailVerificationRepo(t)
 		verificationCodeIssuer := NewMockVerificationCodeIssuer(t)
@@ -114,7 +109,7 @@ func TestResendEmailVerification(t *testing.T) {
 
 		emailVerificationReader.EXPECT().GetEmailVerificationByUserID(mock.Anything, input.UserID).Return(nil, domain.ErrEmailAlreadyVerified)
 
-		output, err := NewResendEmailVerification(emailVerificationReader, emailVerificationRepo, verificationCodeIssuer, emailer).
+		output, err := NewResendEmailVerification(transactor, emailVerificationReader, emailVerificationRepo, verificationCodeIssuer, emailer).
 			Execute(context.Background(), input)
 
 		assert.ErrorIs(t, err, domain.ErrEmailAlreadyVerified)
@@ -123,6 +118,7 @@ func TestResendEmailVerification(t *testing.T) {
 
 	t.Run("should return email verification reader error", func(t *testing.T) {
 		readerErr := errors.New("reader failed")
+		transactor := NewMockTransactor(t)
 		emailVerificationReader := NewMockEmailVerificationReader(t)
 		emailVerificationRepo := NewMockEmailVerificationRepo(t)
 		verificationCodeIssuer := NewMockVerificationCodeIssuer(t)
@@ -130,7 +126,7 @@ func TestResendEmailVerification(t *testing.T) {
 
 		emailVerificationReader.EXPECT().GetEmailVerificationByUserID(mock.Anything, input.UserID).Return(nil, readerErr)
 
-		output, err := NewResendEmailVerification(emailVerificationReader, emailVerificationRepo, verificationCodeIssuer, emailer).
+		output, err := NewResendEmailVerification(transactor, emailVerificationReader, emailVerificationRepo, verificationCodeIssuer, emailer).
 			Execute(context.Background(), input)
 
 		assert.ErrorIs(t, err, readerErr)
@@ -138,6 +134,7 @@ func TestResendEmailVerification(t *testing.T) {
 	})
 
 	t.Run("should return resend cooldown active before the cooldown passes", func(t *testing.T) {
+		transactor := NewMockTransactor(t)
 		emailVerificationReader := NewMockEmailVerificationReader(t)
 		emailVerificationRepo := NewMockEmailVerificationRepo(t)
 		verificationCodeIssuer := NewMockVerificationCodeIssuer(t)
@@ -145,7 +142,7 @@ func TestResendEmailVerification(t *testing.T) {
 
 		emailVerificationReader.EXPECT().GetEmailVerificationByUserID(mock.Anything, input.UserID).Return(coolingDownVerification, nil)
 
-		output, err := NewResendEmailVerification(emailVerificationReader, emailVerificationRepo, verificationCodeIssuer, emailer).
+		output, err := NewResendEmailVerification(transactor, emailVerificationReader, emailVerificationRepo, verificationCodeIssuer, emailer).
 			Execute(context.Background(), input)
 
 		assert.ErrorIs(t, err, domain.ErrEmailVerificationResendCooldownActive)
@@ -153,17 +150,21 @@ func TestResendEmailVerification(t *testing.T) {
 	})
 
 	t.Run("should return resend cooldown active when a concurrent resend updated first", func(t *testing.T) {
+		transactor := NewMockTransactor(t)
 		emailVerificationReader := NewMockEmailVerificationReader(t)
 		emailVerificationRepo := NewMockEmailVerificationRepo(t)
 		verificationCodeIssuer := NewMockVerificationCodeIssuer(t)
 		emailer := NewMockEmailer(t)
 
 		emailVerificationReader.EXPECT().GetEmailVerificationByUserID(mock.Anything, input.UserID).Return(domain.RehydrateEmailVerification(cooledDownVerificationParams), nil)
+		transactor.EXPECT().Tx(mock.Anything, mock.Anything).RunAndReturn(func(ctx context.Context, fn func(ctx context.Context) error) error {
+			return fn(ctx)
+		})
 		verificationCodeIssuer.EXPECT().Generate().Return(verificationCode)
 		verificationCodeIssuer.EXPECT().Hash("012345").Return("hashed-code")
 		emailVerificationRepo.EXPECT().UpdateEmailVerificationCodeByUserID(mock.Anything, mock.Anything).Return(domain.ErrEmailVerificationResendCooldownActive)
 
-		output, err := NewResendEmailVerification(emailVerificationReader, emailVerificationRepo, verificationCodeIssuer, emailer).
+		output, err := NewResendEmailVerification(transactor, emailVerificationReader, emailVerificationRepo, verificationCodeIssuer, emailer).
 			Execute(context.Background(), input)
 
 		assert.ErrorIs(t, err, domain.ErrEmailVerificationResendCooldownActive)
@@ -172,20 +173,48 @@ func TestResendEmailVerification(t *testing.T) {
 
 	t.Run("should return email verification repo error", func(t *testing.T) {
 		repoErr := errors.New("repo failed")
+		transactor := NewMockTransactor(t)
 		emailVerificationReader := NewMockEmailVerificationReader(t)
 		emailVerificationRepo := NewMockEmailVerificationRepo(t)
 		verificationCodeIssuer := NewMockVerificationCodeIssuer(t)
 		emailer := NewMockEmailer(t)
 
 		emailVerificationReader.EXPECT().GetEmailVerificationByUserID(mock.Anything, input.UserID).Return(domain.RehydrateEmailVerification(cooledDownVerificationParams), nil)
+		transactor.EXPECT().Tx(mock.Anything, mock.Anything).RunAndReturn(func(ctx context.Context, fn func(ctx context.Context) error) error {
+			return fn(ctx)
+		})
 		verificationCodeIssuer.EXPECT().Generate().Return(verificationCode)
 		verificationCodeIssuer.EXPECT().Hash("012345").Return("hashed-code")
 		emailVerificationRepo.EXPECT().UpdateEmailVerificationCodeByUserID(mock.Anything, mock.Anything).Return(repoErr)
 
-		output, err := NewResendEmailVerification(emailVerificationReader, emailVerificationRepo, verificationCodeIssuer, emailer).
+		output, err := NewResendEmailVerification(transactor, emailVerificationReader, emailVerificationRepo, verificationCodeIssuer, emailer).
 			Execute(context.Background(), input)
 
 		assert.ErrorIs(t, err, repoErr)
+		assert.Nil(t, output)
+	})
+
+	t.Run("should return emailer error so the update rolls back", func(t *testing.T) {
+		sendErr := errors.New("send failed")
+		transactor := NewMockTransactor(t)
+		emailVerificationReader := NewMockEmailVerificationReader(t)
+		emailVerificationRepo := NewMockEmailVerificationRepo(t)
+		verificationCodeIssuer := NewMockVerificationCodeIssuer(t)
+		emailer := NewMockEmailer(t)
+
+		emailVerificationReader.EXPECT().GetEmailVerificationByUserID(mock.Anything, input.UserID).Return(domain.RehydrateEmailVerification(cooledDownVerificationParams), nil)
+		transactor.EXPECT().Tx(mock.Anything, mock.Anything).RunAndReturn(func(ctx context.Context, fn func(ctx context.Context) error) error {
+			return fn(ctx)
+		})
+		verificationCodeIssuer.EXPECT().Generate().Return(verificationCode)
+		verificationCodeIssuer.EXPECT().Hash("012345").Return("hashed-code")
+		emailVerificationRepo.EXPECT().UpdateEmailVerificationCodeByUserID(mock.Anything, mock.Anything).Return(nil)
+		emailer.EXPECT().Send(mock.Anything, email, emailVerificationTemplate, mock.Anything).Return(sendErr)
+
+		output, err := NewResendEmailVerification(transactor, emailVerificationReader, emailVerificationRepo, verificationCodeIssuer, emailer).
+			Execute(context.Background(), input)
+
+		assert.ErrorIs(t, err, sendErr)
 		assert.Nil(t, output)
 	})
 }

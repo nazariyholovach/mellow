@@ -19,14 +19,16 @@ type ResendEmailVerificationOutput struct {
 }
 
 type ResendEmailVerification struct {
+	transactor              Transactor
 	emailVerificationReader EmailVerificationReader
 	emailVerificationRepo   EmailVerificationRepo
 	verificationCodeIssuer  VerificationCodeIssuer
 	emailer                 Emailer
 }
 
-func NewResendEmailVerification(emailVerificationReader EmailVerificationReader, emailVerificationRepo EmailVerificationRepo, verificationCodeIssuer VerificationCodeIssuer, emailer Emailer) *ResendEmailVerification {
+func NewResendEmailVerification(transactor Transactor, emailVerificationReader EmailVerificationReader, emailVerificationRepo EmailVerificationRepo, verificationCodeIssuer VerificationCodeIssuer, emailer Emailer) *ResendEmailVerification {
 	return &ResendEmailVerification{
+		transactor:              transactor,
 		emailVerificationReader: emailVerificationReader,
 		emailVerificationRepo:   emailVerificationRepo,
 		verificationCodeIssuer:  verificationCodeIssuer,
@@ -48,28 +50,32 @@ func (r *ResendEmailVerification) Execute(ctx context.Context, input ResendEmail
 	verificationCode := r.verificationCodeIssuer.Generate()
 	sentAt := kernel.NewTimestamp(now)
 
-	err = r.emailVerificationRepo.UpdateEmailVerificationCodeByUserID(ctx, UpdateEmailVerificationCodeByUserIDData{
-		CodeHash:    r.verificationCodeIssuer.Hash(verificationCode.Value),
-		LastSentAt:  sentAt,
-		ExpiresAt:   verificationCode.ExpiresAt,
-		UserID:      input.UserID,
-		ResendCount: verification.ResendCount(),
+	err = r.transactor.Tx(ctx, func(ctx context.Context) error {
+		err := r.emailVerificationRepo.UpdateEmailVerificationCodeByUserID(ctx, UpdateEmailVerificationCodeByUserIDData{
+			CodeHash:    r.verificationCodeIssuer.Hash(verificationCode.Value),
+			LastSentAt:  sentAt,
+			ExpiresAt:   verificationCode.ExpiresAt,
+			UserID:      input.UserID,
+			ResendCount: verification.ResendCount(),
+		})
+		if err != nil {
+			return fmt.Errorf("update email verification code by user id: %w", err)
+		}
+
+		err = r.emailer.Send(ctx, verification.Email(), emailVerificationTemplate, struct{ Code string }{
+			Code: verificationCode.Value,
+		})
+		if err != nil {
+			return fmt.Errorf("send email verification: %w", err)
+		}
+
+		return nil
 	})
 	if err != nil {
-		return nil, fmt.Errorf("update email verification code by user id: %w", err)
+		return nil, err
 	}
 
 	verification.RecordResend(sentAt)
-
-	go func() {
-		ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
-		defer cancel()
-
-		// TODO: Log the send error once there is a general logger.
-		_ = r.emailer.Send(ctx, verification.Email(), emailVerificationTemplate, struct{ Code string }{
-			Code: verificationCode.Value,
-		})
-	}()
 
 	return &ResendEmailVerificationOutput{
 		Email:        verification.Email(),
