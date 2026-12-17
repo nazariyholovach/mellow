@@ -1,7 +1,7 @@
 .DEFAULT_GOAL := help
 SERVICES := api web
 
-.PHONY: help up build test lint format stop down clean logs shell exec api web \
+.PHONY: help up build test lint format stop down clean logs shell exec api web db \
         mocks graphql sqlc migrate-create migrate-status migrate-apply migrate-down
 
 # --------------------------------------------------
@@ -109,7 +109,7 @@ bootstrap:
 
 help:
 	@echo "Development:"
-	@echo "  make up [service]              Start services"
+	@echo "  make up [service]               Start services"
 	@echo "  make build [service]            Build services"
 	@echo "  make stop [service]             Stop services"
 	@echo "  make down                       Stop and remove containers"
@@ -136,4 +136,7 @@ api:
 	@:
 
 web:
+	@:
+
+db:
 	@:

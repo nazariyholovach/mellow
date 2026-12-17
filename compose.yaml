@@ -13,7 +13,7 @@ services:
     env_file:
       - .env
     depends_on:
-      database:
+      db:
         condition: service_healthy
     environment:
       APP_ENV: ${APP_ENV:-development}
@@ -32,7 +32,7 @@ services:
     env_file:
       - .env
 
-  database:
+  db:
     image: postgres:18
     restart: unless-stopped
     ports:
