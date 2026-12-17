@@ -3,10 +3,10 @@ package persistence
 import (
 	"context"
 	"errors"
+	"fmt"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/nazariyholovach/mellow/apps/api/internal/infra/db"
-	"github.com/nazariyholovach/mellow/apps/api/internal/modules/auth/application"
 	"github.com/nazariyholovach/mellow/apps/api/internal/modules/auth/domain"
 	"github.com/nazariyholovach/mellow/apps/api/internal/shared/kernel"
 )
@@ -21,8 +21,8 @@ func NewEmailVerificationReader(database *db.Database) *EmailVerificationReader 
 	}
 }
 
-func (r *EmailVerificationReader) GetEmailVerificationProgressByUserID(ctx context.Context, userID kernel.UUID) (*application.EmailVerificationProgressProjection, error) {
-	row, err := r.database.Queries(ctx).GetEmailVerificationProgressByUserID(ctx, userID.UUID())
+func (r *EmailVerificationReader) GetEmailVerificationByUserID(ctx context.Context, userID kernel.UUID) (*domain.EmailVerification, error) {
+	row, err := r.database.Queries(ctx).GetEmailVerificationByUserID(ctx, userID.UUID())
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, domain.ErrEmailVerificationNotFound
 	}
@@ -30,9 +30,15 @@ func (r *EmailVerificationReader) GetEmailVerificationProgressByUserID(ctx conte
 		return nil, err
 	}
 
-	return &application.EmailVerificationProgressProjection{
-		Attempts:    int(row.Attempts),
+	email, err := kernel.NewEmail(row.Email)
+	if err != nil {
+		return nil, fmt.Errorf("parse user email: %w", err)
+	}
+
+	return domain.RehydrateEmailVerification(domain.RehydrateEmailVerificationParams{
+		UserID:      kernel.NewUUID(row.UserID),
+		Email:       email,
 		ResendCount: int(row.ResendCount),
 		LastSentAt:  kernel.NewTimestamp(row.LastSentAt),
-	}, nil
+	}), nil
 }

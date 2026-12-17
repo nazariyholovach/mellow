@@ -41,27 +41,36 @@ func (q *Queries) DeleteEmailVerificationByUserID(ctx context.Context, userID uu
 	return err
 }
 
-const getEmailVerificationProgressByUserID = `-- name: GetEmailVerificationProgressByUserID :one
+const getEmailVerificationByUserID = `-- name: GetEmailVerificationByUserID :one
 SELECT
-	attempts,
-	resend_count,
-	last_sent_at
+	ev.user_id,
+	u.email,
+	ev.resend_count,
+	ev.last_sent_at
 FROM
-	email_verifications
+	email_verifications ev
+	JOIN users u ON u.id = ev.user_id
 WHERE
-	user_id = $1
+	ev.user_id = $1
+	AND u.deleted_at IS NULL
 `
 
-type GetEmailVerificationProgressByUserIDRow struct {
-	Attempts    int16     `json:"attempts"`
+type GetEmailVerificationByUserIDRow struct {
+	UserID      uuid.UUID `json:"user_id"`
+	Email       string    `json:"email"`
 	ResendCount int16     `json:"resend_count"`
 	LastSentAt  time.Time `json:"last_sent_at"`
 }
 
-func (q *Queries) GetEmailVerificationProgressByUserID(ctx context.Context, userID uuid.UUID) (GetEmailVerificationProgressByUserIDRow, error) {
-	row := q.db.QueryRow(ctx, getEmailVerificationProgressByUserID, userID)
-	var i GetEmailVerificationProgressByUserIDRow
-	err := row.Scan(&i.Attempts, &i.ResendCount, &i.LastSentAt)
+func (q *Queries) GetEmailVerificationByUserID(ctx context.Context, userID uuid.UUID) (GetEmailVerificationByUserIDRow, error) {
+	row := q.db.QueryRow(ctx, getEmailVerificationByUserID, userID)
+	var i GetEmailVerificationByUserIDRow
+	err := row.Scan(
+		&i.UserID,
+		&i.Email,
+		&i.ResendCount,
+		&i.LastSentAt,
+	)
 	return i, err
 }
 
@@ -84,50 +93,37 @@ func (q *Queries) IncrementEmailVerificationAttemptsByUserID(ctx context.Context
 	return code_hash, err
 }
 
-const updateEmailVerificationCodeByUserID = `-- name: UpdateEmailVerificationCodeByUserID :one
+const updateEmailVerificationCodeByUserID = `-- name: UpdateEmailVerificationCodeByUserID :execrows
 UPDATE email_verifications
 SET
 	code_hash = $1,
 	attempts = 0,
 	resend_count = resend_count + 1,
-	last_sent_at = NOW(),
-	expires_at = $2
+	last_sent_at = $2,
+	expires_at = $3
 WHERE
-	user_id = $3
-RETURNING
-	id,
-	user_id,
-	attempts,
-	resend_count,
-	last_sent_at,
-	expires_at
+	user_id = $4
+	AND resend_count = $5
 `
 
 type UpdateEmailVerificationCodeByUserIDParams struct {
-	CodeHash  []byte    `json:"code_hash"`
-	ExpiresAt time.Time `json:"expires_at"`
-	UserID    uuid.UUID `json:"user_id"`
-}
-
-type UpdateEmailVerificationCodeByUserIDRow struct {
-	ID          uuid.UUID `json:"id"`
-	UserID      uuid.UUID `json:"user_id"`
-	Attempts    int16     `json:"attempts"`
-	ResendCount int16     `json:"resend_count"`
+	CodeHash    []byte    `json:"code_hash"`
 	LastSentAt  time.Time `json:"last_sent_at"`
 	ExpiresAt   time.Time `json:"expires_at"`
+	UserID      uuid.UUID `json:"user_id"`
+	ResendCount int16     `json:"resend_count"`
 }
 
-func (q *Queries) UpdateEmailVerificationCodeByUserID(ctx context.Context, arg UpdateEmailVerificationCodeByUserIDParams) (UpdateEmailVerificationCodeByUserIDRow, error) {
-	row := q.db.QueryRow(ctx, updateEmailVerificationCodeByUserID, arg.CodeHash, arg.ExpiresAt, arg.UserID)
-	var i UpdateEmailVerificationCodeByUserIDRow
-	err := row.Scan(
-		&i.ID,
-		&i.UserID,
-		&i.Attempts,
-		&i.ResendCount,
-		&i.LastSentAt,
-		&i.ExpiresAt,
+func (q *Queries) UpdateEmailVerificationCodeByUserID(ctx context.Context, arg UpdateEmailVerificationCodeByUserIDParams) (int64, error) {
+	result, err := q.db.Exec(ctx, updateEmailVerificationCodeByUserID,
+		arg.CodeHash,
+		arg.LastSentAt,
+		arg.ExpiresAt,
+		arg.UserID,
+		arg.ResendCount,
 	)
-	return i, err
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
 }

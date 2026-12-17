@@ -41,15 +41,14 @@ input VerifyEmailInput {
 	code: String!
 }
 
-type EmailVerificationProgress {
-	attempts: Int!
-	resendCount: Int!
-	lastSentAt: Timestamp!
+type EmailVerification {
+	email: Email!
+	nextResendAt: Timestamp!
 }
 
 extend type Query {
 	me: User @auth
-	emailVerification: EmailVerificationProgress! @auth
+	emailVerification: EmailVerification! @auth
 }
 
 extend type Mutation {
@@ -58,4 +57,5 @@ extend type Mutation {
 	refresh: RefreshPayload!
 	logout: Boolean!
 	verifyEmail(input: VerifyEmailInput!): Boolean! @auth
+	resendEmailVerification: EmailVerification! @auth
 }

@@ -1,12 +1,15 @@
--- name: GetEmailVerificationProgressByUserID :one
+-- name: GetEmailVerificationByUserID :one
 SELECT
-	attempts,
-	resend_count,
-	last_sent_at
+	ev.user_id,
+	u.email,
+	ev.resend_count,
+	ev.last_sent_at
 FROM
-	email_verifications
+	email_verifications ev
+	JOIN users u ON u.id = ev.user_id
 WHERE
-	user_id = $1;
+	ev.user_id = $1
+	AND u.deleted_at IS NULL;
 
 
 -- name: CreateEmailVerification :exec
@@ -16,23 +19,17 @@ VALUES
 	($1, $2, $3);
 
 
--- name: UpdateEmailVerificationCodeByUserID :one
+-- name: UpdateEmailVerificationCodeByUserID :execrows
 UPDATE email_verifications
 SET
 	code_hash = $1,
 	attempts = 0,
 	resend_count = resend_count + 1,
-	last_sent_at = NOW(),
-	expires_at = $2
+	last_sent_at = $2,
+	expires_at = $3
 WHERE
-	user_id = $3
-RETURNING
-	id,
-	user_id,
-	attempts,
-	resend_count,
-	last_sent_at,
-	expires_at;
+	user_id = $4
+	AND resend_count = $5;
 
 
 -- name: IncrementEmailVerificationAttemptsByUserID :one

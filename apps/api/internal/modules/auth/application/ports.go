@@ -31,18 +31,13 @@ type CreateUserData struct {
 }
 
 type EmailVerificationReader interface {
-	GetEmailVerificationProgressByUserID(ctx context.Context, userID kernel.UUID) (*EmailVerificationProgressProjection, error)
-}
-
-type EmailVerificationProgressProjection struct {
-	Attempts    int
-	ResendCount int
-	LastSentAt  kernel.Timestamp
+	GetEmailVerificationByUserID(ctx context.Context, userID kernel.UUID) (*domain.EmailVerification, error)
 }
 
 type EmailVerificationRepo interface {
 	CreateEmailVerification(ctx context.Context, data CreateEmailVerificationData) error
 	IncrementEmailVerificationAttemptsByUserID(ctx context.Context, userID kernel.UUID) (string, error)
+	UpdateEmailVerificationCodeByUserID(ctx context.Context, data UpdateEmailVerificationCodeByUserIDData) error
 	DeleteEmailVerificationByUserID(ctx context.Context, userID kernel.UUID) error
 }
 
@@ -50,6 +45,14 @@ type CreateEmailVerificationData struct {
 	UserID    kernel.UUID
 	CodeHash  string
 	ExpiresAt kernel.Timestamp
+}
+
+type UpdateEmailVerificationCodeByUserIDData struct {
+	CodeHash    string
+	LastSentAt  kernel.Timestamp
+	ExpiresAt   kernel.Timestamp
+	UserID      kernel.UUID
+	ResendCount int
 }
 
 type AuthSessionReader interface {
@@ -122,3 +125,5 @@ type IssuedVerificationCode struct {
 type Emailer interface {
 	Send(ctx context.Context, to kernel.Email, template string, data any) error
 }
+
+const emailVerificationTemplate = "email_verification"

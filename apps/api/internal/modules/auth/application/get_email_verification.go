@@ -12,9 +12,8 @@ type GetEmailVerificationInput struct {
 }
 
 type GetEmailVerificationOutput struct {
-	Attempts    int
-	ResendCount int
-	LastSentAt  kernel.Timestamp
+	Email        kernel.Email
+	NextResendAt kernel.Timestamp
 }
 
 type GetEmailVerification struct {
@@ -28,14 +27,13 @@ func NewGetEmailVerification(emailVerificationReader EmailVerificationReader) *G
 }
 
 func (g *GetEmailVerification) Execute(ctx context.Context, input GetEmailVerificationInput) (*GetEmailVerificationOutput, error) {
-	verification, err := g.emailVerificationReader.GetEmailVerificationProgressByUserID(ctx, input.UserID)
+	verification, err := g.emailVerificationReader.GetEmailVerificationByUserID(ctx, input.UserID)
 	if err != nil {
-		return nil, fmt.Errorf("get email verification progress by user id: %w", err)
+		return nil, fmt.Errorf("get email verification by user id: %w", err)
 	}
 
 	return &GetEmailVerificationOutput{
-		Attempts:    verification.Attempts,
-		ResendCount: verification.ResendCount,
-		LastSentAt:  verification.LastSentAt,
+		Email:        verification.Email(),
+		NextResendAt: verification.NextResendAt(),
 	}, nil
 }

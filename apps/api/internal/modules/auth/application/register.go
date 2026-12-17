@@ -9,8 +9,6 @@ import (
 	"github.com/nazariyholovach/mellow/apps/api/internal/shared/kernel"
 )
 
-const emailVerificationTemplate = "email_verification"
-
 type RegisterInput struct {
 	Email    kernel.Email
 	Password string
