@@ -54,6 +54,17 @@ func TestGetEmailVerification(t *testing.T) {
 		assert.Nil(t, output)
 	})
 
+	t.Run("should return email already verified", func(t *testing.T) {
+		emailVerificationReader := NewMockEmailVerificationReader(t)
+
+		emailVerificationReader.EXPECT().GetEmailVerificationByUserID(mock.Anything, input.UserID).Return(nil, domain.ErrEmailAlreadyVerified)
+
+		output, err := NewGetEmailVerification(emailVerificationReader).Execute(context.Background(), input)
+
+		assert.ErrorIs(t, err, domain.ErrEmailAlreadyVerified)
+		assert.Nil(t, output)
+	})
+
 	t.Run("should return email verification reader error", func(t *testing.T) {
 		readerErr := errors.New("reader failed")
 		emailVerificationReader := NewMockEmailVerificationReader(t)

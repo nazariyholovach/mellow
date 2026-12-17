@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 const createEmailVerification = `-- name: CreateEmailVerification :exec
@@ -43,31 +44,34 @@ func (q *Queries) DeleteEmailVerificationByUserID(ctx context.Context, userID uu
 
 const getEmailVerificationByUserID = `-- name: GetEmailVerificationByUserID :one
 SELECT
-	ev.user_id,
+	u.id,
 	u.email,
+	u.email_verified_at,
 	ev.resend_count,
 	ev.last_sent_at
 FROM
-	email_verifications ev
-	JOIN users u ON u.id = ev.user_id
+	users u
+	LEFT JOIN email_verifications ev ON ev.user_id = u.id
 WHERE
-	ev.user_id = $1
+	u.id = $1
 	AND u.deleted_at IS NULL
 `
 
 type GetEmailVerificationByUserIDRow struct {
-	UserID      uuid.UUID `json:"user_id"`
-	Email       string    `json:"email"`
-	ResendCount int16     `json:"resend_count"`
-	LastSentAt  time.Time `json:"last_sent_at"`
+	ID              uuid.UUID   `json:"id"`
+	Email           string      `json:"email"`
+	EmailVerifiedAt *time.Time  `json:"email_verified_at"`
+	ResendCount     pgtype.Int2 `json:"resend_count"`
+	LastSentAt      *time.Time  `json:"last_sent_at"`
 }
 
-func (q *Queries) GetEmailVerificationByUserID(ctx context.Context, userID uuid.UUID) (GetEmailVerificationByUserIDRow, error) {
-	row := q.db.QueryRow(ctx, getEmailVerificationByUserID, userID)
+func (q *Queries) GetEmailVerificationByUserID(ctx context.Context, id uuid.UUID) (GetEmailVerificationByUserIDRow, error) {
+	row := q.db.QueryRow(ctx, getEmailVerificationByUserID, id)
 	var i GetEmailVerificationByUserIDRow
 	err := row.Scan(
-		&i.UserID,
+		&i.ID,
 		&i.Email,
+		&i.EmailVerifiedAt,
 		&i.ResendCount,
 		&i.LastSentAt,
 	)

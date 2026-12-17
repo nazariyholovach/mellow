@@ -1,14 +1,15 @@
 -- name: GetEmailVerificationByUserID :one
 SELECT
-	ev.user_id,
+	u.id,
 	u.email,
+	u.email_verified_at,
 	ev.resend_count,
 	ev.last_sent_at
 FROM
-	email_verifications ev
-	JOIN users u ON u.id = ev.user_id
+	users u
+	LEFT JOIN email_verifications ev ON ev.user_id = u.id
 WHERE
-	ev.user_id = $1
+	u.id = $1
 	AND u.deleted_at IS NULL;
 
 

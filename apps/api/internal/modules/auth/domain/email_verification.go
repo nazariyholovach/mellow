@@ -9,6 +9,7 @@ import (
 
 var (
 	ErrEmailVerificationNotFound             = errors.New("email verification not found")
+	ErrEmailAlreadyVerified                  = errors.New("email already verified")
 	ErrEmailVerificationResendCooldownActive = errors.New("email verification resend cooldown active")
 )
 

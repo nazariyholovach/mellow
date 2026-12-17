@@ -29,6 +29,12 @@ func (r *EmailVerificationReader) GetEmailVerificationByUserID(ctx context.Conte
 	if err != nil {
 		return nil, err
 	}
+	if row.EmailVerifiedAt != nil {
+		return nil, domain.ErrEmailAlreadyVerified
+	}
+	if row.LastSentAt == nil {
+		return nil, domain.ErrEmailVerificationNotFound
+	}
 
 	email, err := kernel.NewEmail(row.Email)
 	if err != nil {
@@ -36,9 +42,9 @@ func (r *EmailVerificationReader) GetEmailVerificationByUserID(ctx context.Conte
 	}
 
 	return domain.RehydrateEmailVerification(domain.RehydrateEmailVerificationParams{
-		UserID:      kernel.NewUUID(row.UserID),
+		UserID:      kernel.NewUUID(row.ID),
 		Email:       email,
-		ResendCount: int(row.ResendCount),
-		LastSentAt:  kernel.NewTimestamp(row.LastSentAt),
+		ResendCount: int(row.ResendCount.Int16),
+		LastSentAt:  kernel.NewTimestamp(*row.LastSentAt),
 	}), nil
 }
