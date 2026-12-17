@@ -1,0 +1,74 @@
+import eslintReact from '@eslint-react/eslint-plugin'
+import js from '@eslint/js'
+import stylistic from '@stylistic/eslint-plugin'
+import globals from 'globals'
+import reactHooks from 'eslint-plugin-react-hooks'
+import reactRefresh from 'eslint-plugin-react-refresh'
+import simpleImportSort from 'eslint-plugin-simple-import-sort'
+import tseslint from 'typescript-eslint'
+import { defineConfig, globalIgnores } from 'eslint/config'
+
+export default defineConfig([
+	globalIgnores(['**/dist', '**/.pnpm-store']),
+	{
+		files: ['**/*.{ts,tsx}'],
+		extends: [
+			js.configs.recommended,
+			tseslint.configs.recommended,
+			reactHooks.configs.flat.recommended,
+			reactRefresh.configs.vite,
+		],
+		plugins: {
+			'simple-import-sort': simpleImportSort,
+			'@eslint-react': eslintReact,
+			'@stylistic': stylistic,
+		},
+		rules: {
+			semi: ['error', 'never'],
+			curly: ['error', 'all'],
+			eqeqeq: ['error', 'always'],
+			'no-console': ['error', { allow: ['warn', 'error'] }],
+			'no-nested-ternary': 'error',
+			'no-unneeded-ternary': ['error', { defaultAssignment: false }],
+			'no-else-return': ['error', { allowElseIf: false }],
+			'no-duplicate-imports': 'error',
+			'object-shorthand': ['error', 'always'],
+			'prefer-arrow-callback': 'error',
+			'prefer-template': 'error',
+			'no-throw-literal': 'error',
+			'no-unreachable': 'error',
+			'@typescript-eslint/consistent-type-definitions': ['error', 'interface'],
+			'@typescript-eslint/no-empty-function': 'error',
+			'@typescript-eslint/no-inferrable-types': 'error',
+			'@typescript-eslint/explicit-function-return-type': ['error', { allowExpressions: true }],
+			'@eslint-react/jsx-no-useless-fragment': 'error',
+			'@eslint-react/no-array-index-key': 'error',
+			'@eslint-react/no-unstable-context-value': 'error',
+			'@stylistic/jsx-self-closing-comp': 'error',
+			'@stylistic/jsx-shorthand-boolean': 'error',
+			'@stylistic/jsx-curly-brace-presence': ['error', { props: 'never', children: 'never' }],
+			'simple-import-sort/imports': [
+				'error',
+				{
+					groups: [
+						['^\\u0000(?!.*\\.s?css$)'],
+						['^react', '^@?\\w'],
+						['^@/'],
+						['^\\.'],
+						['^\\u0000.+\\.s?css$'],
+					],
+				},
+			],
+			'simple-import-sort/exports': 'error',
+			'no-restricted-imports': [
+				'error',
+				{
+					patterns: [{ group: ['../*'], message: 'Use the @/ alias instead.' }],
+				},
+			],
+		},
+		languageOptions: {
+			globals: globals.browser,
+		},
+	},
+])

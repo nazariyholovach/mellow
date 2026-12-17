@@ -1,7 +1,7 @@
 .DEFAULT_GOAL := help
-SERVICES := api
+SERVICES := api web
 
-.PHONY: help up build test lint format stop down clean logs shell api \
+.PHONY: help up build test lint format stop down clean logs shell api web \
         mocks graphql sqlc migrate-create migrate-status migrate-apply migrate-down
 
 # --------------------------------------------------
@@ -46,7 +46,8 @@ lint:
 	@services="$(if $(filter-out $@,$(MAKECMDGOALS)),$(filter-out $@,$(MAKECMDGOALS)),$(SERVICES))"; \
 	for service in $$services; do \
 		case $$service in \
-			api) cd apps/api && golangci-lint run ./... ;; \
+			api) (cd apps/api && golangci-lint run ./...) ;; \
+			web) pnpm exec eslint apps/web ;; \
 			*) echo "Unknown service: $$service"; exit 1 ;; \
 		esac || exit $$?; \
 	done
@@ -127,4 +128,7 @@ help:
 	@echo "  make migrate-down               Roll back migrations (undo changes)"
 
 api:
+	@:
+
+web:
 	@:
