@@ -1,0 +1,35 @@
+name: Web Security
+
+on:
+  pull_request:
+    paths:
+      - 'apps/web/**'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
+      - '.github/workflows/web-security.yml'
+  schedule:
+    # Every Saturday at 06:00 UTC (minute hour day-of-month month day-of-week)
+    - cron: '0 6 * * 6'
+
+concurrency:
+  group: web-security-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    name: Audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - uses: pnpm/action-setup@v6
+      - name: Audit dependencies
+        run: pnpm audit --audit-level=high
+      - run: echo "✅ No high or critical vulnerabilities"
