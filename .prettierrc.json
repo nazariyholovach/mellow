@@ -8,7 +8,6 @@
 	"bracketSpacing": true,
 	"arrowParens": "avoid",
 	"proseWrap": "always",
-	"insertFinalNewline": true,
 	"plugins": ["prettier-plugin-sql"],
 
 	"language": "postgresql",
