@@ -62,6 +62,7 @@ func (r *ResendEmailVerification) Execute(ctx context.Context, input ResendEmail
 			return fmt.Errorf("update email verification code by user id: %w", err)
 		}
 
+		// TODO: Move the send to a background job queue
 		err = r.emailer.Send(ctx, verification.Email(), emailVerificationTemplate, struct{ Code string }{
 			Code: verificationCode.Value,
 		})
