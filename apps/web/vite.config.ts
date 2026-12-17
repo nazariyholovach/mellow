@@ -11,7 +11,7 @@ export default defineConfig(({ mode }) => {
 		resolve: { tsconfigPaths: true },
 		envDir: rootDir,
 		server: {
-			port: Number(env.WEB_PORT),
+			port: Number(env.WEB_PORT) || 3000,
 			strictPort: true,
 		},
 	}
