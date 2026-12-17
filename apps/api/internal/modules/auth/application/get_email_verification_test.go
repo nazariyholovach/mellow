@@ -23,7 +23,6 @@ func TestGetEmailVerification(t *testing.T) {
 	}
 
 	verification := domain.RehydrateEmailVerification(domain.RehydrateEmailVerificationParams{
-		UserID:      input.UserID,
 		Email:       email,
 		ResendCount: 1,
 		LastSentAt:  kernel.NewTimestamp(time.Date(2026, 12, 17, 10, 0, 0, 0, time.UTC)),

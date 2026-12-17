@@ -62,7 +62,7 @@ func TestLogin(t *testing.T) {
 		accessIssuer.EXPECT().Generate(user.ID()).Return(accessToken, nil)
 		refreshIssuer.EXPECT().Generate().Return(refreshToken)
 		refreshIssuer.EXPECT().Hash("refresh-token").Return("hashed-refresh-token")
-		authSessionRepo.EXPECT().CreateAuthSession(mock.Anything, createAuthSessionData).Return(&domain.AuthSession{}, nil)
+		authSessionRepo.EXPECT().CreateAuthSession(mock.Anything, createAuthSessionData).Return(nil)
 
 		output, err := NewLogin(userReader, authSessionRepo, hasher, accessIssuer, refreshIssuer).Execute(context.Background(), input)
 
@@ -88,7 +88,7 @@ func TestLogin(t *testing.T) {
 		accessIssuer.EXPECT().Generate(user.ID()).Return(accessToken, nil)
 		refreshIssuer.EXPECT().Generate().Return(refreshToken)
 		refreshIssuer.EXPECT().Hash("refresh-token").Return("hashed-refresh-token")
-		authSessionRepo.EXPECT().CreateAuthSession(mock.Anything, createAuthSessionData).Return(&domain.AuthSession{}, nil)
+		authSessionRepo.EXPECT().CreateAuthSession(mock.Anything, createAuthSessionData).Return(nil)
 
 		_, err := NewLogin(userReader, authSessionRepo, hasher, accessIssuer, refreshIssuer).Execute(context.Background(), LoginInput{
 			Email:    email,
@@ -178,7 +178,7 @@ func TestLogin(t *testing.T) {
 		accessIssuer.EXPECT().Generate(user.ID()).Return(accessToken, nil)
 		refreshIssuer.EXPECT().Generate().Return(refreshToken)
 		refreshIssuer.EXPECT().Hash("refresh-token").Return("hashed-refresh-token")
-		authSessionRepo.EXPECT().CreateAuthSession(mock.Anything, createAuthSessionData).Return(nil, repoErr)
+		authSessionRepo.EXPECT().CreateAuthSession(mock.Anything, createAuthSessionData).Return(repoErr)
 
 		output, err := NewLogin(userReader, authSessionRepo, hasher, accessIssuer, refreshIssuer).Execute(context.Background(), input)
 

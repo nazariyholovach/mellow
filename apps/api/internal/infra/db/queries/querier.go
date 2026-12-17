@@ -11,7 +11,7 @@ import (
 )
 
 type Querier interface {
-	CreateAuthSession(ctx context.Context, arg CreateAuthSessionParams) (CreateAuthSessionRow, error)
+	CreateAuthSession(ctx context.Context, arg CreateAuthSessionParams) error
 	CreateEmailVerification(ctx context.Context, arg CreateEmailVerificationParams) error
 	CreateUser(ctx context.Context, arg CreateUserParams) (CreateUserRow, error)
 	DeleteEmailVerificationByUserID(ctx context.Context, userID uuid.UUID) error

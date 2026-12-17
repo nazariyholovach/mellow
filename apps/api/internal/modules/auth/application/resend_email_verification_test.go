@@ -23,14 +23,12 @@ func TestResendEmailVerification(t *testing.T) {
 	}
 
 	cooledDownVerificationParams := domain.RehydrateEmailVerificationParams{
-		UserID:      input.UserID,
 		Email:       email,
 		ResendCount: 1,
 		LastSentAt:  kernel.NewTimestamp(time.Now().Add(-time.Hour)),
 	}
 
 	coolingDownVerification := domain.RehydrateEmailVerification(domain.RehydrateEmailVerificationParams{
-		UserID:      input.UserID,
 		Email:       email,
 		ResendCount: 1,
 		LastSentAt:  kernel.NewTimestamp(time.Now()),

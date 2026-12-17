@@ -42,7 +42,6 @@ func (r *EmailVerificationReader) GetEmailVerificationByUserID(ctx context.Conte
 	}
 
 	return domain.RehydrateEmailVerification(domain.RehydrateEmailVerificationParams{
-		UserID:      kernel.NewUUID(row.ID),
 		Email:       email,
 		ResendCount: int(row.ResendCount.Int16),
 		LastSentAt:  kernel.NewTimestamp(*row.LastSentAt),

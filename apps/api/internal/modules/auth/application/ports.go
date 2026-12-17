@@ -65,7 +65,7 @@ type AuthSessionProjection struct {
 }
 
 type AuthSessionRepo interface {
-	CreateAuthSession(ctx context.Context, data CreateAuthSessionData) (*domain.AuthSession, error)
+	CreateAuthSession(ctx context.Context, data CreateAuthSessionData) error
 	UpdateAuthSessionRefreshToken(ctx context.Context, data UpdateAuthSessionRefreshTokenData) error
 	RevokeAuthSessionByRefreshTokenHash(ctx context.Context, data RevokeAuthSessionByRefreshTokenHashData) error
 }

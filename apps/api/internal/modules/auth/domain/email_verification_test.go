@@ -5,7 +5,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/google/uuid"
 	"github.com/nazariyholovach/mellow/apps/api/internal/shared/kernel"
 	"github.com/stretchr/testify/assert"
 )
@@ -26,7 +25,6 @@ func TestEmailVerificationNextResendAt(t *testing.T) {
 	for resendCount, cooldown := range cases {
 		t.Run(fmt.Sprintf("should wait %s after %d resends", cooldown, resendCount), func(t *testing.T) {
 			verification := RehydrateEmailVerification(RehydrateEmailVerificationParams{
-				UserID:      kernel.NewUUID(uuid.New()),
 				ResendCount: resendCount,
 				LastSentAt:  lastSentAt,
 			})
@@ -39,7 +37,6 @@ func TestEmailVerificationNextResendAt(t *testing.T) {
 func TestEmailVerificationRecordResend(t *testing.T) {
 	t.Run("should count the resend and restart the cooldown from the sent time", func(t *testing.T) {
 		verification := RehydrateEmailVerification(RehydrateEmailVerificationParams{
-			UserID:      kernel.NewUUID(uuid.New()),
 			ResendCount: 1,
 			LastSentAt:  kernel.NewTimestamp(time.Date(2026, 12, 17, 10, 0, 0, 0, time.UTC)),
 		})

@@ -1,6 +1,5 @@
 -- name: GetEmailVerificationByUserID :one
 SELECT
-	u.id,
 	u.email,
 	u.email_verified_at,
 	ev.resend_count,

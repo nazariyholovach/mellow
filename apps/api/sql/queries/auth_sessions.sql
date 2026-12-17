@@ -10,17 +10,11 @@ WHERE
 	AND expires_at > NOW();
 
 
--- name: CreateAuthSession :one
+-- name: CreateAuthSession :exec
 INSERT INTO
 	auth_sessions (user_id, refresh_token_hash, expires_at)
 VALUES
-	($1, $2, $3)
-RETURNING
-	id,
-	user_id,
-	expires_at,
-	revoked_at,
-	created_at;
+	($1, $2, $3);
 
 
 -- name: UpdateAuthSessionRefreshToken :execrows

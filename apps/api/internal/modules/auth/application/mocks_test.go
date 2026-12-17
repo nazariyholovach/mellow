@@ -888,31 +888,20 @@ func (_m *MockAuthSessionRepo) EXPECT() *MockAuthSessionRepo_Expecter {
 }
 
 // CreateAuthSession provides a mock function for the type MockAuthSessionRepo
-func (_mock *MockAuthSessionRepo) CreateAuthSession(ctx context.Context, data CreateAuthSessionData) (*domain.AuthSession, error) {
+func (_mock *MockAuthSessionRepo) CreateAuthSession(ctx context.Context, data CreateAuthSessionData) error {
 	ret := _mock.Called(ctx, data)
 
 	if len(ret) == 0 {
 		panic("no return value specified for CreateAuthSession")
 	}
 
-	var r0 *domain.AuthSession
-	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(context.Context, CreateAuthSessionData) (*domain.AuthSession, error)); ok {
-		return returnFunc(ctx, data)
-	}
-	if returnFunc, ok := ret.Get(0).(func(context.Context, CreateAuthSessionData) *domain.AuthSession); ok {
+	var r0 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, CreateAuthSessionData) error); ok {
 		r0 = returnFunc(ctx, data)
 	} else {
-		if ret.Get(0) != nil {
-			r0 = ret.Get(0).(*domain.AuthSession)
-		}
+		r0 = ret.Error(0)
 	}
-	if returnFunc, ok := ret.Get(1).(func(context.Context, CreateAuthSessionData) error); ok {
-		r1 = returnFunc(ctx, data)
-	} else {
-		r1 = ret.Error(1)
-	}
-	return r0, r1
+	return r0
 }
 
 // MockAuthSessionRepo_CreateAuthSession_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'CreateAuthSession'
@@ -945,12 +934,12 @@ func (_c *MockAuthSessionRepo_CreateAuthSession_Call) Run(run func(ctx context.C
 	return _c
 }
 
-func (_c *MockAuthSessionRepo_CreateAuthSession_Call) Return(authSession *domain.AuthSession, err error) *MockAuthSessionRepo_CreateAuthSession_Call {
-	_c.Call.Return(authSession, err)
+func (_c *MockAuthSessionRepo_CreateAuthSession_Call) Return(err error) *MockAuthSessionRepo_CreateAuthSession_Call {
+	_c.Call.Return(err)
 	return _c
 }
 
-func (_c *MockAuthSessionRepo_CreateAuthSession_Call) RunAndReturn(run func(ctx context.Context, data CreateAuthSessionData) (*domain.AuthSession, error)) *MockAuthSessionRepo_CreateAuthSession_Call {
+func (_c *MockAuthSessionRepo_CreateAuthSession_Call) RunAndReturn(run func(ctx context.Context, data CreateAuthSessionData) error) *MockAuthSessionRepo_CreateAuthSession_Call {
 	_c.Call.Return(run)
 	return _c
 }

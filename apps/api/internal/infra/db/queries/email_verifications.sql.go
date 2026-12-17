@@ -44,7 +44,6 @@ func (q *Queries) DeleteEmailVerificationByUserID(ctx context.Context, userID uu
 
 const getEmailVerificationByUserID = `-- name: GetEmailVerificationByUserID :one
 SELECT
-	u.id,
 	u.email,
 	u.email_verified_at,
 	ev.resend_count,
@@ -58,7 +57,6 @@ WHERE
 `
 
 type GetEmailVerificationByUserIDRow struct {
-	ID              uuid.UUID   `json:"id"`
 	Email           string      `json:"email"`
 	EmailVerifiedAt *time.Time  `json:"email_verified_at"`
 	ResendCount     pgtype.Int2 `json:"resend_count"`
@@ -69,7 +67,6 @@ func (q *Queries) GetEmailVerificationByUserID(ctx context.Context, id uuid.UUID
 	row := q.db.QueryRow(ctx, getEmailVerificationByUserID, id)
 	var i GetEmailVerificationByUserIDRow
 	err := row.Scan(
-		&i.ID,
 		&i.Email,
 		&i.EmailVerifiedAt,
 		&i.ResendCount,
