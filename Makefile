@@ -99,6 +99,7 @@ bootstrap:
 		case $$service in \
 			api) \
 				go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@latest ;; \
+			web) pnpm install ;; \
 			*) echo "Unknown service: $$service"; exit 1 ;; \
 		esac || exit $$?; \
 	done
