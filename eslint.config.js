@@ -93,7 +93,17 @@ export default defineConfig([
 	},
 	{
 		files: ['**/*.graphqls'],
-		rules: graphql.configs['flat/schema-recommended'].rules,
+		rules: {
+			...graphql.configs['flat/schema-recommended'].rules,
+			'@graphql-eslint/require-description': 'off',
+			'@graphql-eslint/strict-id-in-types': [
+				'error',
+				{
+					acceptedIdTypes: ['UUID'],
+					exceptions: { suffixes: ['Payload'], types: ['EmailVerification'] },
+				},
+			],
+		},
 	},
 	{
 		files: ['**/*.graphql'],
