@@ -34,6 +34,7 @@ vendor/
 **/*.test
 **/server
 node_modules/
+.pnpm-store/
 
 # ─────────────────────────────────────
 # Docker
