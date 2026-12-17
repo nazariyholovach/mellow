@@ -1,7 +1,7 @@
 .DEFAULT_GOAL := help
 SERVICES := api web
 
-.PHONY: help up build test lint format stop down clean logs shell api web \
+.PHONY: help up build test lint format stop down clean logs shell exec api web \
         mocks graphql sqlc migrate-create migrate-status migrate-apply migrate-down
 
 # --------------------------------------------------
@@ -28,6 +28,9 @@ logs:
 
 shell:
 	docker compose exec $(filter-out $@,$(MAKECMDGOALS)) sh
+
+exec:
+	docker compose exec $(filter-out $@,$(MAKECMDGOALS)) $(cmd)
 
 # --------------------------------------------------
 # Code Quality
@@ -113,6 +116,7 @@ help:
 	@echo "  make clean                      Remove containers and orphans"
 	@echo "  make logs [service]             Follow service logs"
 	@echo "  make shell <service>            Open a shell in a running service"
+	@echo "  make exec <service> cmd=\"...\"   Run a command in a running service"
 	@echo ""
 	@echo "Code Quality:"
 	@echo "  make test <service>             Run tests"
