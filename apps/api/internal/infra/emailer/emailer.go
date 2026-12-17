@@ -4,6 +4,9 @@ import (
 	"bytes"
 	"context"
 	"fmt"
+	"net/http"
+	"strings"
+	"time"
 
 	"github.com/nazariyholovach/mellow/apps/api/internal/shared/kernel"
 	"github.com/resend/resend-go/v4"
@@ -21,7 +24,7 @@ type Sender struct {
 
 func NewSender(cfg Config) *Sender {
 	return &Sender{
-		client: resend.NewClient(cfg.APIKey),
+		client: resend.NewCustomClient(&http.Client{Timeout: 5 * time.Second}, strings.Trim(strings.TrimSpace(cfg.APIKey), "'")),
 		from:   cfg.From,
 	}
 }

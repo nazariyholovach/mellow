@@ -11,18 +11,18 @@ import (
 )
 
 type Querier interface {
-	CreateAuthSession(ctx context.Context, arg CreateAuthSessionParams) (CreateAuthSessionRow, error)
+	CreateAuthSession(ctx context.Context, arg CreateAuthSessionParams) error
 	CreateEmailVerification(ctx context.Context, arg CreateEmailVerificationParams) error
 	CreateUser(ctx context.Context, arg CreateUserParams) (CreateUserRow, error)
 	DeleteEmailVerificationByUserID(ctx context.Context, userID uuid.UUID) error
 	GetAuthSessionByRefreshTokenHash(ctx context.Context, refreshTokenHash []byte) (GetAuthSessionByRefreshTokenHashRow, error)
-	GetEmailVerificationProgressByUserID(ctx context.Context, userID uuid.UUID) (GetEmailVerificationProgressByUserIDRow, error)
+	GetEmailVerificationByUserID(ctx context.Context, id uuid.UUID) (GetEmailVerificationByUserIDRow, error)
 	GetUser(ctx context.Context, id uuid.UUID) (GetUserRow, error)
 	GetUserCredentialsByEmail(ctx context.Context, email string) (GetUserCredentialsByEmailRow, error)
 	IncrementEmailVerificationAttemptsByUserID(ctx context.Context, userID uuid.UUID) ([]byte, error)
 	RevokeAuthSessionByRefreshTokenHash(ctx context.Context, refreshTokenHash []byte) error
 	UpdateAuthSessionRefreshToken(ctx context.Context, arg UpdateAuthSessionRefreshTokenParams) (int64, error)
-	UpdateEmailVerificationCodeByUserID(ctx context.Context, arg UpdateEmailVerificationCodeByUserIDParams) (UpdateEmailVerificationCodeByUserIDRow, error)
+	UpdateEmailVerificationCodeByUserID(ctx context.Context, arg UpdateEmailVerificationCodeByUserIDParams) (int64, error)
 	UpdateUserPassword(ctx context.Context, arg UpdateUserPasswordParams) (int64, error)
 	VerifyUserEmail(ctx context.Context, id uuid.UUID) (int64, error)
 }

@@ -66,7 +66,7 @@ func (l *Login) Execute(ctx context.Context, input LoginInput) (*LoginOutput, er
 
 	refreshToken := l.refreshIssuer.Generate()
 
-	if _, err := l.authSessionRepo.CreateAuthSession(ctx, CreateAuthSessionData{
+	if err := l.authSessionRepo.CreateAuthSession(ctx, CreateAuthSessionData{
 		UserID:           creds.User.ID(),
 		RefreshTokenHash: l.refreshIssuer.Hash(refreshToken.Value),
 		ExpiresAt:        refreshToken.ExpiresAt,

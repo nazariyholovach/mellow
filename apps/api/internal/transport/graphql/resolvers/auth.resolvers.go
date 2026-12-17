@@ -85,13 +85,28 @@ func (r *mutationResolver) VerifyEmail(ctx context.Context, input generated.Veri
 	return true, nil
 }
 
+// ResendEmailVerification is the resolver for the resendEmailVerification field.
+func (r *mutationResolver) ResendEmailVerification(ctx context.Context) (*generated.EmailVerification, error) {
+	output, err := r.auth.ResendEmailVerification.Execute(ctx, application.ResendEmailVerificationInput{
+		UserID: middleware.UserIDFrom(ctx),
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	return &generated.EmailVerification{
+		Email:        output.Email,
+		NextResendAt: output.NextResendAt,
+	}, nil
+}
+
 // Me is the resolver for the me field.
 func (r *queryResolver) Me(ctx context.Context) (*generated.User, error) {
 	panic(fmt.Errorf("not implemented: Me - me"))
 }
 
 // EmailVerification is the resolver for the emailVerification field.
-func (r *queryResolver) EmailVerification(ctx context.Context) (*generated.EmailVerificationProgress, error) {
+func (r *queryResolver) EmailVerification(ctx context.Context) (*generated.EmailVerification, error) {
 	output, err := r.auth.GetEmailVerification.Execute(ctx, application.GetEmailVerificationInput{
 		UserID: middleware.UserIDFrom(ctx),
 	})
@@ -99,9 +114,8 @@ func (r *queryResolver) EmailVerification(ctx context.Context) (*generated.Email
 		return nil, err
 	}
 
-	return &generated.EmailVerificationProgress{
-		Attempts:    output.Attempts,
-		ResendCount: output.ResendCount,
-		LastSentAt:  output.LastSentAt,
+	return &generated.EmailVerification{
+		Email:        output.Email,
+		NextResendAt: output.NextResendAt,
 	}, nil
 }

@@ -38,10 +38,9 @@ type DirectiveRoot struct {
 }
 
 type ComplexityRoot struct {
-	EmailVerificationProgress struct {
-		Attempts    func(childComplexity int) int
-		LastSentAt  func(childComplexity int) int
-		ResendCount func(childComplexity int) int
+	EmailVerification struct {
+		Email        func(childComplexity int) int
+		NextResendAt func(childComplexity int) int
 	}
 
 	LoginPayload struct {
@@ -51,11 +50,12 @@ type ComplexityRoot struct {
 	}
 
 	Mutation struct {
-		Login       func(childComplexity int, input LoginInput) int
-		Logout      func(childComplexity int) int
-		Refresh     func(childComplexity int) int
-		Register    func(childComplexity int, input RegisterInput) int
-		VerifyEmail func(childComplexity int, input VerifyEmailInput) int
+		Login                   func(childComplexity int, input LoginInput) int
+		Logout                  func(childComplexity int) int
+		Refresh                 func(childComplexity int) int
+		Register                func(childComplexity int, input RegisterInput) int
+		ResendEmailVerification func(childComplexity int) int
+		VerifyEmail             func(childComplexity int, input VerifyEmailInput) int
 	}
 
 	Query struct {
@@ -91,10 +91,11 @@ type MutationResolver interface {
 	Refresh(ctx context.Context) (*RefreshPayload, error)
 	Logout(ctx context.Context) (bool, error)
 	VerifyEmail(ctx context.Context, input VerifyEmailInput) (bool, error)
+	ResendEmailVerification(ctx context.Context) (*EmailVerification, error)
 }
 type QueryResolver interface {
 	Me(ctx context.Context) (*User, error)
-	EmailVerification(ctx context.Context) (*EmailVerificationProgress, error)
+	EmailVerification(ctx context.Context) (*EmailVerification, error)
 }
 
 // endregion ************************** generated!.gotpl **************************
@@ -115,24 +116,18 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 	_ = ec
 	switch typeName + "." + field {
 
-	case "EmailVerificationProgress.attempts":
-		if e.ComplexityRoot.EmailVerificationProgress.Attempts == nil {
+	case "EmailVerification.email":
+		if e.ComplexityRoot.EmailVerification.Email == nil {
 			break
 		}
 
-		return e.ComplexityRoot.EmailVerificationProgress.Attempts(childComplexity), true
-	case "EmailVerificationProgress.lastSentAt":
-		if e.ComplexityRoot.EmailVerificationProgress.LastSentAt == nil {
+		return e.ComplexityRoot.EmailVerification.Email(childComplexity), true
+	case "EmailVerification.nextResendAt":
+		if e.ComplexityRoot.EmailVerification.NextResendAt == nil {
 			break
 		}
 
-		return e.ComplexityRoot.EmailVerificationProgress.LastSentAt(childComplexity), true
-	case "EmailVerificationProgress.resendCount":
-		if e.ComplexityRoot.EmailVerificationProgress.ResendCount == nil {
-			break
-		}
-
-		return e.ComplexityRoot.EmailVerificationProgress.ResendCount(childComplexity), true
+		return e.ComplexityRoot.EmailVerification.NextResendAt(childComplexity), true
 
 	case "LoginPayload.accessToken":
 		if e.ComplexityRoot.LoginPayload.AccessToken == nil {
@@ -187,6 +182,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Mutation.Register(childComplexity, args["input"].(RegisterInput)), true
+	case "Mutation.resendEmailVerification":
+		if e.ComplexityRoot.Mutation.ResendEmailVerification == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Mutation.ResendEmailVerification(childComplexity), true
 	case "Mutation.verifyEmail":
 		if e.ComplexityRoot.Mutation.VerifyEmail == nil {
 			break
@@ -395,15 +396,14 @@ input VerifyEmailInput {
 	code: String!
 }
 
-type EmailVerificationProgress {
-	attempts: Int!
-	resendCount: Int!
-	lastSentAt: Timestamp!
+type EmailVerification {
+	email: Email!
+	nextResendAt: Timestamp!
 }
 
 extend type Query {
 	me: User @auth
-	emailVerification: EmailVerificationProgress! @auth
+	emailVerification: EmailVerification! @auth
 }
 
 extend type Mutation {
@@ -412,6 +412,7 @@ extend type Mutation {
 	refresh: RefreshPayload!
 	logout: Boolean!
 	verifyEmail(input: VerifyEmailInput!): Boolean! @auth
+	resendEmailVerification: EmailVerification! @auth
 }
 `, BuiltIn: false},
 	{Name: "../schema/schema.graphqls", Input: `scalar UUID
@@ -431,16 +432,14 @@ var parsedSchema = gqlparser.MustLoadSchema(sources...)
 // Each function is generated once per unique object type, deduplicating the
 // switch statements that were previously inlined in every fieldContext_* function.
 
-func (ec *executionContext) childFields_EmailVerificationProgress(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+func (ec *executionContext) childFields_EmailVerification(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 	switch field.Name {
-	case "attempts":
-		return ec.fieldContext_EmailVerificationProgress_attempts(ctx, field)
-	case "resendCount":
-		return ec.fieldContext_EmailVerificationProgress_resendCount(ctx, field)
-	case "lastSentAt":
-		return ec.fieldContext_EmailVerificationProgress_lastSentAt(ctx, field)
+	case "email":
+		return ec.fieldContext_EmailVerification_email(ctx, field)
+	case "nextResendAt":
+		return ec.fieldContext_EmailVerification_nextResendAt(ctx, field)
 	}
-	return nil, fmt.Errorf("no field named %q was found under type EmailVerificationProgress", field.Name)
+	return nil, fmt.Errorf("no field named %q was found under type EmailVerification", field.Name)
 }
 
 func (ec *executionContext) childFields_LoginPayload(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
@@ -735,62 +734,39 @@ func (ec *executionContext) field___Type_inputFields_args(ctx context.Context, r
 
 // region    **************************** field.gotpl *****************************
 
-func (ec *executionContext) _EmailVerificationProgress_attempts(ctx context.Context, field graphql.CollectedField, obj *EmailVerificationProgress) (ret graphql.Marshaler) {
+func (ec *executionContext) _EmailVerification_email(ctx context.Context, field graphql.CollectedField, obj *EmailVerification) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
 		ec.OperationContext,
 		field,
 		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.fieldContext_EmailVerificationProgress_attempts(ctx, field)
+			return ec.fieldContext_EmailVerification_email(ctx, field)
 		},
 		func(ctx context.Context) (any, error) {
-			return obj.Attempts, nil
+			return obj.Email, nil
 		},
 		nil,
-		func(ctx context.Context, selections ast.SelectionSet, v int) graphql.Marshaler {
-			return ec.marshalNInt2int(ctx, selections, v)
+		func(ctx context.Context, selections ast.SelectionSet, v kernel.Email) graphql.Marshaler {
+			return ec.marshalNEmail2githubᚗcomᚋnazariyholovachᚋmellowᚋappsᚋapiᚋinternalᚋsharedᚋkernelᚐEmail(ctx, selections, v)
 		},
 		true,
 		true,
 	)
 }
-func (ec *executionContext) fieldContext_EmailVerificationProgress_attempts(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("EmailVerificationProgress", field, false, false, "Int")
+func (ec *executionContext) fieldContext_EmailVerification_email(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("EmailVerification", field, false, false, "Email")
 }
 
-func (ec *executionContext) _EmailVerificationProgress_resendCount(ctx context.Context, field graphql.CollectedField, obj *EmailVerificationProgress) (ret graphql.Marshaler) {
+func (ec *executionContext) _EmailVerification_nextResendAt(ctx context.Context, field graphql.CollectedField, obj *EmailVerification) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
 		ec.OperationContext,
 		field,
 		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.fieldContext_EmailVerificationProgress_resendCount(ctx, field)
+			return ec.fieldContext_EmailVerification_nextResendAt(ctx, field)
 		},
 		func(ctx context.Context) (any, error) {
-			return obj.ResendCount, nil
-		},
-		nil,
-		func(ctx context.Context, selections ast.SelectionSet, v int) graphql.Marshaler {
-			return ec.marshalNInt2int(ctx, selections, v)
-		},
-		true,
-		true,
-	)
-}
-func (ec *executionContext) fieldContext_EmailVerificationProgress_resendCount(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("EmailVerificationProgress", field, false, false, "Int")
-}
-
-func (ec *executionContext) _EmailVerificationProgress_lastSentAt(ctx context.Context, field graphql.CollectedField, obj *EmailVerificationProgress) (ret graphql.Marshaler) {
-	return graphql.ResolveField(
-		ctx,
-		ec.OperationContext,
-		field,
-		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.fieldContext_EmailVerificationProgress_lastSentAt(ctx, field)
-		},
-		func(ctx context.Context) (any, error) {
-			return obj.LastSentAt, nil
+			return obj.NextResendAt, nil
 		},
 		nil,
 		func(ctx context.Context, selections ast.SelectionSet, v kernel.Timestamp) graphql.Marshaler {
@@ -800,8 +776,8 @@ func (ec *executionContext) _EmailVerificationProgress_lastSentAt(ctx context.Co
 		true,
 	)
 }
-func (ec *executionContext) fieldContext_EmailVerificationProgress_lastSentAt(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("EmailVerificationProgress", field, false, false, "Timestamp")
+func (ec *executionContext) fieldContext_EmailVerification_nextResendAt(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("EmailVerification", field, false, false, "Timestamp")
 }
 
 func (ec *executionContext) _LoginPayload_accessToken(ctx context.Context, field graphql.CollectedField, obj *LoginPayload) (ret graphql.Marshaler) {
@@ -1082,6 +1058,51 @@ func (ec *executionContext) fieldContext_Mutation_verifyEmail(ctx context.Contex
 	return fc, nil
 }
 
+func (ec *executionContext) _Mutation_resendEmailVerification(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_resendEmailVerification(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return ec.Resolvers.Mutation().ResendEmailVerification(ctx)
+		},
+		func(ctx context.Context, next graphql.Resolver) graphql.Resolver {
+			directive0 := next
+
+			directive1 := func(ctx context.Context) (any, error) {
+				if ec.Directives.Auth == nil {
+					var zeroVal *EmailVerification
+					return zeroVal, errors.New("directive auth is not implemented")
+				}
+				return ec.Directives.Auth(ctx, nil, directive0)
+			}
+
+			next = directive1
+			return next
+		},
+		func(ctx context.Context, selections ast.SelectionSet, v *EmailVerification) graphql.Marshaler {
+			return ec.marshalNEmailVerification2ᚖgithubᚗcomᚋnazariyholovachᚋmellowᚋappsᚋapiᚋinternalᚋtransportᚋgraphqlᚋgeneratedᚐEmailVerification(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Mutation_resendEmailVerification(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_EmailVerification(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _Query_me(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -1143,7 +1164,7 @@ func (ec *executionContext) _Query_emailVerification(ctx context.Context, field 
 
 			directive1 := func(ctx context.Context) (any, error) {
 				if ec.Directives.Auth == nil {
-					var zeroVal *EmailVerificationProgress
+					var zeroVal *EmailVerification
 					return zeroVal, errors.New("directive auth is not implemented")
 				}
 				return ec.Directives.Auth(ctx, nil, directive0)
@@ -1152,8 +1173,8 @@ func (ec *executionContext) _Query_emailVerification(ctx context.Context, field 
 			next = directive1
 			return next
 		},
-		func(ctx context.Context, selections ast.SelectionSet, v *EmailVerificationProgress) graphql.Marshaler {
-			return ec.marshalNEmailVerificationProgress2ᚖgithubᚗcomᚋnazariyholovachᚋmellowᚋappsᚋapiᚋinternalᚋtransportᚋgraphqlᚋgeneratedᚐEmailVerificationProgress(ctx, selections, v)
+		func(ctx context.Context, selections ast.SelectionSet, v *EmailVerification) graphql.Marshaler {
+			return ec.marshalNEmailVerification2ᚖgithubᚗcomᚋnazariyholovachᚋmellowᚋappsᚋapiᚋinternalᚋtransportᚋgraphqlᚋgeneratedᚐEmailVerification(ctx, selections, v)
 		},
 		true,
 		true,
@@ -1166,7 +1187,7 @@ func (ec *executionContext) fieldContext_Query_emailVerification(_ context.Conte
 		IsMethod:   true,
 		IsResolver: true,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.childFields_EmailVerificationProgress(ctx, field)
+			return ec.childFields_EmailVerification(ctx, field)
 		},
 	}
 	return fc, nil
@@ -2662,29 +2683,24 @@ func UnmarshalVerifyEmailInput(ctx context.Context, raw any) (VerifyEmailInput, 
 
 // region    **************************** object.gotpl ****************************
 
-var emailVerificationProgressImplementors = []string{"EmailVerificationProgress"}
+var emailVerificationImplementors = []string{"EmailVerification"}
 
-func (ec *executionContext) _EmailVerificationProgress(ctx context.Context, sel ast.SelectionSet, obj *EmailVerificationProgress) graphql.Marshaler {
-	fields := graphql.CollectFields(ec.OperationContext, sel, emailVerificationProgressImplementors)
+func (ec *executionContext) _EmailVerification(ctx context.Context, sel ast.SelectionSet, obj *EmailVerification) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, emailVerificationImplementors)
 
 	out := graphql.NewFieldSet(fields)
 	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
-			out.Values[i] = graphql.MarshalString("EmailVerificationProgress")
-		case "attempts":
-			out.Values[i] = ec._EmailVerificationProgress_attempts(ctx, field, obj)
+			out.Values[i] = graphql.MarshalString("EmailVerification")
+		case "email":
+			out.Values[i] = ec._EmailVerification_email(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
-		case "resendCount":
-			out.Values[i] = ec._EmailVerificationProgress_resendCount(ctx, field, obj)
-			if out.Values[i] == graphql.Null {
-				out.Invalids++
-			}
-		case "lastSentAt":
-			out.Values[i] = ec._EmailVerificationProgress_lastSentAt(ctx, field, obj)
+		case "nextResendAt":
+			out.Values[i] = ec._EmailVerification_nextResendAt(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
@@ -2798,6 +2814,13 @@ func (ec *executionContext) _Mutation(ctx context.Context, sel ast.SelectionSet)
 		case "verifyEmail":
 			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
 				return ec._Mutation_verifyEmail(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "resendEmailVerification":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_resendEmailVerification(ctx, field)
 			})
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
@@ -3395,26 +3418,12 @@ func (ec *executionContext) marshalNEmail2githubᚗcomᚋnazariyholovachᚋmello
 	return res
 }
 
-func (ec *executionContext) marshalNEmailVerificationProgress2ᚖgithubᚗcomᚋnazariyholovachᚋmellowᚋappsᚋapiᚋinternalᚋtransportᚋgraphqlᚋgeneratedᚐEmailVerificationProgress(ctx context.Context, sel ast.SelectionSet, v *EmailVerificationProgress) graphql.Marshaler {
+func (ec *executionContext) marshalNEmailVerification2ᚖgithubᚗcomᚋnazariyholovachᚋmellowᚋappsᚋapiᚋinternalᚋtransportᚋgraphqlᚋgeneratedᚐEmailVerification(ctx context.Context, sel ast.SelectionSet, v *EmailVerification) graphql.Marshaler {
 	if v == nil {
-		graphql.AddInvalidNullError(ctx, "EmailVerificationProgress!")
+		graphql.AddInvalidNullError(ctx, "EmailVerification!")
 		return graphql.Null
 	}
-	return ec._EmailVerificationProgress(ctx, sel, v)
-}
-
-func (ec *executionContext) unmarshalNInt2int(ctx context.Context, v any) (int, error) {
-	res, err := graphql.UnmarshalInt(v)
-	return res, graphql.ErrorOnPath(ctx, err)
-}
-
-func (ec *executionContext) marshalNInt2int(ctx context.Context, sel ast.SelectionSet, v int) graphql.Marshaler {
-	_ = sel
-	res := graphql.MarshalInt(v)
-	if res == graphql.Null {
-		graphql.AddInvalidNullFromMarshaler(ctx, "Int!")
-	}
-	return res
+	return ec._EmailVerification(ctx, sel, v)
 }
 
 func (ec *executionContext) unmarshalNLoginInput2githubᚗcomᚋnazariyholovachᚋmellowᚋappsᚋapiᚋinternalᚋtransportᚋgraphqlᚋgeneratedᚐLoginInput(ctx context.Context, v any) (LoginInput, error) {

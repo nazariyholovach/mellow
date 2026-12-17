@@ -406,24 +406,24 @@ func (_m *MockEmailVerificationReader) EXPECT() *MockEmailVerificationReader_Exp
 	return &MockEmailVerificationReader_Expecter{mock: &_m.Mock}
 }
 
-// GetEmailVerificationProgressByUserID provides a mock function for the type MockEmailVerificationReader
-func (_mock *MockEmailVerificationReader) GetEmailVerificationProgressByUserID(ctx context.Context, userID kernel.UUID) (*EmailVerificationProgressProjection, error) {
+// GetEmailVerificationByUserID provides a mock function for the type MockEmailVerificationReader
+func (_mock *MockEmailVerificationReader) GetEmailVerificationByUserID(ctx context.Context, userID kernel.UUID) (*domain.EmailVerification, error) {
 	ret := _mock.Called(ctx, userID)
 
 	if len(ret) == 0 {
-		panic("no return value specified for GetEmailVerificationProgressByUserID")
+		panic("no return value specified for GetEmailVerificationByUserID")
 	}
 
-	var r0 *EmailVerificationProgressProjection
+	var r0 *domain.EmailVerification
 	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(context.Context, kernel.UUID) (*EmailVerificationProgressProjection, error)); ok {
+	if returnFunc, ok := ret.Get(0).(func(context.Context, kernel.UUID) (*domain.EmailVerification, error)); ok {
 		return returnFunc(ctx, userID)
 	}
-	if returnFunc, ok := ret.Get(0).(func(context.Context, kernel.UUID) *EmailVerificationProgressProjection); ok {
+	if returnFunc, ok := ret.Get(0).(func(context.Context, kernel.UUID) *domain.EmailVerification); ok {
 		r0 = returnFunc(ctx, userID)
 	} else {
 		if ret.Get(0) != nil {
-			r0 = ret.Get(0).(*EmailVerificationProgressProjection)
+			r0 = ret.Get(0).(*domain.EmailVerification)
 		}
 	}
 	if returnFunc, ok := ret.Get(1).(func(context.Context, kernel.UUID) error); ok {
@@ -434,19 +434,19 @@ func (_mock *MockEmailVerificationReader) GetEmailVerificationProgressByUserID(c
 	return r0, r1
 }
 
-// MockEmailVerificationReader_GetEmailVerificationProgressByUserID_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'GetEmailVerificationProgressByUserID'
-type MockEmailVerificationReader_GetEmailVerificationProgressByUserID_Call struct {
+// MockEmailVerificationReader_GetEmailVerificationByUserID_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'GetEmailVerificationByUserID'
+type MockEmailVerificationReader_GetEmailVerificationByUserID_Call struct {
 	*mock.Call
 }
 
-// GetEmailVerificationProgressByUserID is a helper method to define mock.On call
+// GetEmailVerificationByUserID is a helper method to define mock.On call
 //   - ctx context.Context
 //   - userID kernel.UUID
-func (_e *MockEmailVerificationReader_Expecter) GetEmailVerificationProgressByUserID(ctx any, userID any) *MockEmailVerificationReader_GetEmailVerificationProgressByUserID_Call {
-	return &MockEmailVerificationReader_GetEmailVerificationProgressByUserID_Call{Call: _e.mock.On("GetEmailVerificationProgressByUserID", ctx, userID)}
+func (_e *MockEmailVerificationReader_Expecter) GetEmailVerificationByUserID(ctx any, userID any) *MockEmailVerificationReader_GetEmailVerificationByUserID_Call {
+	return &MockEmailVerificationReader_GetEmailVerificationByUserID_Call{Call: _e.mock.On("GetEmailVerificationByUserID", ctx, userID)}
 }
 
-func (_c *MockEmailVerificationReader_GetEmailVerificationProgressByUserID_Call) Run(run func(ctx context.Context, userID kernel.UUID)) *MockEmailVerificationReader_GetEmailVerificationProgressByUserID_Call {
+func (_c *MockEmailVerificationReader_GetEmailVerificationByUserID_Call) Run(run func(ctx context.Context, userID kernel.UUID)) *MockEmailVerificationReader_GetEmailVerificationByUserID_Call {
 	_c.Call.Run(func(args mock.Arguments) {
 		var arg0 context.Context
 		if args[0] != nil {
@@ -464,12 +464,12 @@ func (_c *MockEmailVerificationReader_GetEmailVerificationProgressByUserID_Call)
 	return _c
 }
 
-func (_c *MockEmailVerificationReader_GetEmailVerificationProgressByUserID_Call) Return(emailVerificationProgressProjection *EmailVerificationProgressProjection, err error) *MockEmailVerificationReader_GetEmailVerificationProgressByUserID_Call {
-	_c.Call.Return(emailVerificationProgressProjection, err)
+func (_c *MockEmailVerificationReader_GetEmailVerificationByUserID_Call) Return(emailVerification *domain.EmailVerification, err error) *MockEmailVerificationReader_GetEmailVerificationByUserID_Call {
+	_c.Call.Return(emailVerification, err)
 	return _c
 }
 
-func (_c *MockEmailVerificationReader_GetEmailVerificationProgressByUserID_Call) RunAndReturn(run func(ctx context.Context, userID kernel.UUID) (*EmailVerificationProgressProjection, error)) *MockEmailVerificationReader_GetEmailVerificationProgressByUserID_Call {
+func (_c *MockEmailVerificationReader_GetEmailVerificationByUserID_Call) RunAndReturn(run func(ctx context.Context, userID kernel.UUID) (*domain.EmailVerification, error)) *MockEmailVerificationReader_GetEmailVerificationByUserID_Call {
 	_c.Call.Return(run)
 	return _c
 }
@@ -690,6 +690,63 @@ func (_c *MockEmailVerificationRepo_IncrementEmailVerificationAttemptsByUserID_C
 	return _c
 }
 
+// UpdateEmailVerificationCodeByUserID provides a mock function for the type MockEmailVerificationRepo
+func (_mock *MockEmailVerificationRepo) UpdateEmailVerificationCodeByUserID(ctx context.Context, data UpdateEmailVerificationCodeByUserIDData) error {
+	ret := _mock.Called(ctx, data)
+
+	if len(ret) == 0 {
+		panic("no return value specified for UpdateEmailVerificationCodeByUserID")
+	}
+
+	var r0 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, UpdateEmailVerificationCodeByUserIDData) error); ok {
+		r0 = returnFunc(ctx, data)
+	} else {
+		r0 = ret.Error(0)
+	}
+	return r0
+}
+
+// MockEmailVerificationRepo_UpdateEmailVerificationCodeByUserID_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'UpdateEmailVerificationCodeByUserID'
+type MockEmailVerificationRepo_UpdateEmailVerificationCodeByUserID_Call struct {
+	*mock.Call
+}
+
+// UpdateEmailVerificationCodeByUserID is a helper method to define mock.On call
+//   - ctx context.Context
+//   - data UpdateEmailVerificationCodeByUserIDData
+func (_e *MockEmailVerificationRepo_Expecter) UpdateEmailVerificationCodeByUserID(ctx any, data any) *MockEmailVerificationRepo_UpdateEmailVerificationCodeByUserID_Call {
+	return &MockEmailVerificationRepo_UpdateEmailVerificationCodeByUserID_Call{Call: _e.mock.On("UpdateEmailVerificationCodeByUserID", ctx, data)}
+}
+
+func (_c *MockEmailVerificationRepo_UpdateEmailVerificationCodeByUserID_Call) Run(run func(ctx context.Context, data UpdateEmailVerificationCodeByUserIDData)) *MockEmailVerificationRepo_UpdateEmailVerificationCodeByUserID_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 UpdateEmailVerificationCodeByUserIDData
+		if args[1] != nil {
+			arg1 = args[1].(UpdateEmailVerificationCodeByUserIDData)
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *MockEmailVerificationRepo_UpdateEmailVerificationCodeByUserID_Call) Return(err error) *MockEmailVerificationRepo_UpdateEmailVerificationCodeByUserID_Call {
+	_c.Call.Return(err)
+	return _c
+}
+
+func (_c *MockEmailVerificationRepo_UpdateEmailVerificationCodeByUserID_Call) RunAndReturn(run func(ctx context.Context, data UpdateEmailVerificationCodeByUserIDData) error) *MockEmailVerificationRepo_UpdateEmailVerificationCodeByUserID_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
 // NewMockAuthSessionReader creates a new instance of MockAuthSessionReader. It also registers a testing interface on the mock and a cleanup function to assert the mocks expectations.
 // The first argument is typically a *testing.T value.
 func NewMockAuthSessionReader(t interface {
@@ -831,31 +888,20 @@ func (_m *MockAuthSessionRepo) EXPECT() *MockAuthSessionRepo_Expecter {
 }
 
 // CreateAuthSession provides a mock function for the type MockAuthSessionRepo
-func (_mock *MockAuthSessionRepo) CreateAuthSession(ctx context.Context, data CreateAuthSessionData) (*domain.AuthSession, error) {
+func (_mock *MockAuthSessionRepo) CreateAuthSession(ctx context.Context, data CreateAuthSessionData) error {
 	ret := _mock.Called(ctx, data)
 
 	if len(ret) == 0 {
 		panic("no return value specified for CreateAuthSession")
 	}
 
-	var r0 *domain.AuthSession
-	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(context.Context, CreateAuthSessionData) (*domain.AuthSession, error)); ok {
-		return returnFunc(ctx, data)
-	}
-	if returnFunc, ok := ret.Get(0).(func(context.Context, CreateAuthSessionData) *domain.AuthSession); ok {
+	var r0 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, CreateAuthSessionData) error); ok {
 		r0 = returnFunc(ctx, data)
 	} else {
-		if ret.Get(0) != nil {
-			r0 = ret.Get(0).(*domain.AuthSession)
-		}
+		r0 = ret.Error(0)
 	}
-	if returnFunc, ok := ret.Get(1).(func(context.Context, CreateAuthSessionData) error); ok {
-		r1 = returnFunc(ctx, data)
-	} else {
-		r1 = ret.Error(1)
-	}
-	return r0, r1
+	return r0
 }
 
 // MockAuthSessionRepo_CreateAuthSession_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'CreateAuthSession'
@@ -888,12 +934,12 @@ func (_c *MockAuthSessionRepo_CreateAuthSession_Call) Run(run func(ctx context.C
 	return _c
 }
 
-func (_c *MockAuthSessionRepo_CreateAuthSession_Call) Return(authSession *domain.AuthSession, err error) *MockAuthSessionRepo_CreateAuthSession_Call {
-	_c.Call.Return(authSession, err)
+func (_c *MockAuthSessionRepo_CreateAuthSession_Call) Return(err error) *MockAuthSessionRepo_CreateAuthSession_Call {
+	_c.Call.Return(err)
 	return _c
 }
 
-func (_c *MockAuthSessionRepo_CreateAuthSession_Call) RunAndReturn(run func(ctx context.Context, data CreateAuthSessionData) (*domain.AuthSession, error)) *MockAuthSessionRepo_CreateAuthSession_Call {
+func (_c *MockAuthSessionRepo_CreateAuthSession_Call) RunAndReturn(run func(ctx context.Context, data CreateAuthSessionData) error) *MockAuthSessionRepo_CreateAuthSession_Call {
 	_c.Call.Return(run)
 	return _c
 }

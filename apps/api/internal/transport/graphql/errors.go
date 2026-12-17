@@ -22,6 +22,8 @@ const (
 	codeInvalidPassword           = "INVALID_PASSWORD"
 	codeInvalidVerificationCode   = "INVALID_VERIFICATION_CODE"
 	codeEmailVerificationNotFound = "EMAIL_VERIFICATION_NOT_FOUND"
+	codeEmailAlreadyVerified      = "EMAIL_ALREADY_VERIFIED"
+	codeResendCooldownActive      = "RESEND_COOLDOWN_ACTIVE"
 )
 
 var clientErrors = []struct {
@@ -39,6 +41,8 @@ var clientErrors = []struct {
 	{authdomain.ErrPasswordInvalidCharacter, "password may contain only latin letters, digits, symbols and spaces", codeInvalidPassword},
 	{authapp.ErrInvalidVerificationCode, "verification code is invalid", codeInvalidVerificationCode},
 	{authdomain.ErrEmailVerificationNotFound, "no pending email verification", codeEmailVerificationNotFound},
+	{authdomain.ErrEmailAlreadyVerified, "email is already verified", codeEmailAlreadyVerified},
+	{authdomain.ErrEmailVerificationResendCooldownActive, "verification email was sent recently, try again later", codeResendCooldownActive},
 }
 
 func PresentError(ctx context.Context, err error) *gqlerror.Error {

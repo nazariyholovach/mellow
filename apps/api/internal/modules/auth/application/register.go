@@ -3,13 +3,10 @@ package application
 import (
 	"context"
 	"fmt"
-	"time"
 
 	"github.com/nazariyholovach/mellow/apps/api/internal/modules/auth/domain"
 	"github.com/nazariyholovach/mellow/apps/api/internal/shared/kernel"
 )
-
-const emailVerificationTemplate = "email_verification"
 
 type RegisterInput struct {
 	Email    kernel.Email
@@ -81,11 +78,8 @@ func (r *Register) Execute(ctx context.Context, input RegisterInput) (*RegisterO
 	}
 
 	go func() {
-		ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
-		defer cancel()
-
 		// TODO: Log the send error once there is a general logger.
-		_ = r.emailer.Send(ctx, user.Email(), emailVerificationTemplate, struct{ Code string }{
+		_ = r.emailer.Send(context.WithoutCancel(ctx), user.Email(), emailVerificationTemplate, struct{ Code string }{
 			Code: verificationCode.Value,
 		})
 	}()

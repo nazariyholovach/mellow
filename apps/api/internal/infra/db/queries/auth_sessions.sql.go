@@ -12,17 +12,11 @@ import (
 	"github.com/google/uuid"
 )
 
-const createAuthSession = `-- name: CreateAuthSession :one
+const createAuthSession = `-- name: CreateAuthSession :exec
 INSERT INTO
 	auth_sessions (user_id, refresh_token_hash, expires_at)
 VALUES
 	($1, $2, $3)
-RETURNING
-	id,
-	user_id,
-	expires_at,
-	revoked_at,
-	created_at
 `
 
 type CreateAuthSessionParams struct {
@@ -31,25 +25,9 @@ type CreateAuthSessionParams struct {
 	ExpiresAt        time.Time `json:"expires_at"`
 }
 
-type CreateAuthSessionRow struct {
-	ID        uuid.UUID  `json:"id"`
-	UserID    uuid.UUID  `json:"user_id"`
-	ExpiresAt time.Time  `json:"expires_at"`
-	RevokedAt *time.Time `json:"revoked_at"`
-	CreatedAt time.Time  `json:"created_at"`
-}
-
-func (q *Queries) CreateAuthSession(ctx context.Context, arg CreateAuthSessionParams) (CreateAuthSessionRow, error) {
-	row := q.db.QueryRow(ctx, createAuthSession, arg.UserID, arg.RefreshTokenHash, arg.ExpiresAt)
-	var i CreateAuthSessionRow
-	err := row.Scan(
-		&i.ID,
-		&i.UserID,
-		&i.ExpiresAt,
-		&i.RevokedAt,
-		&i.CreatedAt,
-	)
-	return i, err
+func (q *Queries) CreateAuthSession(ctx context.Context, arg CreateAuthSessionParams) error {
+	_, err := q.db.Exec(ctx, createAuthSession, arg.UserID, arg.RefreshTokenHash, arg.ExpiresAt)
+	return err
 }
 
 const getAuthSessionByRefreshTokenHash = `-- name: GetAuthSessionByRefreshTokenHash :one

@@ -42,6 +42,24 @@ func (r *EmailVerificationRepo) IncrementEmailVerificationAttemptsByUserID(ctx c
 	return string(codeHash), nil
 }
 
+func (r *EmailVerificationRepo) UpdateEmailVerificationCodeByUserID(ctx context.Context, data application.UpdateEmailVerificationCodeByUserIDData) error {
+	rows, err := r.database.Queries(ctx).UpdateEmailVerificationCodeByUserID(ctx, queries.UpdateEmailVerificationCodeByUserIDParams{
+		CodeHash:    []byte(data.CodeHash),
+		LastSentAt:  data.LastSentAt.Time(),
+		ExpiresAt:   data.ExpiresAt.Time(),
+		UserID:      data.UserID.UUID(),
+		ResendCount: int16(data.ResendCount),
+	})
+	if err != nil {
+		return err
+	}
+	if rows == 0 {
+		return domain.ErrEmailVerificationResendCooldownActive
+	}
+
+	return nil
+}
+
 func (r *EmailVerificationRepo) DeleteEmailVerificationByUserID(ctx context.Context, userID kernel.UUID) error {
 	return r.database.Queries(ctx).DeleteEmailVerificationByUserID(ctx, userID.UUID())
 }
