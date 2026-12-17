@@ -1,5 +1,7 @@
 import eslintReact from '@eslint-react/eslint-plugin'
 import js from '@eslint/js'
+import markdown from '@eslint/markdown'
+import graphql from '@graphql-eslint/eslint-plugin'
 import stylistic from '@stylistic/eslint-plugin'
 import globals from 'globals'
 import reactHooks from 'eslint-plugin-react-hooks'
@@ -70,5 +72,37 @@ export default defineConfig([
 		languageOptions: {
 			globals: globals.browser,
 		},
+	},
+	{
+		files: ['**/*.{graphql,graphqls}'],
+		languageOptions: {
+			parser: graphql.parser,
+			parserOptions: {
+				graphQLConfig: {
+					projects: {
+						schema: { schema: 'apps/api/internal/transport/graphql/schema/*.graphqls' },
+						operations: {
+							schema: 'apps/api/internal/transport/graphql/schema/*.graphqls',
+							documents: ['apps/**/*.graphql', 'packages/**/*.graphql'],
+						},
+					},
+				},
+			},
+		},
+		plugins: { '@graphql-eslint': graphql },
+	},
+	{
+		files: ['**/*.graphqls'],
+		rules: graphql.configs['flat/schema-recommended'].rules,
+	},
+	{
+		files: ['**/*.graphql'],
+		rules: graphql.configs['flat/operations-recommended'].rules,
+	},
+	{
+		files: ['**/*.md'],
+		plugins: { markdown },
+		language: 'markdown/gfm',
+		extends: ['markdown/recommended'],
 	},
 ])
