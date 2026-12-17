@@ -5,7 +5,9 @@
 		"**/Thumbs.db": true,
 		"**/tmp": true,
 		"**/vendor": true,
-		"**/node_modules": true
+		"**/node_modules": true,
+		"**/dist": true,
+		"**/.pnpm-store": true
 	},
 
 	"search.exclude": {
@@ -19,7 +21,7 @@
 		"*.go": "${capture}_test.go",
 		"go.mod": "go.sum",
 		"ports.go": "${capture}_test.go, mocks_test.go",
-		"package.json": "pnpm-lock.yaml, pnpm-workspace.yaml, .prettierrc.json, .prettierignore",
+		"package.json": "pnpm-lock.yaml, pnpm-workspace.yaml, .prettierrc.json, .prettierignore, eslint.config.js",
 		".env.example": ".env",
 		".gitignore": ".gitattributes, .dockerignore"
 	},
@@ -42,11 +44,17 @@
 	},
 
 	"[typescript]": {
-		"editor.defaultFormatter": "esbenp.prettier-vscode"
+		"editor.defaultFormatter": "esbenp.prettier-vscode",
+		"editor.codeActionsOnSave": {
+			"source.fixAll.eslint": "explicit"
+		}
 	},
 
 	"[typescriptreact]": {
-		"editor.defaultFormatter": "esbenp.prettier-vscode"
+		"editor.defaultFormatter": "esbenp.prettier-vscode",
+		"editor.codeActionsOnSave": {
+			"source.fixAll.eslint": "explicit"
+		}
 	},
 
 	"[json]": {

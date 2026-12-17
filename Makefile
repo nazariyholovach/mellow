@@ -1,7 +1,7 @@
 .DEFAULT_GOAL := help
-SERVICES := api
+SERVICES := api web
 
-.PHONY: help up build test lint format stop down clean logs shell api \
+.PHONY: help up build test lint format stop down clean logs shell exec api web db \
         mocks graphql sqlc migrate-create migrate-status migrate-apply migrate-down
 
 # --------------------------------------------------
@@ -29,6 +29,9 @@ logs:
 shell:
 	docker compose exec $(filter-out $@,$(MAKECMDGOALS)) sh
 
+exec:
+	docker compose exec $(filter-out $@,$(MAKECMDGOALS)) $(cmd)
+
 # --------------------------------------------------
 # Code Quality
 # --------------------------------------------------
@@ -46,7 +49,8 @@ lint:
 	@services="$(if $(filter-out $@,$(MAKECMDGOALS)),$(filter-out $@,$(MAKECMDGOALS)),$(SERVICES))"; \
 	for service in $$services; do \
 		case $$service in \
-			api) cd apps/api && golangci-lint run ./... ;; \
+			api) (cd apps/api && golangci-lint run ./...) ;; \
+			web) pnpm exec eslint apps/web ;; \
 			*) echo "Unknown service: $$service"; exit 1 ;; \
 		esac || exit $$?; \
 	done
@@ -98,19 +102,21 @@ bootstrap:
 		case $$service in \
 			api) \
 				go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@latest ;; \
+			web) pnpm install ;; \
 			*) echo "Unknown service: $$service"; exit 1 ;; \
 		esac || exit $$?; \
 	done
 
 help:
 	@echo "Development:"
-	@echo "  make up [service]              Start services"
+	@echo "  make up [service]               Start services"
 	@echo "  make build [service]            Build services"
 	@echo "  make stop [service]             Stop services"
 	@echo "  make down                       Stop and remove containers"
 	@echo "  make clean                      Remove containers and orphans"
 	@echo "  make logs [service]             Follow service logs"
 	@echo "  make shell <service>            Open a shell in a running service"
+	@echo "  make exec <service> cmd=\"...\"   Run a command in a running service"
 	@echo ""
 	@echo "Code Quality:"
 	@echo "  make test <service>             Run tests"
@@ -127,4 +133,10 @@ help:
 	@echo "  make migrate-down               Roll back migrations (undo changes)"
 
 api:
+	@:
+
+web:
+	@:
+
+db:
 	@:

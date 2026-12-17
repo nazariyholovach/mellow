@@ -418,6 +418,8 @@ extend type Mutation {
 	{Name: "../schema/schema.graphqls", Input: `scalar UUID
 scalar Email
 scalar Timestamp
+# TODO: remove this ignore once a field uses URL
+# eslint-disable-next-line @graphql-eslint/no-unreachable-types
 scalar URL
 
 directive @auth on FIELD_DEFINITION
