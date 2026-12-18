@@ -21,7 +21,7 @@
 		"*.go": "${capture}_test.go",
 		"go.mod": "go.sum",
 		"ports.go": "${capture}_test.go, mocks_test.go",
-		"package.json": "pnpm-lock.yaml, pnpm-workspace.yaml, .prettierrc.json, .prettierignore, eslint.config.js",
+		"package.json": "pnpm-lock.yaml, pnpm-workspace.yaml, .prettierrc.json, .prettierignore, eslint.config.js, stylelint.config.js",
 		".env.example": ".env",
 		".gitignore": ".gitattributes, .dockerignore"
 	},
@@ -55,6 +55,10 @@
 		"editor.codeActionsOnSave": {
 			"source.fixAll.eslint": "explicit"
 		}
+	},
+
+	"[css]": {
+		"editor.defaultFormatter": "esbenp.prettier-vscode"
 	},
 
 	"[json]": {

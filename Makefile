@@ -50,7 +50,7 @@ lint:
 	for service in $$services; do \
 		case $$service in \
 			api) (cd apps/api && golangci-lint run ./...) ;; \
-			web) pnpm exec eslint apps/web ;; \
+			web) pnpm exec eslint apps/web && pnpm exec stylelint "apps/web/**/*.css" ;; \
 			*) echo "Unknown service: $$service"; exit 1 ;; \
 		esac || exit $$?; \
 	done
