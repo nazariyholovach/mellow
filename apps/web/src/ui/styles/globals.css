@@ -1,0 +1,19 @@
+@import '@fontsource-variable/bricolage-grotesque/opsz.css';
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/caveat';
+
+@import './tokens/colors.css';
+@import './tokens/typography.css';
+@import './tokens/spacing.css';
+@import './tokens/radius.css';
+@import './tokens/motion.css';
+@import './reset.css';
+
+body {
+	font-family: var(--font-body);
+	font-size: var(--text-md);
+	line-height: var(--leading-normal);
+	color: var(--color-text);
+	background-color: var(--color-background);
+	-webkit-font-smoothing: antialiased;
+}

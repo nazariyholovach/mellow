@@ -1,0 +1,35 @@
+:root {
+	--color-ink: #1b1b22;
+	--color-ink-soft: #24242d;
+	--color-white: #fff;
+	--color-paper: #fffaf6;
+
+	--color-pink: #ff4f9a;
+	--color-pink-light: #ff7fb5;
+	--color-pink-deep: #d33a7d;
+	--color-blush: #ffe4f0;
+	--color-petal: #ffd2e6;
+	--color-lilac: #ddd0ff;
+	--color-mint: #c9f0dc;
+	--color-sun: #ffe08a;
+
+	--color-violet: #9d84ff;
+	--color-green: #3fbf8a;
+	--color-amber: #ffbf3c;
+
+	--color-muted: #6a6a75;
+	--color-line: rgb(27 27 34 / 14%);
+
+	--color-background: var(--color-paper);
+	--color-surface: var(--color-white);
+	--color-text: var(--color-ink);
+	--color-text-muted: var(--color-muted);
+	--color-text-inverse: var(--color-white);
+	--color-border: var(--color-ink);
+	--color-divider: var(--color-line);
+	--color-accent: var(--color-pink);
+	--color-accent-hover: var(--color-pink-light);
+	--color-highlight: var(--color-petal);
+	--color-success: var(--color-green);
+	--color-warning: var(--color-amber);
+}

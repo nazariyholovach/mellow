@@ -1,0 +1,7 @@
+:root {
+	--radius-sm: 8;
+	--radius-md: 12;
+	--radius-lg: 16;
+	--radius-xl: 24;
+	--radius-full: 999;
+}
