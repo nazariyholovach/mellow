@@ -8,7 +8,7 @@ by drawing it.
 | Area     | Stack                                                                                                             |
 | -------- | ----------------------------------------------------------------------------------------------------------------- |
 | Backend  | Go, net/http, GraphQL (gqlgen), PostgreSQL, sqlc (SQL-to-Go code generation), Atlas (migrations), testify (tests) |
-| Frontend | TypeScript, React, TanStack Query, TanStack Router, Axios, Sass                                                   |
+| Frontend | TypeScript, React, TanStack Query, TanStack Router, Axios                                                         |
 | Landing  | Next.js, for the server-rendered pages that attract customers                                                     |
 
 ## Architecture
