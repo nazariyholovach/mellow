@@ -1,7 +1,7 @@
 :root {
-	--radius-sm: 8;
-	--radius-md: 12;
-	--radius-lg: 16;
-	--radius-xl: 24;
-	--radius-full: 999;
+	--radius-sm: 8px;
+	--radius-md: 12px;
+	--radius-lg: 16px;
+	--radius-xl: 24px;
+	--radius-full: 999px;
 }

@@ -1,0 +1,17 @@
+[data-size='sm'] {
+	--control-height: var(--control-height-sm);
+	--control-padding: var(--space-4);
+	--control-text: var(--text-sm);
+}
+
+[data-size='md'] {
+	--control-height: var(--control-height-md);
+	--control-padding: var(--space-5);
+	--control-text: var(--text-md);
+}
+
+[data-size='lg'] {
+	--control-height: var(--control-height-lg);
+	--control-padding: var(--space-6);
+	--control-text: var(--text-lg);
+}

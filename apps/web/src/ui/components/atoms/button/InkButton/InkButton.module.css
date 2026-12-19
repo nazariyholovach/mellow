@@ -1,0 +1,91 @@
+.root {
+	--wave-width: 3rem;
+	--wave-height: 0.625rem;
+	--ink-gap: calc(var(--space-1) / 2);
+	--ink-color: var(--tone);
+	--label-rest: var(--color-text);
+	--label-hover: var(--tone-contrast);
+
+	isolation: isolate;
+	position: relative;
+
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+
+	min-height: var(--control-height);
+	padding-inline: var(--control-padding);
+	border-radius: var(--radius-md);
+
+	font-size: var(--control-text);
+	font-weight: var(--weight-semibold);
+	color: var(--label-rest);
+
+	background-color: var(--color-surface);
+	box-shadow: var(--shadow-soft);
+
+	transition: color var(--duration-base) var(--ease-standard);
+}
+
+.root[data-variant='inverse'] {
+	--ink-color: var(--color-surface);
+	--label-rest: var(--tone-contrast);
+	--label-hover: var(--color-text);
+
+	background-color: var(--tone);
+}
+
+.ink {
+	position: absolute;
+	z-index: -1;
+	inset: var(--ink-gap);
+
+	overflow: hidden;
+
+	border-radius: calc(var(--radius-md) - var(--ink-gap));
+}
+
+.border {
+	color: var(--color-border);
+}
+
+.fill {
+	position: absolute;
+	inset: 0;
+	translate: 0 calc(100% + var(--wave-height));
+	transition: translate var(--duration-slow) var(--ease-standard);
+}
+
+.fill::before {
+	content: '';
+
+	position: absolute;
+	inset: calc(-1 * var(--wave-height)) calc(-1 * var(--wave-width)) 0 0;
+
+	background-color: var(--ink-color);
+
+	mask:
+		url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 10' preserveAspectRatio='none'%3E%3Cpath d='M0 5Q12 0 24 5T48 5V10H0Z'/%3E%3C/svg%3E")
+			0 0 / var(--wave-width) var(--wave-height) repeat-x,
+		linear-gradient(black 0 0) 0 var(--wave-height) / 100% 100% no-repeat;
+
+	animation: wave 1.4s linear infinite paused;
+}
+
+.root:enabled:is(:hover, :focus-visible) {
+	color: var(--label-hover);
+}
+
+.root:enabled:is(:hover, :focus-visible) .fill {
+	translate: 0 0;
+}
+
+.root:enabled:is(:hover, :focus-visible) .fill::before {
+	animation-play-state: running;
+}
+
+@keyframes wave {
+	to {
+		translate: calc(-1 * var(--wave-width)) 0;
+	}
+}
