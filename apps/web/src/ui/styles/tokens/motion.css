@@ -4,6 +4,7 @@
 	--duration-slow: 0.4s;
 
 	--ease-standard: cubic-bezier(0.5, 0, 0.2, 1);
+	--ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
 	--ease-bounce: cubic-bezier(0.3, 1.4, 0.5, 1);
 	--ease-bounce-strong: cubic-bezier(0.3, 1.6, 0.5, 1);
 }

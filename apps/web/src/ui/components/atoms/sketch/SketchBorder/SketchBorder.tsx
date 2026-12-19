@@ -10,7 +10,8 @@ const seeds = new WeakMap<Element, number>()
 const roughnesses = new WeakMap<Element, number>()
 const drawnSizes = new WeakMap<Element, string>()
 const pending = new Set<HTMLElement>()
-let frame = 0
+const settleDelay = 150
+let settleTimer: ReturnType<typeof setTimeout> | undefined
 
 function draw(node: HTMLElement): void {
 	const parent = node.parentElement
@@ -62,12 +63,12 @@ const observer = new ResizeObserver(entries => {
 		}
 	}
 
-	if (pending.size > 0 && frame === 0) {
-		frame = requestAnimationFrame(() => {
-			frame = 0
+	if (pending.size > 0) {
+		clearTimeout(settleTimer)
+		settleTimer = setTimeout(() => {
 			pending.forEach(draw)
 			pending.clear()
-		})
+		}, settleDelay)
 	}
 })
 

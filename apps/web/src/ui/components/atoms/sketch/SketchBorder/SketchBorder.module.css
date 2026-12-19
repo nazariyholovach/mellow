@@ -9,5 +9,5 @@
 	opacity: 0.88;
 	background-color: currentcolor;
 
-	mask: var(--sketch) no-repeat;
+	mask: var(--sketch) 0 0 / 100% 100% no-repeat;
 }
