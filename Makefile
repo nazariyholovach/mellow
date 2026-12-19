@@ -1,7 +1,7 @@
 .DEFAULT_GOAL := help
 SERVICES := api web
 
-.PHONY: help up build test lint format stop down clean logs shell exec api web db \
+.PHONY: help up build test lint format stop down clean logs shell exec api web db storybook \
         mocks graphql sqlc migrate-create migrate-status migrate-apply migrate-down
 
 # --------------------------------------------------
@@ -31,6 +31,9 @@ shell:
 
 exec:
 	docker compose exec $(filter-out $@,$(MAKECMDGOALS)) $(cmd)
+
+storybook:
+	@set -a; . ./.env; set +a; pnpm --filter web storybook
 
 # --------------------------------------------------
 # Code Quality
@@ -117,6 +120,7 @@ help:
 	@echo "  make logs [service]             Follow service logs"
 	@echo "  make shell <service>            Open a shell in a running service"
 	@echo "  make exec <service> cmd=\"...\"   Run a command in a running service"
+	@echo "  make storybook                  Start Storybook to preview UI components"
 	@echo ""
 	@echo "Code Quality:"
 	@echo "  make test <service>             Run tests"

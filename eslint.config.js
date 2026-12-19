@@ -1,3 +1,4 @@
+import storybook from 'eslint-plugin-storybook'
 import eslintReact from '@eslint-react/eslint-plugin'
 import js from '@eslint/js'
 import markdown from '@eslint/markdown'
@@ -11,7 +12,7 @@ import tseslint from 'typescript-eslint'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
-	globalIgnores(['**/dist', '**/.pnpm-store']),
+	globalIgnores(['**/dist', '**/storybook-static', '**/.pnpm-store']),
 	{
 		files: ['**/*.{ts,tsx}'],
 		extends: [
@@ -55,7 +56,7 @@ export default defineConfig([
 					groups: [
 						['^\\u0000(?!.*\\.s?css$)'],
 						['^react', '^@?\\w'],
-						['^@/'],
+						['^@/', '^#'],
 						['^\\.'],
 						['^\\u0000.+\\.s?css$'],
 					],
@@ -72,6 +73,10 @@ export default defineConfig([
 		languageOptions: {
 			globals: globals.browser,
 		},
+	},
+	{
+		files: ['apps/web/.storybook/**'],
+		rules: { 'no-restricted-imports': 'off' },
 	},
 	{
 		files: ['**/*.{graphql,graphqls}'],
@@ -115,4 +120,5 @@ export default defineConfig([
 		language: 'markdown/gfm',
 		extends: ['markdown/recommended'],
 	},
+	...storybook.configs['flat/recommended'],
 ])

@@ -7,6 +7,9 @@
 		"**/vendor": true,
 		"**/node_modules": true,
 		"**/dist": true,
+		"**/storybook-static": true,
+		"**/*storybook.log": true,
+		"**/storybook.lock": true,
 		"**/.pnpm-store": true
 	},
 
@@ -19,6 +22,7 @@
 	"explorer.fileNesting.expand": false,
 	"explorer.fileNesting.patterns": {
 		"*.go": "${capture}_test.go",
+		"*.tsx": "${capture}.module.css, ${capture}.stories.tsx",
 		"go.mod": "go.sum",
 		"ports.go": "${capture}_test.go, mocks_test.go",
 		"package.json": "pnpm-lock.yaml, pnpm-workspace.yaml, .prettierrc.json, .prettierignore, eslint.config.js, stylelint.config.js",
@@ -46,6 +50,7 @@
 	"[typescript]": {
 		"editor.defaultFormatter": "esbenp.prettier-vscode",
 		"editor.codeActionsOnSave": {
+			"source.removeUnusedImports": "explicit",
 			"source.fixAll.eslint": "explicit"
 		}
 	},
@@ -53,12 +58,16 @@
 	"[typescriptreact]": {
 		"editor.defaultFormatter": "esbenp.prettier-vscode",
 		"editor.codeActionsOnSave": {
+			"source.removeUnusedImports": "explicit",
 			"source.fixAll.eslint": "explicit"
 		}
 	},
 
 	"[css]": {
-		"editor.defaultFormatter": "esbenp.prettier-vscode"
+		"editor.defaultFormatter": "esbenp.prettier-vscode",
+		"editor.codeActionsOnSave": {
+			"source.fixAll.stylelint": "explicit"
+		}
 	},
 
 	"[json]": {

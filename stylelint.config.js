@@ -1,12 +1,11 @@
 const spacingProperties =
 	'/^(margin|padding|gap|row-gap|column-gap|inset|top|right|bottom|left|width|height|min-width|min-height|max-width|max-height)(-.+)?$/'
 const rawLength = '/^-?\\d*\\.?\\d+(px|rem|em)\\b/'
-const rawTime = '/\\b\\d*\\.?\\d+m?s\\b/'
 
 export default {
-	extends: ['stylelint-config-standard'],
+	extends: ['stylelint-config-standard', 'stylelint-config-clean-order'],
 	referenceFiles: ['apps/web/src/ui/styles/tokens/*.css'],
-	ignoreFiles: ['**/dist/**', '**/node_modules/**'],
+	ignoreFiles: ['**/dist/**', '**/storybook-static/**', '**/node_modules/**'],
 	rules: {
 		'import-notation': 'string',
 		'at-rule-empty-line-before': null,
@@ -16,10 +15,13 @@ export default {
 		'function-disallowed-list': ['rgb', 'rgba', 'hsl', 'hsla', 'hwb', 'oklch', 'cubic-bezier'],
 		'declaration-property-value-disallowed-list': {
 			[spacingProperties]: [rawLength],
-			'/^(transition|animation)(-duration|-delay)?$/': [rawTime],
-			'/^(transition|animation)(-timing-function)?$/': [
-				'/\\b(ease|ease-in|ease-out|ease-in-out|linear)\\b/',
-			],
+		},
+		'declaration-property-value-allowed-list': {
+			'font-family': ['/^var\\(--font-/', 'inherit'],
+			'font-size': ['/^var\\(--(text|control-text)/', 'inherit'],
+			'font-weight': ['/^var\\(--weight-/', 'inherit'],
+			'line-height': ['/^var\\(--leading-/', 'inherit'],
+			'letter-spacing': ['/^var\\(--tracking-/', 'inherit'],
 		},
 	},
 	overrides: [
@@ -29,6 +31,7 @@ export default {
 				'color-no-hex': null,
 				'function-disallowed-list': null,
 				'declaration-property-value-disallowed-list': null,
+				'declaration-property-value-allowed-list': null,
 			},
 		},
 	],
