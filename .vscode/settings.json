@@ -22,10 +22,11 @@
 	"explorer.fileNesting.expand": false,
 	"explorer.fileNesting.patterns": {
 		"*.go": "${capture}_test.go",
-		"*.tsx": "${capture}.module.css, ${capture}.stories.tsx",
+		"*.ts": "${capture}.spec.ts",
+		"*.tsx": "${capture}.module.css, ${capture}.stories.tsx, ${capture}.spec.tsx",
 		"go.mod": "go.sum",
 		"ports.go": "${capture}_test.go, mocks_test.go",
-		"package.json": "pnpm-lock.yaml, pnpm-workspace.yaml, .prettierrc.json, .prettierignore, eslint.config.js, stylelint.config.js",
+		"package.json": "pnpm-lock.yaml, vitest.setup.ts, pnpm-workspace.yaml, .prettierrc.json, .prettierignore, eslint.config.js, stylelint.config.js",
 		".env.example": ".env",
 		".gitignore": ".gitattributes, .dockerignore"
 	},

@@ -43,7 +43,8 @@ test:
 	@services="$(if $(filter-out $@,$(MAKECMDGOALS)),$(filter-out $@,$(MAKECMDGOALS)),$(SERVICES))"; \
 	for service in $$services; do \
 		case $$service in \
-			api) cd apps/api && go test ./... ;; \
+			api) (cd apps/api && go test ./...) ;; \
+			web) (cd apps/web && pnpm test) ;; \
 			*) echo "Unknown service: $$service"; exit 1 ;; \
 		esac || exit $$?; \
 	done
