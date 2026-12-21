@@ -1,0 +1,29 @@
+.root {
+	display: inline-flex;
+	gap: var(--space-1);
+	align-items: center;
+}
+
+.key {
+	position: relative;
+
+	display: inline-grid;
+	place-items: center;
+
+	min-width: var(--space-6);
+	padding: var(--space-1) var(--space-2);
+	border-radius: var(--radius-sm);
+
+	font-family: var(--font-mono);
+	font-size: var(--text-xs);
+	font-weight: var(--weight-semibold);
+	line-height: var(--leading-none);
+	color: var(--color-text);
+
+	background-color: var(--color-surface);
+	box-shadow: var(--shadow-soft);
+}
+
+.border {
+	color: var(--color-border);
+}

@@ -2,6 +2,7 @@
 	--font-display: 'Bricolage Grotesque Variable', system-ui, sans-serif;
 	--font-body: 'Inter Variable', system-ui, sans-serif;
 	--font-hand: 'Caveat Variable', cursive;
+	--font-mono: ui-monospace, monospace;
 
 	--text-2xs: 0.6875rem;
 	--text-xs: 0.75rem;
