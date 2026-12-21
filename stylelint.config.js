@@ -1,5 +1,5 @@
 const spacingProperties =
-	'/^(margin|padding|gap|row-gap|column-gap|inset|top|right|bottom|left|width|height|min-width|min-height|max-width|max-height)(-.+)?$/'
+	'/^(margin|padding|gap|row-gap|column-gap|inset|top|right|bottom|left)(-.+)?$/'
 const rawLength = '/^-?\\d*\\.?\\d+(px|rem|em)\\b/'
 
 export default {
