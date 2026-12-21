@@ -53,5 +53,5 @@
 }
 
 .root:enabled:is(:hover, :focus-visible) .label {
-	translate: var(--dot-size) 0;
+	translate: 0.625rem 0;
 }

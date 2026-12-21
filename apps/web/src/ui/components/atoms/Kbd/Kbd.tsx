@@ -14,7 +14,7 @@ export function Kbd({ keys, className, ...props }: Props): ReactElement {
 		<kbd className={clsx(styles.root, className)} {...props}>
 			{keys.map(key => (
 				<kbd key={key} className={styles.key}>
-					<SketchBorder className={styles.border} />
+					<SketchBorder className={styles.border} roughness={0.2} />
 					{key}
 				</kbd>
 			))}
