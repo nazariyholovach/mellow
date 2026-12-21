@@ -1,0 +1,26 @@
+.root {
+	position: relative;
+
+	display: inline-flex;
+	gap: var(--space-2);
+	align-items: center;
+
+	padding: var(--space-1) var(--space-3);
+	border-radius: var(--radius-full);
+
+	font-size: var(--text-xs);
+	font-weight: var(--weight-semibold);
+	color: var(--color-text);
+	white-space: nowrap;
+
+	background-color: var(--tone-soft);
+}
+
+.root[data-variant='solid'] {
+	color: var(--tone-contrast);
+	background-color: var(--tone);
+}
+
+.border {
+	color: var(--color-border);
+}

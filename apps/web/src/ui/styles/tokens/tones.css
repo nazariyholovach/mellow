@@ -1,6 +1,6 @@
 [data-tone='pink'] {
 	--tone: var(--color-pink);
-	--tone-soft: var(--color-petal);
+	--tone-soft: var(--color-blush);
 	--tone-contrast: var(--color-white);
 }
 

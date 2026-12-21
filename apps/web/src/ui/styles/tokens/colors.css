@@ -2,7 +2,7 @@
 	--color-ink: #1b1b22;
 	--color-ink-soft: #24242d;
 	--color-white: #fff;
-	--color-paper: #fffaf6;
+	--color-paper: #fcfaf8;
 
 	--color-pink: #ff4f9a;
 	--color-pink-light: #ff7fb5;
@@ -22,10 +22,10 @@
 
 	--color-background: var(--color-paper);
 	--color-surface: var(--color-white);
-	--color-text: var(--color-ink);
+	--color-text: var(--color-ink-soft);
 	--color-text-muted: var(--color-muted);
 	--color-text-inverse: var(--color-white);
-	--color-border: var(--color-ink);
+	--color-border: var(--color-ink-soft);
 	--color-divider: var(--color-line);
 	--color-accent: var(--color-pink);
 	--color-accent-hover: var(--color-pink-light);
