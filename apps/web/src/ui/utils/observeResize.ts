@@ -15,7 +15,10 @@ export function observeResize(element: Element, onResize: ResizeCallback): () =>
 	observer.observe(element)
 
 	return () => {
-		elementCallbacks.delete(onResize)
+		if (!elementCallbacks.delete(onResize)) {
+			return
+		}
+
 		if (elementCallbacks.size === 0) {
 			observer.unobserve(element)
 			callbacks.delete(element)

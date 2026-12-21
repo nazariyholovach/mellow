@@ -23,5 +23,5 @@
 		"noFallthroughCasesInSwitch": true,
 		"paths": { "@/*": ["./src/*"] }
 	},
-	"include": ["src", ".storybook/preview.ts"]
+	"include": ["src", ".storybook/preview.ts", "vitest.setup.ts"]
 }
