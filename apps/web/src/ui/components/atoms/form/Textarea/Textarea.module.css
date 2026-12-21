@@ -1,0 +1,32 @@
+.root {
+	position: relative;
+
+	display: block;
+
+	border-radius: var(--radius-md);
+
+	background-color: var(--color-surface);
+	box-shadow: var(--shadow-soft);
+
+	transition: box-shadow var(--duration-fast) var(--ease-standard);
+}
+
+.root:focus-within {
+	box-shadow: 0 0 0 4px var(--color-blush);
+}
+
+.border {
+	color: var(--color-border);
+}
+
+.textarea {
+	resize: vertical;
+
+	display: block;
+
+	width: 100%;
+	min-height: 6rem;
+	padding: var(--space-3) var(--space-4);
+
+	outline: 0;
+}

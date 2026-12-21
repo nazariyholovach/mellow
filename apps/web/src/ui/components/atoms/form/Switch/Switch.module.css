@@ -1,0 +1,48 @@
+.root {
+	--track-width: 3.375rem;
+	--track-height: 1.875rem;
+	--thumb-size: 1.25rem;
+	--thumb-gap: calc((var(--track-height) - var(--thumb-size)) / 2);
+
+	position: relative;
+
+	flex: none;
+
+	width: var(--track-width);
+	height: var(--track-height);
+	border-radius: var(--radius-full);
+
+	background-color: var(--color-surface);
+
+	transition: background-color var(--duration-base) var(--ease-standard);
+}
+
+.root[data-state='checked'] {
+	background-color: var(--color-accent);
+}
+
+.border {
+	color: var(--color-border);
+}
+
+.thumb {
+	position: absolute;
+	inset-block-start: var(--thumb-gap);
+	inset-inline-start: var(--thumb-gap);
+
+	width: var(--thumb-size);
+	height: var(--thumb-size);
+	border-radius: 50%;
+
+	background-color: var(--color-text);
+
+	transition:
+		translate var(--duration-base) var(--ease-bounce),
+		background-color var(--duration-base) var(--ease-standard);
+}
+
+.thumb[data-state='checked'] {
+	translate: calc(var(--track-width) - var(--thumb-size) - var(--thumb-gap) * 2) 0;
+	background-color: var(--color-surface);
+	box-shadow: var(--shadow-soft);
+}

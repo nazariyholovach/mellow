@@ -1,5 +1,6 @@
 .root {
 	--dot-color: var(--tone-contrast);
+	--dot-size: 0.5rem;
 
 	position: relative;
 
@@ -34,8 +35,8 @@
 	inset-inline-start: var(--space-3);
 	scale: 0;
 
-	width: var(--space-2);
-	height: var(--space-2);
+	width: var(--dot-size);
+	height: var(--dot-size);
 	border-radius: 50%;
 
 	background-color: var(--dot-color);
@@ -52,5 +53,5 @@
 }
 
 .root:enabled:is(:hover, :focus-visible) .label {
-	translate: var(--space-2) 0;
+	translate: var(--dot-size) 0;
 }

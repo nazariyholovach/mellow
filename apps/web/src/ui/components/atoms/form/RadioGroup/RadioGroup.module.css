@@ -1,0 +1,45 @@
+.root {
+	display: grid;
+	gap: var(--space-3);
+}
+
+.option {
+	cursor: pointer;
+	display: inline-flex;
+	gap: var(--space-3);
+	align-items: center;
+}
+
+.ring {
+	position: relative;
+
+	display: grid;
+	flex: none;
+	place-items: center;
+
+	width: 1.5rem;
+	height: 1.5rem;
+	border-radius: 50%;
+
+	background-color: var(--color-surface);
+}
+
+.border {
+	color: var(--color-border);
+}
+
+.dot {
+	scale: 0;
+
+	width: 0.75rem;
+	height: 0.75rem;
+	border-radius: 50%;
+
+	background-color: var(--color-accent);
+
+	transition: scale var(--duration-base) var(--ease-bounce-strong);
+}
+
+.dot[data-state='checked'] {
+	scale: 1;
+}
