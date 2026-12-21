@@ -1,7 +1,7 @@
 import type { ComponentProps, ReactElement } from 'react'
 import { clsx } from 'clsx'
 
-import { SketchBorder } from '@/ui/components/atoms/sketch/SketchBorder/SketchBorder'
+import { SketchBorder } from '@/ui/components/atoms/SketchBorder/SketchBorder'
 import type { Size } from '@/ui/styles/tokens/sizes'
 import type { Tone } from '@/ui/styles/tokens/tones'
 

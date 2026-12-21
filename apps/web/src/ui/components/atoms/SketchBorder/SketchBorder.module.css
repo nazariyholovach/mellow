@@ -9,5 +9,8 @@
 	opacity: 0.88;
 	background-color: currentcolor;
 
-	mask: var(--sketch) 0 0 / 100% 100% no-repeat;
+	mask:
+		var(--sketch) 0 0 / 100% 100% no-repeat,
+		url('./grain.svg') 0 0 / 160px 160px repeat;
+	mask-composite: intersect;
 }
