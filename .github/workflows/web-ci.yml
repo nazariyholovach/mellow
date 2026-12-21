@@ -36,8 +36,8 @@ jobs:
         run: pnpm exec eslint apps/web
       - run: echo "✅ Lint passed"
 
-  build:
-    name: Build
+  build-test:
+    name: Build & Test
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -50,6 +50,8 @@ jobs:
           cache: true
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+      - name: Run unit tests
+        run: pnpm --filter web test --sequence.shuffle
       - name: Type-check and build
         run: pnpm --filter web build
-      - run: echo "✅ Build passed"
+      - run: echo "✅ Build and tests passed"
