@@ -2,7 +2,7 @@ import type { ComponentProps, ReactElement } from 'react'
 import { clsx } from 'clsx'
 import { Checkbox as CheckboxPrimitive } from 'radix-ui'
 
-import { SketchBorder } from '@/ui/components/atoms/SketchBorder/SketchBorder'
+import { SketchBorder } from '@/ui/components/primitives'
 
 import styles from './Checkbox.module.css'
 

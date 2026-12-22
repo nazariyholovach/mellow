@@ -1,7 +1,7 @@
 import type { ComponentProps, ReactElement } from 'react'
 import { clsx } from 'clsx'
 
-import { SketchBorder } from '@/ui/components/atoms/SketchBorder/SketchBorder'
+import { SketchBorder } from '@/ui/components/primitives'
 
 import styles from './Kbd.module.css'
 
