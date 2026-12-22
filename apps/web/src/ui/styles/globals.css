@@ -10,6 +10,7 @@
 @import './tokens/shadows.css';
 @import './tokens/tones.css';
 @import './tokens/sizes.css';
+@import './tokens/states.css';
 @import './reset.css';
 
 body {

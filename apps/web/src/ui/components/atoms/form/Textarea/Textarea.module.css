@@ -6,17 +6,19 @@
 	border-radius: var(--radius-md);
 
 	background-color: var(--color-surface);
-	box-shadow: var(--shadow-soft);
+	box-shadow:
+		0 0 0 4px var(--control-ring, transparent),
+		var(--shadow-soft);
 
 	transition: box-shadow var(--duration-fast) var(--ease-standard);
 }
 
 .root:focus-within {
-	box-shadow: 0 0 0 4px var(--color-blush);
+	box-shadow: 0 0 0 4px var(--control-ring, var(--color-blush));
 }
 
 .border {
-	color: var(--color-border);
+	color: var(--control-border, var(--color-border));
 }
 
 .textarea {

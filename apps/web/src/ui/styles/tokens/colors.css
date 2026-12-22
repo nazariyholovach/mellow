@@ -16,6 +16,8 @@
 	--color-violet: #9d84ff;
 	--color-green: #3fbf8a;
 	--color-amber: #ffbf3c;
+	--color-red: #e5484d;
+	--color-red-soft: #ffe5e3;
 
 	--color-muted: #6a6a75;
 	--color-line: rgb(27 27 34 / 14%);
@@ -32,4 +34,6 @@
 	--color-highlight: var(--color-petal);
 	--color-success: var(--color-green);
 	--color-warning: var(--color-amber);
+	--color-danger: var(--color-red);
+	--color-danger-soft: var(--color-red-soft);
 }

@@ -22,10 +22,11 @@
 	border-radius: 50%;
 
 	background-color: var(--color-surface);
+	box-shadow: 0 0 0 4px var(--control-ring, transparent);
 }
 
 .border {
-	color: var(--color-border);
+	color: var(--control-border, var(--color-border));
 }
 
 .dot {
