@@ -7,23 +7,26 @@
 	--color-pink: #ff4f9a;
 	--color-pink-light: #ff7fb5;
 	--color-pink-deep: #d33a7d;
-	--color-blush: #ffe4f0;
-	--color-petal: #ffd2e6;
-	--color-lilac: #ddd0ff;
-	--color-mint: #c9f0dc;
-	--color-sun: #ffe08a;
-
 	--color-violet: #9d84ff;
+	--color-blue: #3b82f6;
 	--color-green: #3fbf8a;
 	--color-amber: #ffbf3c;
 	--color-red: #e5484d;
-	--color-red-soft: #ffe5e3;
+
+	--color-blush: #ffe4f0;
+	--color-petal: #ffd2e6;
+	--color-lilac: #ddd0ff;
+	--color-sky: #dcebff;
+	--color-mint: #c9f0dc;
+	--color-sun: #fff3cd;
 
 	--color-muted: #6a6a75;
 	--color-line: rgb(27 27 34 / 14%);
+	--color-mist: rgb(27 27 34 / 6%);
 
 	--color-background: var(--color-paper);
 	--color-surface: var(--color-white);
+	--color-surface-subtle: var(--color-mist);
 	--color-text: var(--color-ink-soft);
 	--color-text-muted: var(--color-muted);
 	--color-text-inverse: var(--color-white);
@@ -35,5 +38,5 @@
 	--color-success: var(--color-green);
 	--color-warning: var(--color-amber);
 	--color-danger: var(--color-red);
-	--color-danger-soft: var(--color-red-soft);
+	--color-danger-soft: var(--color-blush);
 }

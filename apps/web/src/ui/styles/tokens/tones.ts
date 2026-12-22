@@ -1,1 +1,1 @@
-export type Tone = 'pink' | 'violet' | 'green' | 'amber' | 'ink'
+export type Tone = 'pink' | 'violet' | 'blue' | 'green' | 'amber' | 'red' | 'ink'

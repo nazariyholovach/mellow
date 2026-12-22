@@ -10,6 +10,12 @@
 	--tone-contrast: var(--color-white);
 }
 
+[data-tone='blue'] {
+	--tone: var(--color-blue);
+	--tone-soft: var(--color-sky);
+	--tone-contrast: var(--color-white);
+}
+
 [data-tone='green'] {
 	--tone: var(--color-green);
 	--tone-soft: var(--color-mint);
@@ -20,6 +26,12 @@
 	--tone: var(--color-amber);
 	--tone-soft: var(--color-sun);
 	--tone-contrast: var(--color-ink);
+}
+
+[data-tone='red'] {
+	--tone: var(--color-red);
+	--tone-soft: var(--color-blush);
+	--tone-contrast: var(--color-white);
 }
 
 [data-tone='ink'] {

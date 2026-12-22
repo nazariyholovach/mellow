@@ -1,0 +1,34 @@
+.root {
+	font-family: var(--font-display);
+	font-weight: var(--weight-bold);
+	line-height: var(--leading-tight);
+	color: var(--color-text);
+	letter-spacing: var(--tracking-snug);
+}
+
+.sm {
+	font-size: var(--text-xl);
+}
+
+.md {
+	font-size: var(--text-2xl);
+}
+
+.lg {
+	font-size: var(--text-3xl);
+	font-weight: var(--weight-extrabold);
+}
+
+.xl {
+	font-size: var(--text-5xl);
+	font-weight: var(--weight-extrabold);
+	line-height: var(--leading-none);
+	letter-spacing: var(--tracking-tight);
+}
+
+.ellipsis {
+	overflow-x: clip;
+	min-width: 0;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
