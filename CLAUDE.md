@@ -1,7 +1,6 @@
 # Mellow
 
-Mellow is a drawing app for education and professional work: explaining a topic or an architecture
-by drawing it.
+Mellow is a drawing app for education and professional work: explaining a topic or an architecture by drawing it.
 
 ## Tech stack
 
@@ -36,8 +35,8 @@ Everything runs through the `Makefile`; `make help` lists all targets.
 
 ## Database
 
-Change the schema in `apps/api/sql/schema.sql`, then run `make migrate-create` and `make sqlc`.
-Never write migrations by hand.
+Change the schema in `apps/api/sql/schema.sql`, then run `make migrate-create` and `make sqlc`. Never write migrations
+by hand.
 
 ## Rules
 

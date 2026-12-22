@@ -72,14 +72,7 @@ export function SketchBorder({ roughness = 0.4, className }: Props): ReactElemen
 			const draw = (size: ResizeObserverSize): void => {
 				node.style.setProperty(
 					'--sketch',
-					createSketch(
-						Math.round(size.inlineSize),
-						Math.round(size.blockSize),
-						pad,
-						cornerRadius,
-						roughness,
-						seed,
-					),
+					createSketch(Math.round(size.inlineSize), Math.round(size.blockSize), pad, cornerRadius, roughness, seed),
 				)
 			}
 			const redraw = debounce(draw, settleDelay)

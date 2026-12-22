@@ -53,13 +53,7 @@ export default defineConfig([
 			'simple-import-sort/imports': [
 				'error',
 				{
-					groups: [
-						['^\\u0000(?!.*\\.s?css$)'],
-						['^react', '^@?\\w'],
-						['^@/', '^#'],
-						['^\\.'],
-						['^\\u0000.+\\.s?css$'],
-					],
+					groups: [['^\\u0000(?!.*\\.s?css$)'], ['^react', '^@?\\w'], ['^@/', '^#'], ['^\\.'], ['^\\u0000.+\\.s?css$']],
 				},
 			],
 			'simple-import-sort/exports': 'error',
@@ -118,6 +112,7 @@ export default defineConfig([
 		files: ['**/*.md'],
 		plugins: { markdown },
 		language: 'markdown/gfm',
+		languageOptions: { frontmatter: 'yaml' },
 		extends: ['markdown/recommended'],
 	},
 	...storybook.configs['flat/recommended'],

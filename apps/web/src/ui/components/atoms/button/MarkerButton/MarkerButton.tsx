@@ -21,13 +21,7 @@ export function MarkerButton({
 	...props
 }: Props): ReactElement {
 	return (
-		<button
-			className={clsx(styles.root, className)}
-			data-tone={tone}
-			data-size={size}
-			type={type}
-			{...props}
-		>
+		<button className={clsx(styles.root, className)} data-tone={tone} data-size={size} type={type} {...props}>
 			<span className={styles.label}>{children}</span>
 			<ArrowRight className={styles.arrow} size={16} />
 		</button>

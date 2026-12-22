@@ -6,10 +6,7 @@ import { SketchBorder } from '@/ui/components/atoms/SketchBorder/SketchBorder'
 
 import styles from './RadioGroup.module.css'
 
-export function RadioGroup({
-	className,
-	...props
-}: ComponentProps<typeof RadioGroupPrimitive.Root>): ReactElement {
+export function RadioGroup({ className, ...props }: ComponentProps<typeof RadioGroupPrimitive.Root>): ReactElement {
 	return <RadioGroupPrimitive.Root className={clsx(styles.root, className)} {...props} />
 }
 
