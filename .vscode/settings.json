@@ -23,7 +23,7 @@
 	"explorer.fileNesting.patterns": {
 		"*.go": "${capture}_test.go",
 		"*.ts": "${capture}.spec.ts",
-		"*.tsx": "${capture}.module.css, ${capture}.stories.tsx, ${capture}.spec.tsx",
+		"*.tsx": "${capture}.module.css, ${capture}.constants.ts, ${capture}.stories.tsx, ${capture}.spec.tsx",
 		"go.mod": "go.sum",
 		"ports.go": "${capture}_test.go, mocks_test.go",
 		"package.json": "pnpm-lock.yaml, vitest.setup.ts, pnpm-workspace.yaml, .prettierrc.json, .prettierignore, eslint.config.js, stylelint.config.js",
