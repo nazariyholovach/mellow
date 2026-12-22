@@ -1,10 +1,8 @@
 import { type ReactElement, type ReactNode, useId } from 'react'
-import { clsx } from 'clsx'
 import { Slot } from 'radix-ui'
 
 import { FieldError, Label } from '@/ui/components/atoms'
-
-import styles from './Field.module.css'
+import { Flex } from '@/ui/components/primitives'
 
 type Props = {
 	label?: ReactNode
@@ -20,7 +18,7 @@ export function Field({ label, error, className, children }: Props): ReactElemen
 	const errorId = `${id}-error`
 
 	return (
-		<div className={clsx(styles.root, className)}>
+		<Flex vertical gap="xs" className={className}>
 			{label && (
 				<Label id={labelId} htmlFor={controlId}>
 					{label}
@@ -35,6 +33,6 @@ export function Field({ label, error, className, children }: Props): ReactElemen
 				{children}
 			</Slot.Root>
 			{error && <FieldError id={errorId}>{error}</FieldError>}
-		</div>
+		</Flex>
 	)
 }

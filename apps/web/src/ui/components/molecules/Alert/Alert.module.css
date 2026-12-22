@@ -1,13 +1,7 @@
 .root {
 	position: relative;
-
-	display: flex;
-	gap: var(--space-3);
-	align-items: flex-start;
-
 	padding: var(--space-4);
 	border-radius: var(--radius-lg);
-
 	background-color: var(--tone-soft);
 }
 

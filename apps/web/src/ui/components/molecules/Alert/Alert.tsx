@@ -3,7 +3,7 @@ import { clsx } from 'clsx'
 import { CircleCheck, CircleX, Info, TriangleAlert } from 'lucide-react'
 
 import { Text } from '@/ui/components/atoms'
-import { SketchBorder } from '@/ui/components/primitives'
+import { Flex, SketchBorder } from '@/ui/components/primitives'
 
 import styles from './Alert.module.css'
 
@@ -23,13 +23,13 @@ export function Alert({ title, status = 'info', className, children, ...props }:
 	const { tone, icon: Icon, role } = statuses[status]
 
 	return (
-		<div className={clsx(styles.root, className)} data-tone={tone} role={role} {...props}>
+		<Flex align="start" gap="sm" className={clsx(styles.root, className)} data-tone={tone} role={role} {...props}>
 			<SketchBorder className={styles.border} />
 			<Icon className={styles.icon} size={20} aria-hidden />
 			<div>
 				<Text strong>{title}</Text>
 				{children && <Text as="div">{children}</Text>}
 			</div>
-		</div>
+		</Flex>
 	)
 }
