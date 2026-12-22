@@ -40,7 +40,7 @@ export default defineConfig([
 			'prefer-template': 'error',
 			'no-throw-literal': 'error',
 			'no-unreachable': 'error',
-			'@typescript-eslint/consistent-type-definitions': ['error', 'interface'],
+			'@typescript-eslint/consistent-type-definitions': ['error', 'type'],
 			'@typescript-eslint/no-empty-function': 'error',
 			'@typescript-eslint/no-inferrable-types': 'error',
 			'@typescript-eslint/explicit-function-return-type': ['error', { allowExpressions: true }],
