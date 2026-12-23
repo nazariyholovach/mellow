@@ -1,0 +1,48 @@
+.root {
+	--offset: 5px;
+
+	position: relative;
+
+	display: block;
+
+	width: 100%;
+	height: 0.75rem;
+	border-radius: var(--radius-xs);
+}
+
+.root[data-variant='block'] {
+	height: var(--control-height-md);
+	border-radius: var(--radius-md);
+}
+
+.root[data-variant='circle'] {
+	flex: none;
+	width: 2.5rem;
+	height: 2.5rem;
+	border-radius: var(--radius-full);
+}
+
+.root::before {
+	content: '';
+
+	position: absolute;
+	inset: 0;
+	translate: var(--offset) var(--offset);
+
+	border-radius: inherit;
+
+	background-color: var(--tone-soft);
+
+	animation: register 2s var(--ease-bounce) infinite;
+}
+
+.root .border {
+	inset: 0;
+	color: var(--color-graphite);
+}
+
+@keyframes register {
+	50% {
+		translate: 0 0;
+	}
+}
