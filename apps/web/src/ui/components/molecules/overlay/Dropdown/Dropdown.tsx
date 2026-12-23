@@ -1,9 +1,10 @@
-import { type ComponentProps, type ReactElement, type ReactNode } from 'react'
+import { type ComponentProps, type ReactElement, type ReactNode, useRef } from 'react'
 import { ChevronRight } from 'lucide-react'
 import { DropdownMenu as DropdownPrimitive } from 'radix-ui'
 
 import { Divider, Kbd } from '@/ui/components/atoms'
 import { CheckMark, FloatingPanel, ListLabel, ListRow, ListRows } from '@/ui/components/primitives'
+import { returnFocus } from '@/ui/utils'
 
 type Props = ComponentProps<typeof DropdownPrimitive.Root> &
 	Pick<ComponentProps<typeof DropdownPrimitive.Content>, 'side' | 'align' | 'className'> & {
@@ -11,9 +12,13 @@ type Props = ComponentProps<typeof DropdownPrimitive.Root> &
 	}
 
 export function Dropdown({ trigger, side, align = 'start', className, children, ...props }: Props): ReactElement {
+	const triggerRef = useRef<HTMLButtonElement>(null)
+
 	return (
 		<DropdownPrimitive.Root {...props}>
-			<DropdownPrimitive.Trigger asChild>{trigger}</DropdownPrimitive.Trigger>
+			<DropdownPrimitive.Trigger ref={triggerRef} asChild>
+				{trigger}
+			</DropdownPrimitive.Trigger>
 			<DropdownPrimitive.Portal>
 				<DropdownPrimitive.Content
 					asChild
@@ -23,6 +28,7 @@ export function Dropdown({ trigger, side, align = 'start', className, children, 
 					sideOffset={10}
 					collisionPadding={12}
 					className={className}
+					onCloseAutoFocus={() => returnFocus(triggerRef.current)}
 				>
 					<FloatingPanel>
 						<ListRows>{children}</ListRows>
