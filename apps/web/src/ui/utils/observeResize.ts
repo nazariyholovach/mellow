@@ -8,6 +8,10 @@ const observer = new ResizeObserver(entries => {
 	}
 })
 
+/**
+ * Calls `onResize` when the element changes its size, and returns a function that stops it.
+ * One observer is shared by the whole app, which is faster than creating one per component.
+ */
 export function observeResize(element: Element, onResize: ResizeCallback): () => void {
 	const elementCallbacks = callbacks.get(element) ?? new Set()
 	elementCallbacks.add(onResize)

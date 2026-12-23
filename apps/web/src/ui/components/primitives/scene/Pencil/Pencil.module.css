@@ -1,0 +1,27 @@
+.root {
+	fill: var(--tone);
+}
+
+.body,
+.wood {
+	stroke: var(--color-border);
+	stroke-linejoin: round;
+	stroke-width: 1.6;
+}
+
+.wood {
+	fill: var(--color-paper);
+}
+
+.lead {
+	fill: var(--color-border);
+}
+
+.name {
+	font-family: var(--font-body);
+	font-size: var(--text-2xs);
+	font-weight: var(--weight-semibold);
+
+	text-anchor: middle;
+	fill: var(--tone-contrast);
+}

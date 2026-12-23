@@ -1,0 +1,48 @@
+.root {
+	display: grid;
+	gap: var(--space-3);
+}
+
+.dots {
+	--progress: 0;
+
+	display: flex;
+	justify-content: center;
+}
+
+.dot {
+	padding: var(--space-2);
+	transition: scale var(--duration-slow) var(--ease-bounce);
+}
+
+.dot:is(:hover, [aria-current='true']) {
+	scale: 1.25;
+}
+
+.circle {
+	overflow: visible;
+	display: block;
+
+	width: 1.375rem;
+
+	fill: none;
+	stroke: var(--color-border);
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	stroke-width: 1.8;
+}
+
+.scribble {
+	stroke: var(--color-accent);
+	stroke-dasharray: 1;
+	stroke-dashoffset: 1;
+	stroke-width: 4;
+}
+
+.dot[aria-current='true'] .scribble {
+	stroke-dashoffset: calc(1 - var(--progress));
+}
+
+.dot:has(~ [aria-current='true']) .scribble {
+	stroke-dashoffset: 0;
+}

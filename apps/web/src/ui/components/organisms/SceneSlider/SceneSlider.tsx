@@ -1,0 +1,42 @@
+import { type ComponentProps, type ReactElement, useRef, useState } from 'react'
+
+import { SketchScene } from '@/ui/components/molecules'
+
+import styles from './SceneSlider.module.css'
+
+type Props = {
+	children: ReactElement<ComponentProps<typeof SketchScene>>[]
+}
+
+export function SceneSlider({ children: scenes }: Props): ReactElement {
+	const [current, setCurrent] = useState(0)
+	const dotsRef = useRef<HTMLDivElement>(null)
+
+	return (
+		<div className={styles.root}>
+			<SketchScene
+				{...scenes[current].props}
+				key={current}
+				onProgress={progress => dotsRef.current?.style.setProperty('--progress', `${progress}`)}
+				onFinish={() => setCurrent((current + 1) % scenes.length)}
+			/>
+			<div ref={dotsRef} className={styles.dots}>
+				{scenes.map(({ props: { label } }, index) => (
+					<button
+						key={label}
+						className={styles.dot}
+						type="button"
+						aria-label={label}
+						aria-current={index === current}
+						onClick={() => setCurrent(index)}
+					>
+						<svg className={styles.circle} viewBox="0 0 22 22" aria-hidden>
+							<path className={styles.scribble} d="m5 9 5-5-5 11 11-10-9 13 11-9-6 9 6-4" pathLength={1} />
+							<path d="M11 2c6-1 10 4 9 9 0 6-5 10-10 9-5 0-9-4-8-10 0-5 4-8 10-7.5" />
+						</svg>
+					</button>
+				))}
+			</div>
+		</div>
+	)
+}
