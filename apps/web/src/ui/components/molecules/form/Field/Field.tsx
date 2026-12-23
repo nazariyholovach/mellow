@@ -8,12 +8,12 @@ type Props = {
 	label?: ReactNode
 	error?: ReactNode
 	className?: string
-	children: ReactElement
+	children: ReactElement<{ id?: string }>
 }
 
 export function Field({ label, error, className, children }: Props): ReactElement {
 	const id = useId()
-	const controlId = `${id}-control`
+	const controlId = children.props.id ?? `${id}-control`
 	const labelId = `${id}-label`
 	const errorId = `${id}-error`
 

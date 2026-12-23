@@ -8,6 +8,7 @@ import { Input } from './Input'
 const meta = preview.meta({
 	component: Input,
 	args: {
+		'aria-label': 'Search boards',
 		placeholder: 'Search boards',
 		start: <Search size={18} />,
 		end: <Kbd keys={['⌘', 'K']} />,

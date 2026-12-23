@@ -8,5 +8,6 @@ const meta = preview.meta({
 })
 
 export const Default = meta.story()
+export const Indeterminate = meta.story({ args: { checked: 'indeterminate' } })
 export const Disabled = meta.story({ args: { disabled: true } })
 export const Invalid = meta.story({ args: { 'aria-invalid': true } })

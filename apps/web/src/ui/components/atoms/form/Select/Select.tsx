@@ -1,4 +1,4 @@
-import { type ComponentProps, type ReactElement, type ReactNode, useImperativeHandle, useRef } from 'react'
+import { type ComponentProps, type ReactElement, type ReactNode } from 'react'
 import { clsx } from 'clsx'
 import { ChevronDown, ChevronUp } from 'lucide-react'
 import { Select as SelectPrimitive } from 'radix-ui'
@@ -28,9 +28,6 @@ export function Select({
 	children,
 	...props
 }: Props): ReactElement {
-	const triggerRef = useRef<HTMLButtonElement>(null)
-	useImperativeHandle(ref, () => triggerRef.current!)
-
 	return (
 		<SelectPrimitive.Root
 			value={value}
@@ -40,7 +37,7 @@ export function Select({
 			required={required}
 			disabled={disabled}
 		>
-			<SelectPrimitive.Trigger ref={triggerRef} className={clsx(styles.trigger, className)} {...props}>
+			<SelectPrimitive.Trigger ref={ref} className={clsx(styles.trigger, className)} {...props}>
 				<SketchBorder className={styles.border} />
 				<SelectPrimitive.Value placeholder={placeholder} />
 				<SelectPrimitive.Icon asChild>
@@ -48,13 +45,7 @@ export function Select({
 				</SelectPrimitive.Icon>
 			</SelectPrimitive.Trigger>
 			<SelectPrimitive.Portal>
-				<SelectPrimitive.Content
-					asChild
-					position="popper"
-					sideOffset={10}
-					collisionPadding={12}
-					onCloseAutoFocus={() => triggerRef.current?.focus({ preventScroll: true, focusVisible: false })}
-				>
+				<SelectPrimitive.Content asChild position="popper" sideOffset={10} collisionPadding={12}>
 					<FloatingPanel>
 						<SelectPrimitive.ScrollUpButton className={styles.scroll}>
 							<ChevronUp size={14} />

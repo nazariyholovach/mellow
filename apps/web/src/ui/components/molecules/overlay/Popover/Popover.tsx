@@ -1,4 +1,4 @@
-import { type ComponentProps, type ReactElement, type ReactNode, useRef } from 'react'
+import { type ComponentProps, type ReactElement, type ReactNode } from 'react'
 import { Popover as PopoverPrimitive } from 'radix-ui'
 
 import { FloatingPanel } from '@/ui/components/primitives'
@@ -19,13 +19,9 @@ export function Popover({
 	children,
 	...props
 }: Props): ReactElement {
-	const triggerRef = useRef<HTMLButtonElement>(null)
-
 	return (
 		<PopoverPrimitive.Root {...props}>
-			<PopoverPrimitive.Trigger ref={triggerRef} asChild>
-				{trigger}
-			</PopoverPrimitive.Trigger>
+			<PopoverPrimitive.Trigger asChild>{trigger}</PopoverPrimitive.Trigger>
 			<PopoverPrimitive.Portal>
 				<PopoverPrimitive.Content
 					asChild
@@ -35,7 +31,6 @@ export function Popover({
 					collisionPadding={12}
 					className={className}
 					aria-label={ariaLabel}
-					onEscapeKeyDown={() => triggerRef.current?.focus({ preventScroll: true, focusVisible: false })}
 				>
 					<FloatingPanel>
 						<div className={styles.content}>{children}</div>

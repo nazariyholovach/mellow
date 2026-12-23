@@ -29,6 +29,6 @@
 	transition: clip-path var(--duration-base) var(--ease-out);
 }
 
-.check[data-state='checked'] {
+.check:not([data-state='unchecked']) {
 	clip-path: inset(0);
 }
