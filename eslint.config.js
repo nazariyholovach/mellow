@@ -1,3 +1,4 @@
+import storybook from 'eslint-plugin-storybook'
 import eslintReact from '@eslint-react/eslint-plugin'
 import js from '@eslint/js'
 import markdown from '@eslint/markdown'
@@ -11,7 +12,7 @@ import tseslint from 'typescript-eslint'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
-	globalIgnores(['**/dist', '**/.pnpm-store']),
+	globalIgnores(['**/dist', '**/storybook-static', '**/.pnpm-store']),
 	{
 		files: ['**/*.{ts,tsx}'],
 		extends: [
@@ -39,7 +40,7 @@ export default defineConfig([
 			'prefer-template': 'error',
 			'no-throw-literal': 'error',
 			'no-unreachable': 'error',
-			'@typescript-eslint/consistent-type-definitions': ['error', 'interface'],
+			'@typescript-eslint/consistent-type-definitions': ['error', 'type'],
 			'@typescript-eslint/no-empty-function': 'error',
 			'@typescript-eslint/no-inferrable-types': 'error',
 			'@typescript-eslint/explicit-function-return-type': ['error', { allowExpressions: true }],
@@ -52,13 +53,7 @@ export default defineConfig([
 			'simple-import-sort/imports': [
 				'error',
 				{
-					groups: [
-						['^\\u0000(?!.*\\.s?css$)'],
-						['^react', '^@?\\w'],
-						['^@/'],
-						['^\\.'],
-						['^\\u0000.+\\.s?css$'],
-					],
+					groups: [['^\\u0000(?!.*\\.s?css$)'], ['^react', '^@?\\w'], ['^@/', '^#'], ['^\\.'], ['^\\u0000.+\\.s?css$']],
 				},
 			],
 			'simple-import-sort/exports': 'error',
@@ -72,6 +67,10 @@ export default defineConfig([
 		languageOptions: {
 			globals: globals.browser,
 		},
+	},
+	{
+		files: ['apps/web/.storybook/**'],
+		rules: { 'no-restricted-imports': 'off' },
 	},
 	{
 		files: ['**/*.{graphql,graphqls}'],
@@ -113,6 +112,8 @@ export default defineConfig([
 		files: ['**/*.md'],
 		plugins: { markdown },
 		language: 'markdown/gfm',
+		languageOptions: { frontmatter: 'yaml' },
 		extends: ['markdown/recommended'],
 	},
+	...storybook.configs['flat/recommended'],
 ])

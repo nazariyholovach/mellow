@@ -37,3 +37,9 @@ node_modules/
 # Build Artifacts
 # ─────────────────────────────────────
 **/dist/
+
+# ─────────────────────────────────────
+# Storybook
+# ─────────────────────────────────────
+*storybook.log
+storybook-static

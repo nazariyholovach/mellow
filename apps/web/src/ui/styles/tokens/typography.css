@@ -1,0 +1,33 @@
+:root {
+	--font-display: 'Bricolage Grotesque Variable', system-ui, sans-serif;
+	--font-body: 'Inter Variable', system-ui, sans-serif;
+	--font-hand: 'Caveat Variable', cursive;
+	--font-mono: ui-monospace, monospace;
+
+	--text-2xs: 0.6875rem;
+	--text-xs: 0.75rem;
+	--text-sm: 0.8125rem;
+	--text-md: 0.875rem;
+	--text-lg: 1rem;
+	--text-xl: 1.25rem;
+	--text-2xl: 1.5rem;
+	--text-3xl: 2rem;
+	--text-4xl: 2.5rem;
+	--text-5xl: 3.25rem;
+
+	--weight-regular: 400;
+	--weight-medium: 500;
+	--weight-semibold: 600;
+	--weight-bold: 700;
+	--weight-extrabold: 800;
+
+	--leading-none: 1;
+	--leading-tight: 1.15;
+	--leading-normal: 1.5;
+	--leading-relaxed: 1.6;
+
+	--tracking-tight: -0.04em;
+	--tracking-snug: -0.02em;
+	--tracking-normal: 0;
+	--tracking-wide: 0.08em;
+}

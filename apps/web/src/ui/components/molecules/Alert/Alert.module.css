@@ -1,0 +1,14 @@
+.root {
+	position: relative;
+	padding: var(--space-4);
+	border-radius: var(--radius-lg);
+	background-color: var(--tone-soft);
+}
+
+.border {
+	color: var(--color-border);
+}
+
+.icon {
+	color: var(--tone);
+}

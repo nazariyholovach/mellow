@@ -5,16 +5,15 @@ argument-hint: '[-c]'
 disable-model-invocation: true
 ---
 
-Open a pull request from the current branch into `dev`. Another temporary branch is a valid base
-when the user asks for it; `main` never is. Commit nothing: the PR contains what is already
-committed.
+Open a pull request from the current branch into `dev`. Another temporary branch is a valid base when the user asks for
+it; `main` never is. Commit nothing: the PR contains what is already committed.
 
 ## Title
 
 `[scope] Description`
 
-The description is 3-8 words, imperative, capitalized, with no trailing period. It says what the PR
-does as a whole, not what each commit did.
+The description is 3-8 words, imperative, capitalized, with no trailing period. It says what the PR does as a whole, not
+what each commit did.
 
 | Scope       | Covers                                      |
 | ----------- | ------------------------------------------- |
@@ -26,9 +25,9 @@ does as a whole, not what each commit did.
 | `infra`     | infrastructure, Docker, deployment          |
 | `ci`        | CI pipelines and automation workflows       |
 
-The title names only the scopes that make up a major part of the PR. That is usually one. An
-end-to-end feature with substantial work on both sides takes two, like `[api, web]`. Side changes
-never earn a scope: an api feature that also touches a few lines of docs is still `[api]`.
+The title names only the scopes that make up a major part of the PR. That is usually one. An end-to-end feature with
+substantial work on both sides takes two, like `[api, web]`. Side changes never earn a scope: an api feature that also
+touches a few lines of docs is still `[api]`.
 
 ## Description
 
@@ -55,9 +54,8 @@ One or two sentences on what this PR introduces or improves.
 A Mermaid ER diagram of the new or significantly changed tables and their relationships.
 ```
 
-- **Screenshots** stays only when the PR changes the UI. Keep the images inside the
-  `<p align="center">` wrapper, leave the comment as the placeholder, and ask the user to add a few
-  meaningful screenshots.
+- **Screenshots** stays only when the PR changes the UI. Keep the images inside the `<p align="center">` wrapper, leave
+  the comment as the placeholder, and ask the user to add a few meaningful screenshots.
 - **Database Schema** stays only for major database changes.
 
 ## Assignee
@@ -86,8 +84,7 @@ Most PRs get exactly one label, the one that says what the PR is. Two cases add 
 
 1. Check the branch with `git branch --show-current`. On `dev` or `main`, say so and stop.
 
-2. Read the whole PR with `git log dev..HEAD` and `git diff dev...HEAD`. With no commits, say so and
-   stop.
+2. Read the whole PR with `git log dev..HEAD` and `git diff dev...HEAD`. With no commits, say so and stop.
 
 3. Push the branch and open the PR:
 
@@ -99,8 +96,8 @@ Most PRs get exactly one label, the one that says what the PR is. Two cases add 
    )" --assignee @me --label feat
    ```
 
-4. With `-c` in `$ARGUMENTS`, clean up after the PR is open: switch back to `dev` and delete the
-   local branch. Use `-d`, never `-D`.
+4. With `-c` in `$ARGUMENTS`, clean up after the PR is open: switch back to `dev` and delete the local branch. Use `-d`,
+   never `-D`.
 
    ```bash
    git switch dev

@@ -1,0 +1,16 @@
+.root {
+	--sketch: linear-gradient(transparent 0 0);
+
+	pointer-events: none;
+
+	position: absolute;
+	inset: calc(-1 * var(--space-1));
+
+	opacity: 0.88;
+	background-color: currentcolor;
+
+	mask:
+		var(--sketch) 0 0 / 100% 100% no-repeat,
+		url('../../../assets/grain.svg') 0 0 / 160px 160px repeat;
+	mask-composite: intersect;
+}

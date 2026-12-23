@@ -1,0 +1,5 @@
+[aria-invalid='true'],
+label:has(> [aria-invalid='true']) {
+	--control-border: var(--color-danger);
+	--control-ring: var(--color-danger-soft);
+}

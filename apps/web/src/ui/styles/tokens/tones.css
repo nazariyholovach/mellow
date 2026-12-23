@@ -1,0 +1,41 @@
+[data-tone='pink'] {
+	--tone: var(--color-pink);
+	--tone-soft: var(--color-blush);
+	--tone-contrast: var(--color-white);
+}
+
+[data-tone='violet'] {
+	--tone: var(--color-violet);
+	--tone-soft: var(--color-lilac);
+	--tone-contrast: var(--color-white);
+}
+
+[data-tone='blue'] {
+	--tone: var(--color-blue);
+	--tone-soft: var(--color-sky);
+	--tone-contrast: var(--color-white);
+}
+
+[data-tone='green'] {
+	--tone: var(--color-green);
+	--tone-soft: var(--color-mint);
+	--tone-contrast: var(--color-ink);
+}
+
+[data-tone='amber'] {
+	--tone: var(--color-amber);
+	--tone-soft: var(--color-sun);
+	--tone-contrast: var(--color-ink);
+}
+
+[data-tone='red'] {
+	--tone: var(--color-red);
+	--tone-soft: var(--color-blush);
+	--tone-contrast: var(--color-white);
+}
+
+[data-tone='ink'] {
+	--tone: var(--color-ink);
+	--tone-soft: var(--color-line);
+	--tone-contrast: var(--color-white);
+}

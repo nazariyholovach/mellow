@@ -1,0 +1,57 @@
+.root {
+	--dot-color: var(--tone-contrast);
+	--dot-size: 0.5rem;
+
+	position: relative;
+
+	display: inline-flex;
+	align-items: center;
+
+	min-height: var(--control-height);
+	padding-inline: var(--control-padding);
+	border-radius: var(--radius-md);
+
+	font-size: var(--control-text);
+	font-weight: var(--weight-semibold);
+	color: var(--tone-contrast);
+
+	background-color: var(--tone);
+	box-shadow: var(--shadow-soft);
+}
+
+.root[data-variant='outline'] {
+	--dot-color: var(--tone);
+
+	color: var(--color-text);
+	background-color: var(--color-surface);
+}
+
+.border {
+	color: var(--color-border);
+}
+
+.dot {
+	position: absolute;
+	inset-inline-start: var(--space-3);
+	scale: 0;
+
+	width: var(--dot-size);
+	height: var(--dot-size);
+	border-radius: 50%;
+
+	background-color: var(--dot-color);
+
+	transition: scale var(--duration-slow) var(--ease-bounce-strong);
+}
+
+.label {
+	transition: translate var(--duration-slow) var(--ease-bounce);
+}
+
+.root:enabled:is(:hover, :focus-visible) .dot {
+	scale: 1;
+}
+
+.root:enabled:is(:hover, :focus-visible) .label {
+	translate: 0.625rem 0;
+}

@@ -1,0 +1,53 @@
+.root {
+	position: relative;
+	anchor-scope: --selected-segment;
+
+	display: inline-flex;
+	flex-wrap: wrap;
+	gap: var(--space-2) var(--space-5);
+}
+
+.segment {
+	display: inline-flex;
+	gap: var(--space-2);
+	align-items: center;
+
+	padding-block: var(--space-2);
+
+	font-size: var(--text-sm);
+	font-weight: var(--weight-semibold);
+	line-height: var(--leading-tight);
+	color: var(--color-text-muted);
+
+	transition: color var(--duration-base) var(--ease-standard);
+}
+
+.segment:enabled:hover,
+.segment[data-state='checked'] {
+	color: var(--color-text);
+}
+
+.segment[data-state='checked'] {
+	anchor-name: --selected-segment;
+}
+
+.underline {
+	pointer-events: none;
+
+	position: absolute;
+	inset-block-start: calc(anchor(bottom) - var(--space-1));
+	inset-inline-start: anchor(start);
+	position-anchor: --selected-segment;
+
+	width: anchor-size(width);
+	height: var(--space-2);
+
+	background-color: var(--color-accent);
+
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 8' preserveAspectRatio='none'%3E%3Cpath d='M2 5C25 2 55 7 98 3' stroke='black' stroke-width='2.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E")
+		center / 100% 100% no-repeat;
+
+	transition-timing-function: var(--ease-bounce);
+	transition-duration: var(--duration-slow);
+	transition-property: inset-block-start, inset-inline-start, width;
+}

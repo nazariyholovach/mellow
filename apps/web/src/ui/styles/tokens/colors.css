@@ -1,0 +1,43 @@
+:root {
+	--color-ink: #1b1b22;
+	--color-charcoal: #24242d;
+	--color-white: #fff;
+	--color-paper: #fcfaf8;
+
+	--color-pink: #ff4f9a;
+	--color-pink-light: #ff7fb5;
+	--color-pink-deep: #d33a7d;
+	--color-violet: #9d84ff;
+	--color-blue: #3b82f6;
+	--color-green: #3fbf8a;
+	--color-amber: #ffbf3c;
+	--color-red: #e5484d;
+
+	--color-blush: #ffe4f0;
+	--color-petal: #ffd2e6;
+	--color-lilac: #ddd0ff;
+	--color-sky: #dcebff;
+	--color-mint: #c9f0dc;
+	--color-sun: #fff3cd;
+
+	--color-muted: #6a6a75;
+	--color-graphite: rgb(from var(--color-ink) r g b / 32%);
+	--color-line: rgb(from var(--color-ink) r g b / 14%);
+	--color-mist: rgb(from var(--color-ink) r g b / 6%);
+
+	--color-background: var(--color-paper);
+	--color-surface: var(--color-white);
+	--color-surface-subtle: var(--color-mist);
+	--color-text: var(--color-charcoal);
+	--color-text-muted: var(--color-muted);
+	--color-text-inverse: var(--color-white);
+	--color-border: var(--color-charcoal);
+	--color-divider: var(--color-graphite);
+	--color-accent: var(--color-pink);
+	--color-accent-hover: var(--color-pink-light);
+	--color-highlight: var(--color-petal);
+	--color-success: var(--color-green);
+	--color-warning: var(--color-amber);
+	--color-danger: var(--color-red);
+	--color-danger-soft: var(--color-blush);
+}

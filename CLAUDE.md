@@ -1,14 +1,13 @@
 # Mellow
 
-Mellow is a drawing app for education and professional work: explaining a topic or an architecture
-by drawing it.
+Mellow is a drawing app for education and professional work: explaining a topic or an architecture by drawing it.
 
 ## Tech stack
 
 | Area     | Stack                                                                                                             |
 | -------- | ----------------------------------------------------------------------------------------------------------------- |
 | Backend  | Go, net/http, GraphQL (gqlgen), PostgreSQL, sqlc (SQL-to-Go code generation), Atlas (migrations), testify (tests) |
-| Frontend | TypeScript, React, TanStack Query, TanStack Router, Axios, Sass                                                   |
+| Frontend | TypeScript, React, TanStack Query, TanStack Router, Axios                                                         |
 | Landing  | Next.js, for the server-rendered pages that attract customers                                                     |
 
 ## Architecture
@@ -36,8 +35,8 @@ Everything runs through the `Makefile`; `make help` lists all targets.
 
 ## Database
 
-Change the schema in `apps/api/sql/schema.sql`, then run `make migrate-create` and `make sqlc`.
-Never write migrations by hand.
+Change the schema in `apps/api/sql/schema.sql`, then run `make migrate-create` and `make sqlc`. Never write migrations
+by hand.
 
 ## Rules
 

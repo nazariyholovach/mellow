@@ -1,0 +1,44 @@
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+	margin: 0;
+}
+
+button,
+input,
+select,
+textarea {
+	font: inherit;
+	color: inherit;
+}
+
+button,
+input,
+textarea {
+	padding: 0;
+	border: 0;
+	background: none;
+}
+
+input {
+	min-width: 0;
+}
+
+button {
+	cursor: pointer;
+}
+
+:disabled:not(fieldset),
+label:has(:disabled) {
+	cursor: not-allowed;
+	opacity: 0.5;
+}
+
+label:has(:disabled) :disabled {
+	opacity: 1;
+}
+
+svg {
+	flex: none;
+}

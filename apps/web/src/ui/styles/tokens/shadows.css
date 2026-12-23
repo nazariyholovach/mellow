@@ -1,0 +1,4 @@
+:root {
+	--shadow-soft: 0 1px 2px rgb(36 36 45 / 5%), 0 12px 28px -16px rgb(140 40 90 / 32%);
+	--shadow-lifted: 0 2px 4px rgb(36 36 45 / 5%), 0 28px 40px -18px rgb(140 40 90 / 42%);
+}

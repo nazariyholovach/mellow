@@ -4,15 +4,15 @@ description: Commit the currently staged changes
 disable-model-invocation: true
 ---
 
-Commit exactly what is staged, nothing else. Unstaged and untracked changes stay as they are: never
-run `git add`, `git commit -a`, or `git stash`, and never push.
+Commit exactly what is staged, nothing else. Unstaged and untracked changes stay as they are: never run `git add`,
+`git commit -a`, or `git stash`, and never push.
 
 ## Message
 
 `[scope] Description`
 
-The description is 3-8 words, imperative, capitalized, with no trailing period. It says what the
-change does, not which files it touched.
+The description is 3-8 words, imperative, capitalized, with no trailing period. It says what the change does, not which
+files it touched.
 
 | Scope       | Covers                                      |
 | ----------- | ------------------------------------------- |
@@ -24,9 +24,8 @@ change does, not which files it touched.
 | `infra`     | infrastructure, Docker, deployment          |
 | `ci`        | CI pipelines and automation workflows       |
 
-Every commit has exactly one scope, never a list like `[api, infra]`. When a file could fit two
-scopes, choose by what the change is for: a `compose.yaml` edit is `infra` even when it only serves
-the API.
+Every commit has exactly one scope, never a list like `[api, infra]`. When a file could fit two scopes, choose by what
+the change is for: a `compose.yaml` edit is `infra` even when it only serves the API.
 
 ## Steps
 
@@ -40,9 +39,8 @@ the API.
    git commit -m "[api] Add auth_sessions queries"
    ```
 
-4. With several groups, make one commit per scope. For each group, set the rest of the index aside
-   as a patch, commit, then put the rest back. This keeps partially staged files intact, which
-   `git commit -- <paths>` does not.
+4. With several groups, make one commit per scope. For each group, set the rest of the index aside as a patch, commit,
+   then put the rest back. This keeps partially staged files intact, which `git commit -- <paths>` does not.
 
    ```bash
    git diff --cached --binary -- <paths of the other groups> > "$TMPDIR/rest.patch"

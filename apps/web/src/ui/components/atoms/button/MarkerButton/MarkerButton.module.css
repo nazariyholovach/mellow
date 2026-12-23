@@ -1,0 +1,46 @@
+.root {
+	isolation: isolate;
+
+	display: inline-flex;
+	gap: var(--space-2);
+	align-items: center;
+
+	padding: var(--space-2) var(--space-1);
+
+	font-size: var(--control-text);
+	font-weight: var(--weight-semibold);
+	color: var(--color-text);
+}
+
+.label {
+	position: relative;
+}
+
+.label::before {
+	content: '';
+
+	position: absolute;
+	z-index: -1;
+	inset: 40% calc(-1 * var(--space-2)) calc(-1 * var(--space-1));
+	rotate: -1.5deg;
+
+	background-color: var(--tone-soft);
+	clip-path: inset(0 100% 0 0);
+
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 50' preserveAspectRatio='none'%3E%3Cpath d='M8 14C40 6 120 4 190 9C196 10 198 16 193 19C197 24 199 31 192 34C196 38 194 44 186 44C130 48 60 47 12 42C4 41 3 35 9 33C2 29 1 22 8 20C3 17 4 14 8 14Z'/%3E%3C/svg%3E")
+		center / 100% 100% no-repeat;
+
+	transition: clip-path var(--duration-slow) var(--ease-out);
+}
+
+.arrow {
+	transition: translate var(--duration-slow) var(--ease-out);
+}
+
+.root:enabled:is(:hover, :focus-visible) .label::before {
+	clip-path: inset(0);
+}
+
+.root:enabled:is(:hover, :focus-visible) .arrow {
+	translate: var(--space-1) 0;
+}

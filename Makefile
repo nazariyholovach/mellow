@@ -1,7 +1,7 @@
 .DEFAULT_GOAL := help
 SERVICES := api web
 
-.PHONY: help up build test lint format stop down clean logs shell exec api web db \
+.PHONY: help up build test lint format stop down clean logs shell exec api web db storybook \
         mocks graphql sqlc migrate-create migrate-status migrate-apply migrate-down
 
 # --------------------------------------------------
@@ -32,6 +32,9 @@ shell:
 exec:
 	docker compose exec $(filter-out $@,$(MAKECMDGOALS)) $(cmd)
 
+storybook:
+	@set -a; . ./.env; set +a; pnpm --filter web storybook
+
 # --------------------------------------------------
 # Code Quality
 # --------------------------------------------------
@@ -40,7 +43,8 @@ test:
 	@services="$(if $(filter-out $@,$(MAKECMDGOALS)),$(filter-out $@,$(MAKECMDGOALS)),$(SERVICES))"; \
 	for service in $$services; do \
 		case $$service in \
-			api) cd apps/api && go test ./... ;; \
+			api) (cd apps/api && go test ./...) ;; \
+			web) (cd apps/web && pnpm test) ;; \
 			*) echo "Unknown service: $$service"; exit 1 ;; \
 		esac || exit $$?; \
 	done
@@ -50,7 +54,7 @@ lint:
 	for service in $$services; do \
 		case $$service in \
 			api) (cd apps/api && golangci-lint run ./...) ;; \
-			web) pnpm exec eslint apps/web ;; \
+			web) pnpm exec eslint apps/web && pnpm exec stylelint "apps/web/**/*.css" ;; \
 			*) echo "Unknown service: $$service"; exit 1 ;; \
 		esac || exit $$?; \
 	done
@@ -117,6 +121,7 @@ help:
 	@echo "  make logs [service]             Follow service logs"
 	@echo "  make shell <service>            Open a shell in a running service"
 	@echo "  make exec <service> cmd=\"...\"   Run a command in a running service"
+	@echo "  make storybook                  Start Storybook to preview UI components"
 	@echo ""
 	@echo "Code Quality:"
 	@echo "  make test <service>             Run tests"

@@ -1,0 +1,34 @@
+.root {
+	position: relative;
+
+	display: flex;
+	gap: var(--space-3);
+	align-items: center;
+
+	height: var(--control-height-lg);
+	padding-inline: var(--space-4);
+	border-radius: var(--radius-md);
+
+	color: var(--color-text-muted);
+
+	background-color: var(--color-surface);
+	box-shadow:
+		0 0 0 4px var(--control-ring, transparent),
+		var(--shadow-soft);
+
+	transition: box-shadow var(--duration-fast) var(--ease-standard);
+}
+
+.root:focus-within {
+	box-shadow: 0 0 0 4px var(--control-ring, var(--color-blush));
+}
+
+.border {
+	color: var(--control-border, var(--color-border));
+}
+
+.input {
+	flex: 1;
+	color: var(--color-text);
+	outline: 0;
+}
