@@ -15,7 +15,7 @@ export function Input({ start, end, className, ...props }: Props): ReactElement 
 		<label className={clsx(styles.root, className)}>
 			<SketchBorder className={styles.border} />
 			{start}
-			<input className={styles.input} {...props} />
+			<input aria-label={props.placeholder} className={styles.input} {...props} />
 			{end}
 		</label>
 	)

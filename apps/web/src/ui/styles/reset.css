@@ -29,7 +29,7 @@ button {
 	cursor: pointer;
 }
 
-:disabled,
+:disabled:not(fieldset),
 label:has(:disabled) {
 	cursor: not-allowed;
 	opacity: 0.5;
