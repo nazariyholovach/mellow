@@ -22,7 +22,7 @@
 	"explorer.fileNesting.expand": false,
 	"explorer.fileNesting.patterns": {
 		"*.go": "${capture}_test.go",
-		"*.ts": "${capture}.spec.ts",
+		"*.ts": "${capture}.spec.ts, ${capture}.spec.tsx",
 		"*.tsx": "${capture}.module.css, ${capture}.constants.ts, ${capture}.stories.tsx, ${capture}.spec.tsx",
 		"go.mod": "go.sum",
 		"ports.go": "${capture}_test.go, mocks_test.go",
