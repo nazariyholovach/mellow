@@ -1,6 +1,6 @@
 :root {
 	--color-ink: #1b1b22;
-	--color-ink-soft: #24242d;
+	--color-charcoal: #24242d;
 	--color-white: #fff;
 	--color-paper: #fcfaf8;
 
@@ -21,17 +21,18 @@
 	--color-sun: #fff3cd;
 
 	--color-muted: #6a6a75;
-	--color-line: rgb(27 27 34 / 14%);
-	--color-mist: rgb(27 27 34 / 6%);
+	--color-graphite: rgb(from var(--color-ink) r g b / 32%);
+	--color-line: rgb(from var(--color-ink) r g b / 14%);
+	--color-mist: rgb(from var(--color-ink) r g b / 6%);
 
 	--color-background: var(--color-paper);
 	--color-surface: var(--color-white);
 	--color-surface-subtle: var(--color-mist);
-	--color-text: var(--color-ink-soft);
+	--color-text: var(--color-charcoal);
 	--color-text-muted: var(--color-muted);
 	--color-text-inverse: var(--color-white);
-	--color-border: var(--color-ink-soft);
-	--color-divider: var(--color-line);
+	--color-border: var(--color-charcoal);
+	--color-divider: var(--color-graphite);
 	--color-accent: var(--color-pink);
 	--color-accent-hover: var(--color-pink-light);
 	--color-highlight: var(--color-petal);

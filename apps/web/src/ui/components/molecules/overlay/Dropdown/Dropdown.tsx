@@ -1,12 +1,9 @@
 import { type ComponentProps, type ReactElement, type ReactNode, useRef } from 'react'
-import { clsx } from 'clsx'
 import { ChevronRight } from 'lucide-react'
 import { DropdownMenu as DropdownPrimitive } from 'radix-ui'
 
-import { Kbd } from '@/ui/components/atoms'
+import { Divider, Kbd } from '@/ui/components/atoms'
 import { CheckMark, FloatingPanel, ListLabel, ListRow, ListRows } from '@/ui/components/primitives'
-
-import styles from './Dropdown.module.css'
 
 type Props = ComponentProps<typeof DropdownPrimitive.Root> &
 	Pick<ComponentProps<typeof DropdownPrimitive.Content>, 'side' | 'align' | 'className'> & {
@@ -132,9 +129,10 @@ export function DropdownLabel({ children, ...props }: ComponentProps<typeof Drop
 	)
 }
 
-export function DropdownSeparator({
-	className,
-	...props
-}: ComponentProps<typeof DropdownPrimitive.Separator>): ReactElement {
-	return <DropdownPrimitive.Separator className={clsx(styles.separator, className)} {...props} />
+export function DropdownSeparator(props: ComponentProps<typeof DropdownPrimitive.Separator>): ReactElement {
+	return (
+		<DropdownPrimitive.Separator asChild {...props}>
+			<Divider variant="dashed" spacing="xs" />
+		</DropdownPrimitive.Separator>
+	)
 }

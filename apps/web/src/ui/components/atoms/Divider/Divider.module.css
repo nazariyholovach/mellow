@@ -1,0 +1,33 @@
+.root {
+	--sketch: linear-gradient(transparent 0 0);
+	--thickness: 6px;
+
+	flex-shrink: 0;
+	align-self: stretch;
+
+	height: var(--thickness);
+
+	color: var(--color-divider);
+
+	background-color: currentcolor;
+
+	mask:
+		var(--sketch) 0 0 / 100% 100% no-repeat,
+		url('../../../assets/grain.svg') 0 0 / 160px 160px repeat;
+	mask-composite: intersect;
+}
+
+.root[data-gap] {
+	margin-block: var(--gap);
+}
+
+.vertical {
+	width: var(--thickness);
+	height: auto;
+	min-height: 1em;
+}
+
+.vertical[data-gap] {
+	margin-block: 0;
+	margin-inline: var(--gap);
+}

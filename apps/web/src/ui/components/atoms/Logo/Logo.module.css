@@ -9,7 +9,7 @@
 	font-size: var(--text-2xl);
 	font-weight: var(--weight-extrabold);
 	line-height: var(--leading-none);
-	color: var(--color-ink-soft);
+	color: var(--color-charcoal);
 	letter-spacing: var(--tracking-tight);
 }
 
@@ -34,7 +34,7 @@
 .root[data-variant='app'] .icon {
 	--logo-accent: var(--color-white);
 
-	color: var(--color-ink-soft);
+	color: var(--color-charcoal);
 	background-color: var(--color-pink);
 }
 
@@ -42,7 +42,7 @@
 	--logo-accent: var(--color-white);
 
 	color: var(--color-pink);
-	background-color: var(--color-ink-soft);
+	background-color: var(--color-charcoal);
 }
 
 .glyph {
