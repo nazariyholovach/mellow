@@ -1,0 +1,42 @@
+.root {
+	position: relative;
+	transform-origin: var(--radix-popper-transform-origin, top);
+
+	display: flex;
+	flex-direction: column;
+
+	min-width: max(11rem, var(--radix-popper-anchor-width, 0px));
+	max-width: min(22rem, 100vw - 2rem);
+	max-height: min(22rem, var(--radix-popper-available-height, 22rem));
+	border-radius: var(--radius-md);
+
+	background-color: var(--color-surface);
+	outline: 0;
+	box-shadow: var(--shadow-soft);
+}
+
+.root[data-state='open'] {
+	animation: pop-in var(--duration-base) var(--ease-bounce);
+}
+
+.root[data-state='closed'] {
+	animation: pop-out var(--duration-fast) var(--ease-standard) forwards;
+}
+
+.border {
+	color: var(--color-border);
+}
+
+@keyframes pop-in {
+	from {
+		scale: 0.88;
+		opacity: 0;
+	}
+}
+
+@keyframes pop-out {
+	to {
+		scale: 0.95;
+		opacity: 0;
+	}
+}

@@ -67,9 +67,9 @@ export function SketchBorder({ roughness = 0.4, className }: Props): ReactElemen
 				return () => undefined
 			}
 
-			const cornerRadius = parseFloat(getComputedStyle(parent).borderTopLeftRadius)
-			const pad = (node.offsetWidth - parent.offsetWidth) / 2
 			const draw = (size: ResizeObserverSize): void => {
+				const cornerRadius = parseFloat(getComputedStyle(parent).borderTopLeftRadius)
+				const pad = (node.offsetWidth - parent.offsetWidth) / 2
 				node.style.setProperty(
 					'--sketch',
 					createSketch(Math.round(size.inlineSize), Math.round(size.blockSize), pad, cornerRadius, roughness, seed),
@@ -79,6 +79,11 @@ export function SketchBorder({ roughness = 0.4, className }: Props): ReactElemen
 			let isDrawn = false
 
 			const stopObserving = observeResize(node, ({ borderBoxSize: [size] }) => {
+				const isHidden = size.inlineSize === 0 || size.blockSize === 0
+				if (isHidden) {
+					return
+				}
+
 				if (isDrawn) {
 					redraw(size)
 				} else {

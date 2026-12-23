@@ -1,0 +1,4 @@
+.separator {
+	margin: var(--space-2);
+	border-block-start: 2px dashed var(--color-divider);
+}

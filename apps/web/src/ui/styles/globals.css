@@ -29,7 +29,7 @@ body {
 }
 
 /* Ring around the element focused with the keyboard (Tab), hidden on mouse clicks */
-:focus-visible {
+:where(:focus-visible) {
 	outline: 2px solid var(--color-accent);
 	outline-offset: 2px;
 }
