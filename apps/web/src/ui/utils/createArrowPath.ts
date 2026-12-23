@@ -19,7 +19,7 @@ type ArrowPath = {
 export function createArrowPath(from: Point, to: Point): ArrowPath {
 	const dx = to.x - from.x
 	const dy = to.y - from.y
-	const distance = Math.hypot(dx, dy)
+	const distance = Math.hypot(dx, dy) || 1
 
 	const cut = Math.min(0.45, 1 / Math.max(Math.abs(dx) / nodeReach.x, Math.abs(dy) / nodeReach.y))
 	const start = { x: from.x + dx * cut, y: from.y + dy * cut }

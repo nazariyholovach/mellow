@@ -169,7 +169,7 @@ export function createSceneClips(scene: SVGSVGElement): Clip[] {
 		clips.push({ duration, update: noop })
 	}
 
-	for (const part of scene.querySelectorAll('[data-part]')) {
+	for (const part of scene.querySelectorAll('[data-part]:not([data-part] *)')) {
 		part.querySelectorAll<SVGPathElement>('[data-step="draw"]').forEach(draw)
 		part.querySelectorAll<SVGPathElement>('[data-step="color"]').forEach(color)
 		part.querySelectorAll<SVGTextElement>('[data-step="write"]').forEach(write)

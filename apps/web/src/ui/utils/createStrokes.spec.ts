@@ -7,6 +7,11 @@ const drawPath = vi.hoisted(() => vi.fn())
 vi.mock('roughjs', () => ({ default: { generator: () => ({ path: drawPath }) } }))
 
 describe('createStrokes', () => {
+	it('returns no strokes for an empty path', () => {
+		expect(createStrokes('')).toEqual([])
+		expect(drawPath).not.toHaveBeenCalled()
+	})
+
 	it('joins connected sides into one stroke', () => {
 		const ops = [
 			{ op: 'move', data: [0, 0] },

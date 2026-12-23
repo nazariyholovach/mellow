@@ -23,6 +23,13 @@ describe('createArrowPath', () => {
 		expect(line).toMatch(/ 55 0$/)
 	})
 
+	it('stays valid when both nodes are at the same point', () => {
+		const { line, head, label } = createArrowPath({ x: 100, y: 100 }, { x: 100, y: 100 })
+
+		expect(line + head).not.toContain('NaN')
+		expect(label).toEqual({ x: 100, y: 100, anchor: 'middle' })
+	})
+
 	it.each([
 		['above a line going right', { x: 400, y: 0 }, 'middle'],
 		['right of a line going down', { x: 0, y: 400 }, 'start'],

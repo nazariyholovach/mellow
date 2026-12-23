@@ -11,7 +11,7 @@ type Props = {
 
 export function Pencil({ name = 'Mello', tone = 'pink' }: Props): ReactElement {
 	return (
-		<g className={styles.root} data-tone={tone} data-tool>
+		<g className={styles.root} data-tone={tone}>
 			<path className={styles.body} d="M0 0 4-15 23-34Q27-37 31-33L33-31Q37-27 34-23L15-4Z" />
 			<path className={styles.wood} d="M0 0 4-15 15-4Z" />
 			<path className={styles.lead} d="M0 0 2-6 6-2Z" />

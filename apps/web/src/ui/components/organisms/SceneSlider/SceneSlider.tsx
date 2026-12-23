@@ -8,9 +8,14 @@ type Props = {
 	children: ReactElement<ComponentProps<typeof SketchScene>>[]
 }
 
-export function SceneSlider({ children: scenes }: Props): ReactElement {
-	const [current, setCurrent] = useState(0)
+export function SceneSlider({ children: scenes }: Props): ReactElement | null {
+	const [selected, setSelected] = useState(0)
 	const dotsRef = useRef<HTMLDivElement>(null)
+	const current = selected < scenes.length ? selected : 0
+
+	if (scenes.length === 0) {
+		return null
+	}
 
 	return (
 		<div className={styles.root}>
@@ -18,7 +23,7 @@ export function SceneSlider({ children: scenes }: Props): ReactElement {
 				{...scenes[current].props}
 				key={current}
 				onProgress={progress => dotsRef.current?.style.setProperty('--progress', `${progress}`)}
-				onFinish={() => setCurrent((current + 1) % scenes.length)}
+				onFinish={scenes.length > 1 ? () => setSelected((current + 1) % scenes.length) : undefined}
 			/>
 			<div ref={dotsRef} className={styles.dots}>
 				{scenes.map(({ props: { label } }, index) => (
@@ -28,7 +33,7 @@ export function SceneSlider({ children: scenes }: Props): ReactElement {
 						type="button"
 						aria-label={label}
 						aria-current={index === current}
-						onClick={() => setCurrent(index)}
+						onClick={() => setSelected(index)}
 					>
 						<svg className={styles.circle} viewBox="0 0 22 22" aria-hidden>
 							<path className={styles.scribble} d="m5 9 5-5-5 11 11-10-9 13 11-9-6 9 6-4" pathLength={1} />

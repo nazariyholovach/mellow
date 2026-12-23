@@ -8,6 +8,10 @@ const generator = rough.generator()
  * Rough.js returns every side of a shape separately, so they are joined here to be drawn in one go.
  */
 export const createStrokes = memoize((path: string): string[] => {
+	if (!path) {
+		return []
+	}
+
 	const [{ ops }] = generator.path(path, {
 		roughness: 0.9,
 		bowing: 0.7,

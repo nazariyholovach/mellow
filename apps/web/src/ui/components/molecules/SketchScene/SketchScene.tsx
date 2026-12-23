@@ -34,7 +34,7 @@ export function SketchScene({
 			aria-label={label}
 		>
 			{children}
-			{tool}
+			<g data-tool>{tool}</g>
 		</svg>
 	)
 }
