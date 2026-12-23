@@ -5,6 +5,7 @@ on:
     paths:
       - 'apps/web/**'
       - 'eslint.config.js'
+      - 'stylelint.config.js'
       - 'package.json'
       - 'pnpm-lock.yaml'
       - 'pnpm-workspace.yaml'
@@ -34,6 +35,8 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Run ESLint
         run: pnpm exec eslint apps/web
+      - name: Run Stylelint
+        run: pnpm exec stylelint "apps/web/**/*.css"
       - run: echo "✅ Lint passed"
 
   build-test:
