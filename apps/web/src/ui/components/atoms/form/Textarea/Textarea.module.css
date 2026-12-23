@@ -27,7 +27,6 @@
 	display: block;
 
 	width: 100%;
-	min-height: 6rem;
 	padding: var(--space-3) var(--space-4);
 
 	outline: 0;

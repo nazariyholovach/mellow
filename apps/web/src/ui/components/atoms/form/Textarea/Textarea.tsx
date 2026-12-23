@@ -5,11 +5,11 @@ import { SketchBorder } from '@/ui/components/primitives'
 
 import styles from './Textarea.module.css'
 
-export function Textarea({ className, ...props }: ComponentProps<'textarea'>): ReactElement {
+export function Textarea({ rows = 4, className, ...props }: ComponentProps<'textarea'>): ReactElement {
 	return (
 		<label className={clsx(styles.root, className)}>
 			<SketchBorder className={styles.border} />
-			<textarea className={styles.textarea} {...props} />
+			<textarea rows={rows} className={styles.textarea} {...props} />
 		</label>
 	)
 }

@@ -14,7 +14,7 @@ type Props = ComponentProps<'span'> & {
 export function Tag({ variant = 'soft', tone = 'pink', className, children, ...props }: Props): ReactElement {
 	return (
 		<span className={clsx(styles.root, className)} data-variant={variant} data-tone={tone} {...props}>
-			<SketchBorder className={styles.border} />
+			<SketchBorder className={styles.border} roughness={0.5} />
 			{children}
 		</span>
 	)

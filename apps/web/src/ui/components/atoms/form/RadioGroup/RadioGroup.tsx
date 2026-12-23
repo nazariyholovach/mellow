@@ -18,7 +18,7 @@ export function Radio({
 	return (
 		<label className={clsx(styles.option, className)}>
 			<RadioGroupPrimitive.Item className={styles.ring} {...props}>
-				<SketchBorder className={styles.border} />
+				<SketchBorder className={styles.border} roughness={0.5} />
 				<RadioGroupPrimitive.Indicator className={styles.dot} forceMount />
 			</RadioGroupPrimitive.Item>
 			{children}

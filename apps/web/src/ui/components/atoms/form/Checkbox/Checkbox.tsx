@@ -14,7 +14,7 @@ export function Checkbox({
 	return (
 		<label className={clsx(styles.root, className)}>
 			<CheckboxPrimitive.Root className={styles.box} {...props}>
-				<SketchBorder className={styles.border} />
+				<SketchBorder className={styles.border} roughness={0.5} />
 				<CheckboxPrimitive.Indicator asChild forceMount>
 					<CheckMark className={styles.check} />
 				</CheckboxPrimitive.Indicator>

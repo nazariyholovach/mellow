@@ -41,11 +41,11 @@
 
 	background-color: var(--dot-color);
 
-	transition: scale var(--duration-base) var(--ease-bounce-strong);
+	transition: scale var(--duration-slow) var(--ease-bounce-strong);
 }
 
 .label {
-	transition: translate var(--duration-base) var(--ease-bounce);
+	transition: translate var(--duration-slow) var(--ease-bounce);
 }
 
 .root:enabled:is(:hover, :focus-visible) .dot {
