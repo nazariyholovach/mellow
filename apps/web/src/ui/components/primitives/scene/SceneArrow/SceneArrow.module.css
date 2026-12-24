@@ -1,0 +1,6 @@
+.label {
+	font-size: var(--text-xl);
+	font-weight: var(--weight-semibold);
+	dominant-baseline: middle;
+	fill: var(--color-text-muted);
+}

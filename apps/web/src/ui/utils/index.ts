@@ -1,3 +1,7 @@
+export * from './createArrowPath'
+export * from './createSceneClips'
 export * from './createSketch'
+export * from './createStrokes'
+export * from './createTimeline'
 export * from './observeResize'
 export * from './returnFocus'

@@ -1,0 +1,18 @@
+.root {
+	position: relative;
+
+	max-width: 14rem;
+	padding: var(--space-4) var(--space-5);
+	border-radius: var(--radius-xs);
+
+	background-color: color-mix(in srgb, var(--tone) 25%, var(--tone-soft));
+	box-shadow: var(--shadow-soft);
+}
+
+.border {
+	color: var(--color-border);
+}
+
+.title {
+	color: var(--color-accent);
+}

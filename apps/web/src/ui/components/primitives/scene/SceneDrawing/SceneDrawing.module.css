@@ -1,0 +1,8 @@
+.body {
+	transform-origin: center;
+	transform-box: fill-box;
+}
+
+.fill {
+	fill: var(--tone-soft);
+}

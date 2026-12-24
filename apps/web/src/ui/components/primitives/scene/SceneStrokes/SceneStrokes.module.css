@@ -1,0 +1,8 @@
+.root {
+	fill: none;
+	stroke: var(--color-border);
+	stroke-dasharray: 1;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	stroke-width: 2;
+}

@@ -1,0 +1,6 @@
+.label {
+	font-size: var(--text-2xl);
+	font-weight: var(--weight-bold);
+	text-anchor: middle;
+	fill: var(--color-text);
+}

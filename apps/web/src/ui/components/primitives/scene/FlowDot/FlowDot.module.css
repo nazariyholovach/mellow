@@ -1,0 +1,5 @@
+.root {
+	fill: var(--color-accent);
+	stroke: var(--color-border);
+	stroke-width: 1.5;
+}
