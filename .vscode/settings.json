@@ -33,6 +33,7 @@
 	},
 
 	"editor.formatOnSave": true,
+	"files.insertFinalNewline": true,
 
 	"[go]": {
 		"editor.defaultFormatter": "golang.go",
@@ -72,7 +73,22 @@
 		}
 	},
 
+	"[graphql]": {
+		"editor.defaultFormatter": "esbenp.prettier-vscode",
+		"editor.codeActionsOnSave": {
+			"source.fixAll.eslint": "explicit"
+		}
+	},
+
 	"[json]": {
+		"editor.defaultFormatter": "esbenp.prettier-vscode"
+	},
+
+	"[yaml]": {
+		"editor.defaultFormatter": "esbenp.prettier-vscode"
+	},
+
+	"[dockercompose]": {
 		"editor.defaultFormatter": "esbenp.prettier-vscode"
 	},
 

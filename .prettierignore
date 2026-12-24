@@ -21,3 +21,9 @@ pnpm-lock.yaml
 # Database Migrations
 # ─────────────────────────────────────
 apps/api/sql/migrations/**
+
+# ─────────────────────────────────────
+# Generated Code
+# ─────────────────────────────────────
+apps/web/src/api/generated.ts
+**/routeTree.gen.ts

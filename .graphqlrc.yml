@@ -1,0 +1,2 @@
+schema: apps/api/internal/transport/graphql/schema/*.graphqls
+documents: apps/web/src/**/*.graphql

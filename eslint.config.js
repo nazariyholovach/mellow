@@ -12,7 +12,13 @@ import tseslint from 'typescript-eslint'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
-	globalIgnores(['**/dist', '**/storybook-static', '**/.pnpm-store']),
+	globalIgnores([
+		'**/dist',
+		'**/storybook-static',
+		'**/.pnpm-store',
+		'apps/web/src/api/generated.ts',
+		'**/routeTree.gen.ts',
+	]),
 	{
 		files: ['**/*.{ts,tsx}'],
 		extends: [
