@@ -6,7 +6,7 @@ const config: CodegenConfig = {
 	generates: {
 		'src/api/generated.ts': {
 			plugins: [
-				{ add: { content: "import { type ApiError, execute } from './execute'" } },
+				{ add: { content: "import { type ApiError, execute } from './execute';" } },
 				'typescript-operations',
 				'typescript-react-query',
 			],
