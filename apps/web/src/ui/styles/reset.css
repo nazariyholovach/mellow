@@ -25,6 +25,10 @@ input {
 	min-width: 0;
 }
 
+::-webkit-search-cancel-button {
+	display: none;
+}
+
 button {
 	cursor: pointer;
 }
