@@ -36,10 +36,10 @@
 	transition: translate var(--duration-slow) var(--ease-out);
 }
 
-.root:enabled:is(:hover, :focus-visible) .label::before {
+.root:not(:disabled):is(:hover, :focus-visible) .label::before {
 	clip-path: inset(0);
 }
 
-.root:enabled:is(:hover, :focus-visible) .arrow {
+.root:not(:disabled):is(:hover, :focus-visible) .arrow {
 	translate: var(--space-1) 0;
 }

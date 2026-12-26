@@ -72,15 +72,15 @@
 	animation: wave 1.4s linear infinite paused;
 }
 
-.root:enabled:is(:hover, :focus-visible) {
+.root:not(:disabled):is(:hover, :focus-visible) {
 	color: var(--label-hover);
 }
 
-.root:enabled:is(:hover, :focus-visible) .fill {
+.root:not(:disabled):is(:hover, :focus-visible) .fill {
 	translate: 0 0;
 }
 
-.root:enabled:is(:hover, :focus-visible) .fill::before {
+.root:not(:disabled):is(:hover, :focus-visible) .fill::before {
 	animation-play-state: running;
 }
 

@@ -1,5 +1,6 @@
 import type { ComponentProps } from 'react'
 import { clsx } from 'clsx'
+import { Slot } from 'radix-ui'
 
 import { SketchBorder } from '@/ui/components/primitives'
 import type { Size } from '@/ui/styles/tokens/sizes'
@@ -11,6 +12,7 @@ type Props = ComponentProps<'button'> & {
 	variant?: 'fill' | 'inverse'
 	tone?: Tone
 	size?: Size
+	asChild?: boolean
 }
 
 export function InkButton({
@@ -18,24 +20,27 @@ export function InkButton({
 	tone = 'pink',
 	size = 'md',
 	type = 'button',
+	asChild = false,
 	className,
 	children,
 	...props
 }: Props) {
+	const Root = asChild ? Slot.Root : 'button'
+
 	return (
-		<button
+		<Root
 			className={clsx(styles.root, className)}
 			data-variant={variant}
 			data-tone={tone}
 			data-size={size}
-			type={type}
+			type={asChild ? undefined : type}
 			{...props}
 		>
 			<span className={styles.ink} aria-hidden>
 				<span className={styles.fill} />
 			</span>
 			<SketchBorder className={styles.border} />
-			{children}
-		</button>
+			<Slot.Slottable>{children}</Slot.Slottable>
+		</Root>
 	)
 }

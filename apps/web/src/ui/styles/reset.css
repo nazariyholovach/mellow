@@ -29,6 +29,11 @@ button {
 	cursor: pointer;
 }
 
+a {
+	color: inherit;
+	text-decoration: none;
+}
+
 :disabled:not(fieldset),
 label:has(:disabled) {
 	cursor: not-allowed;

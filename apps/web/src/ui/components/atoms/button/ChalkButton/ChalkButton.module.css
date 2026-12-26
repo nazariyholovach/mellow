@@ -48,10 +48,10 @@
 	transition: translate var(--duration-slow) var(--ease-bounce);
 }
 
-.root:enabled:is(:hover, :focus-visible) .dot {
+.root:not(:disabled):is(:hover, :focus-visible) .dot {
 	scale: 1;
 }
 
-.root:enabled:is(:hover, :focus-visible) .label {
+.root:not(:disabled):is(:hover, :focus-visible) .label {
 	translate: 0.625rem 0;
 }
