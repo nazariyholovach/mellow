@@ -6,17 +6,16 @@ import { useFormContext } from './context'
 const ButtonSlot = Slot.createSlot<HTMLButtonElement, ButtonHTMLAttributes<HTMLButtonElement>>('Submit')
 
 type Props = {
-	isPending: boolean
 	children: ReactElement
 }
 
-export function Submit({ isPending, children }: Props) {
+export function Submit({ children }: Props) {
 	const form = useFormContext()
 
 	return (
 		<form.Subscribe selector={state => state.isSubmitting}>
 			{isSubmitting => (
-				<ButtonSlot type="submit" disabled={isSubmitting || isPending}>
+				<ButtonSlot type="submit" disabled={isSubmitting}>
 					{children}
 				</ButtonSlot>
 			)}

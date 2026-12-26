@@ -1,10 +1,9 @@
 import { useLoginMutation } from '@/api'
-import { unknownError } from '@/lib/errors'
-import { useAppForm } from '@/lib/form'
+import { FormError, useAppForm } from '@/lib/form'
 import { validateEmail } from '@/lib/validation/validateEmail'
 import { validateRequired } from '@/lib/validation/validateRequired'
 import { authErrors } from '@/modules/auth/constants/errors'
-import { FieldError, InkButton } from '@/ui/components/atoms'
+import { InkButton } from '@/ui/components/atoms'
 import { Flex } from '@/ui/components/primitives'
 
 export function LoginForm() {
@@ -32,10 +31,10 @@ export function LoginForm() {
 						<field.PasswordField label="Password" autoComplete="current-password" placeholder="Your password" />
 					)}
 				</form.AppField>
-				{error && <FieldError role="alert">{authErrors[error.code] ?? unknownError}</FieldError>}
+				<FormError error={error} isPending={isPending} messages={authErrors} />
 				<form.AppForm>
-					<form.Submit isPending={isPending}>
-						<InkButton variant="inverse" size="lg">
+					<form.Submit>
+						<InkButton variant="inverse" size="lg" isLoading={isPending}>
 							Sign in
 						</InkButton>
 					</form.Submit>
