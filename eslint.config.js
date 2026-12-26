@@ -16,6 +16,7 @@ export default defineConfig([
 		'**/dist',
 		'**/storybook-static',
 		'**/.pnpm-store',
+		'**/.tanstack',
 		'apps/web/src/api/generated.ts',
 		'**/routeTree.gen.ts',
 	]),
