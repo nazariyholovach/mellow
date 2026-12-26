@@ -1,3 +1,3 @@
-export * from './components/AuthLayout/AuthLayout'
-export * from './components/LoginForm/LoginForm'
-export * from './components/RegisterForm/RegisterForm'
+export * from './components/AuthLayout'
+export * from './components/LoginForm'
+export * from './components/RegisterForm'
