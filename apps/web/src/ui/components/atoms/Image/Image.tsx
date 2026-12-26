@@ -1,4 +1,4 @@
-import type { ComponentProps, ReactElement } from 'react'
+import type { ComponentProps } from 'react'
 import { clsx } from 'clsx'
 
 import styles from './Image.module.css'
@@ -11,7 +11,7 @@ type Props = Omit<ComponentProps<'img'>, 'src' | 'srcSet' | 'alt' | 'width' | 'h
 	priority?: boolean
 }
 
-export function Image({ src, alt, width, height, sizes, priority = false, className, ...props }: Props): ReactElement {
+export function Image({ src, alt, width, height, sizes, priority = false, className, ...props }: Props) {
 	width ??= height ? Math.round((height * src.width) / src.height) : src.width
 	height ??= Math.round((width * src.height) / src.width)
 

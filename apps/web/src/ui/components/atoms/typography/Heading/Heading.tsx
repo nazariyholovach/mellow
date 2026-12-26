@@ -1,4 +1,4 @@
-import type { ComponentProps, ReactElement } from 'react'
+import type { ComponentProps } from 'react'
 import { clsx } from 'clsx'
 
 import styles from './Heading.module.css'
@@ -11,13 +11,7 @@ type Props = ComponentProps<'h1'> & {
 	ellipsis?: boolean
 }
 
-export function Heading({
-	level,
-	size = defaultSizes[level],
-	ellipsis = false,
-	className,
-	...props
-}: Props): ReactElement {
+export function Heading({ level, size = defaultSizes[level], ellipsis = false, className, ...props }: Props) {
 	const Tag = `h${level}` as const
 
 	return <Tag className={clsx(styles.root, styles[size], ellipsis && styles.ellipsis, className)} {...props} />

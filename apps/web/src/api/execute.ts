@@ -18,7 +18,7 @@ export class ApiError extends Error {
 }
 
 export const execute = <TData, TVariables>(document: { toString: () => string }, variables?: TVariables) => {
-	return async (): Promise<TData> => {
+	return async () => {
 		const { data: response } = await axios
 			.post<GraphQLResponse<TData>>('/graphql', { query: document.toString(), variables })
 			.catch(() => {

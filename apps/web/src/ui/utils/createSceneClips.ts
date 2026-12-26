@@ -16,18 +16,18 @@ const restMargin = 80
  * Reads a rendered scene and lists everything that has to happen to draw it: move the pencil here, draw this line,
  * color that shape, write this word. Each of these is a clip, and `createTimeline` plays them.
  */
-export function createSceneClips(scene: SVGSVGElement): Clip[] {
+export function createSceneClips(scene: SVGSVGElement) {
 	const clips: Clip[] = []
 	const tool = scene.querySelector<SVGElement>('[data-tool]')!
 	const toScene = scene.getScreenCTM()!.inverse()
 	let view = scene.getAttribute('viewBox')!.split(' ').map(Number)
 
-	const getRestPoint = (): Point => ({ x: view[0] + view[2] - restMargin, y: view[1] + view[3] - restMargin })
+	const getRestPoint = () => ({ x: view[0] + view[2] - restMargin, y: view[1] + view[3] - restMargin })
 	let position = getRestPoint()
 
-	const moveTool = ({ x, y }: Point): void => tool.setAttribute('transform', `translate(${x} ${y})`)
+	const moveTool = ({ x, y }: Point) => tool.setAttribute('transform', `translate(${x} ${y})`)
 
-	const moveToolTo = (end: Point): void => {
+	const moveToolTo = (end: Point) => {
 		const start = position
 		const dx = end.x - start.x
 		const dy = end.y - start.y
@@ -46,19 +46,19 @@ export function createSceneClips(scene: SVGSVGElement): Clip[] {
 		position = end
 	}
 
-	const getOrigin = (element: SVGGraphicsElement): Point => {
+	const getOrigin = (element: SVGGraphicsElement) => {
 		const { e, f } = toScene.multiply(element.getScreenCTM()!)
 
 		return { x: e, y: f }
 	}
 
-	const draw = (path: SVGPathElement): void => {
+	const draw = (path: SVGPathElement) => {
 		// Measuring a path outside of the page doesn't make the browser recalculate the layout on every frame
 		const outline = path.cloneNode() as SVGPathElement
 		const length = outline.getTotalLength()
 		const origin = getOrigin(path)
 
-		const getPoint = (progress: number): Point => {
+		const getPoint = (progress: number) => {
 			const { x, y } = outline.getPointAtLength(length * progress)
 
 			return { x: origin.x + x, y: origin.y + y }
@@ -76,7 +76,7 @@ export function createSceneClips(scene: SVGSVGElement): Clip[] {
 		position = getPoint(1)
 	}
 
-	const color = (shape: SVGElement): void => {
+	const color = (shape: SVGElement) => {
 		clips.push({
 			duration: 0.6,
 			overlapsNext: true,
@@ -87,7 +87,7 @@ export function createSceneClips(scene: SVGSVGElement): Clip[] {
 		})
 	}
 
-	const write = (text: SVGTextElement): void => {
+	const write = (text: SVGTextElement) => {
 		const { x, y, width, height } = text.getBBox()
 		const origin = getOrigin(text)
 		const start = { x: origin.x + x, y: origin.y + y + height * 0.75 }
@@ -107,7 +107,7 @@ export function createSceneClips(scene: SVGSVGElement): Clip[] {
 		position = { x: start.x + width, y: start.y }
 	}
 
-	const mark = (path: SVGPathElement): void => {
+	const mark = (path: SVGPathElement) => {
 		const text = path.parentElement!.querySelector('text')!
 		const { x, y, width, height } = text.getBBox()
 		const origin = getOrigin(text)
@@ -125,7 +125,7 @@ export function createSceneClips(scene: SVGSVGElement): Clip[] {
 		position = { x: start.x + width, y: start.y }
 	}
 
-	const travel = (traveler: SVGElement): void => {
+	const travel = (traveler: SVGElement) => {
 		const target = scene.querySelector<SVGElement>(`[data-position="${traveler.dataset.target}"]`)
 
 		clips.push(
@@ -146,7 +146,7 @@ export function createSceneClips(scene: SVGSVGElement): Clip[] {
 		)
 	}
 
-	const look = (camera: SVGElement): void => {
+	const look = (camera: SVGElement) => {
 		const nextView = camera.dataset.view!.split(' ').map(Number)
 		const mixView = mix(view, nextView)
 		const mixPosition = mix(position, {
@@ -165,7 +165,7 @@ export function createSceneClips(scene: SVGSVGElement): Clip[] {
 		position = mixPosition(1)
 	}
 
-	const pause = (duration: number): void => {
+	const pause = (duration: number) => {
 		clips.push({ duration, update: noop })
 	}
 

@@ -1,4 +1,4 @@
-import type { ComponentProps, ReactElement } from 'react'
+import type { ComponentProps } from 'react'
 import { clsx } from 'clsx'
 
 import { SketchBorder } from '@/ui/components/primitives'
@@ -21,7 +21,7 @@ export function ChalkButton({
 	className,
 	children,
 	...props
-}: Props): ReactElement {
+}: Props) {
 	return (
 		<button
 			className={clsx(styles.root, className)}

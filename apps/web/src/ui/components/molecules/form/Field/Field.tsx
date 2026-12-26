@@ -11,7 +11,7 @@ type Props = {
 	children: ReactElement<{ id?: string }>
 }
 
-export function Field({ label, error, className, children }: Props): ReactElement {
+export function Field({ label, error, className, children }: Props) {
 	const id = useId()
 	const controlId = children.props.id ?? `${id}-control`
 	const labelId = `${id}-label`

@@ -1,4 +1,4 @@
-import type { ComponentProps, ReactElement } from 'react'
+import type { ComponentProps } from 'react'
 import { clsx } from 'clsx'
 
 import type { Size } from '@/ui/styles/tokens/sizes'
@@ -11,7 +11,7 @@ type Props = Omit<ComponentProps<'span'>, 'children'> & {
 	withName?: boolean
 }
 
-export function Logo({ variant = 'app', size = 'md', withName = false, className, ...props }: Props): ReactElement {
+export function Logo({ variant = 'app', size = 'md', withName = false, className, ...props }: Props) {
 	return (
 		<span className={clsx(styles.root, className)} data-variant={variant} data-size={size} {...props}>
 			<span className={styles.icon}>

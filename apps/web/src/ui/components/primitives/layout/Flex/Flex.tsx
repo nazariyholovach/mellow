@@ -1,4 +1,4 @@
-import type { ComponentProps, ReactElement } from 'react'
+import type { ComponentProps } from 'react'
 import { clsx } from 'clsx'
 
 import type { Spacing } from '@/ui/styles/tokens/spacing'
@@ -23,7 +23,7 @@ export function Flex({
 	justify,
 	className,
 	...props
-}: Props): ReactElement {
+}: Props) {
 	return (
 		<div
 			className={clsx(

@@ -1,4 +1,4 @@
-import type { ComponentProps, ReactElement } from 'react'
+import type { ComponentProps } from 'react'
 import { clsx } from 'clsx'
 
 import styles from './CheckMark.module.css'
@@ -7,7 +7,7 @@ type Props = ComponentProps<'svg'> & {
 	'data-state'?: string
 }
 
-export function CheckMark({ 'data-state': state, className, ...props }: Props): ReactElement {
+export function CheckMark({ 'data-state': state, className, ...props }: Props) {
 	return (
 		<svg className={clsx(styles.root, className)} viewBox="0 0 24 24" data-state={state} aria-hidden {...props}>
 			<path

@@ -1,4 +1,4 @@
-import type { ComponentProps, FocusEvent, ReactElement, ReactNode } from 'react'
+import type { ComponentProps, FocusEvent, ReactNode } from 'react'
 import { clsx } from 'clsx'
 
 import styles from './ListRow.module.css'
@@ -9,7 +9,7 @@ type Props = ComponentProps<'div'> & {
 	danger?: boolean
 }
 
-export function ListRow({ icon, end, danger = false, className, children, ...props }: Props): ReactElement {
+export function ListRow({ icon, end, danger = false, className, children, ...props }: Props) {
 	return (
 		<div className={clsx(styles.root, danger && styles.danger, className)} {...props}>
 			{icon && <span className={styles.icon}>{icon}</span>}
@@ -19,8 +19,8 @@ export function ListRow({ icon, end, danger = false, className, children, ...pro
 	)
 }
 
-export function ListRows({ className, children, ...props }: ComponentProps<'div'>): ReactElement {
-	const moveHighlight = ({ currentTarget, target }: FocusEvent<HTMLElement>): void => {
+export function ListRows({ className, children, ...props }: ComponentProps<'div'>) {
+	const moveHighlight = ({ currentTarget, target }: FocusEvent<HTMLElement>) => {
 		const isInSubmenu = !currentTarget.contains(target)
 		if (isInSubmenu) {
 			return
@@ -38,6 +38,6 @@ export function ListRows({ className, children, ...props }: ComponentProps<'div'
 	)
 }
 
-export function ListLabel({ className, ...props }: ComponentProps<'div'>): ReactElement {
+export function ListLabel({ className, ...props }: ComponentProps<'div'>) {
 	return <div className={clsx(styles.label, className)} {...props} />
 }

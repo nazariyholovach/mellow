@@ -1,4 +1,4 @@
-import type { ComponentProps, ReactElement } from 'react'
+import type { ComponentProps } from 'react'
 import { clsx } from 'clsx'
 
 import { SketchBorder } from '@/ui/components/primitives'
@@ -9,7 +9,7 @@ type Props = Omit<ComponentProps<'kbd'>, 'children'> & {
 	keys: string[]
 }
 
-export function Kbd({ keys, className, ...props }: Props): ReactElement {
+export function Kbd({ keys, className, ...props }: Props) {
 	return (
 		<kbd className={clsx(styles.root, className)} {...props}>
 			{keys.map(key => (

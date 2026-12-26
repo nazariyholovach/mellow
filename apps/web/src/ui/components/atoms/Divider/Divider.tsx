@@ -1,4 +1,4 @@
-import { type ComponentProps, type ReactElement, useCallback } from 'react'
+import { type ComponentProps, useCallback } from 'react'
 import { clsx } from 'clsx'
 import rough from 'roughjs'
 
@@ -19,7 +19,7 @@ function drawDivider(
 	thickness: number,
 	vertical: boolean,
 	seed: number,
-): string {
+) {
 	const { strokeWidth, getLines } = variants[variant]
 	const middle = thickness / 2
 
@@ -47,7 +47,7 @@ type Props = Omit<ComponentProps<'div'>, 'ref' | 'children'> & {
 	spacing?: Spacing
 }
 
-export function Divider({ vertical = false, variant = 'pencil', spacing, className, ...props }: Props): ReactElement {
+export function Divider({ vertical = false, variant = 'pencil', spacing, className, ...props }: Props) {
 	const sketchRef = useSketch(
 		useCallback(
 			(_, width, height, seed) => {

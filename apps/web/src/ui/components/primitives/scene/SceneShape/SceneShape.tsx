@@ -1,5 +1,3 @@
-import type { ReactElement } from 'react'
-
 import { SceneDrawing } from '@/ui/components/primitives/scene/SceneDrawing/SceneDrawing'
 import type { Tone } from '@/ui/styles/tokens/tones'
 
@@ -14,7 +12,7 @@ type Props = {
 	y: number
 }
 
-export function SceneShape({ shape, label, ...props }: Props): ReactElement {
+export function SceneShape({ shape, label, ...props }: Props) {
 	const { silhouette, details, labelY } = shapes[shape]
 
 	return (

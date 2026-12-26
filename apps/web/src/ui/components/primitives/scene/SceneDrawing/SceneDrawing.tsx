@@ -1,4 +1,4 @@
-import type { ReactElement, ReactNode } from 'react'
+import type { ReactNode } from 'react'
 
 import { SceneStrokes } from '@/ui/components/primitives/scene/SceneStrokes/SceneStrokes'
 import type { Tone } from '@/ui/styles/tokens/tones'
@@ -14,7 +14,7 @@ type Props = {
 	children?: ReactNode
 }
 
-export function SceneDrawing({ x, y, silhouette = '', details = '', tone = 'pink', children }: Props): ReactElement {
+export function SceneDrawing({ x, y, silhouette = '', details = '', tone = 'pink', children }: Props) {
 	return (
 		<g transform={`translate(${x} ${y})`} data-tone={tone} data-part>
 			<g className={styles.body} data-position={`${x} ${y}`}>

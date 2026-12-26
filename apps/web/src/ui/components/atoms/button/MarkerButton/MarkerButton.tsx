@@ -1,4 +1,4 @@
-import type { ComponentProps, ReactElement } from 'react'
+import type { ComponentProps } from 'react'
 import { clsx } from 'clsx'
 import { ArrowRight } from 'lucide-react'
 
@@ -12,14 +12,7 @@ type Props = ComponentProps<'button'> & {
 	size?: Size
 }
 
-export function MarkerButton({
-	tone = 'pink',
-	size = 'md',
-	type = 'button',
-	className,
-	children,
-	...props
-}: Props): ReactElement {
+export function MarkerButton({ tone = 'pink', size = 'md', type = 'button', className, children, ...props }: Props) {
 	return (
 		<button className={clsx(styles.root, className)} data-tone={tone} data-size={size} type={type} {...props}>
 			<span className={styles.label}>{children}</span>

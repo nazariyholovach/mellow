@@ -7,7 +7,7 @@ const generator = rough.generator()
  * Makes a clean svg path look hand-drawn, and returns one path for every time the pencil touches the paper.
  * Rough.js returns every side of a shape separately, so they are joined here to be drawn in one go.
  */
-export const createStrokes = memoize((path: string): string[] => {
+export const createStrokes = memoize((path: string) => {
 	if (!path) {
 		return []
 	}

@@ -1,4 +1,4 @@
-import type { ComponentProps, ReactElement } from 'react'
+import type { ComponentProps } from 'react'
 import { clsx } from 'clsx'
 
 import { SketchBorder } from '@/ui/components/primitives'
@@ -9,7 +9,7 @@ type Props = ComponentProps<'div'> & {
 	rotation?: number
 }
 
-export function TapedPaper({ rotation = 1.6, className, style, children, ...props }: Props): ReactElement {
+export function TapedPaper({ rotation = 1.6, className, style, children, ...props }: Props) {
 	return (
 		<div className={clsx(styles.root, className)} style={{ rotate: `${rotation}deg`, ...style }} {...props}>
 			<SketchBorder className={styles.border} />

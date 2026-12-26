@@ -1,4 +1,4 @@
-import type { ReactElement, ReactNode } from 'react'
+import type { ReactNode } from 'react'
 
 import { createArrowPath, type Point } from '@/ui/utils'
 
@@ -8,7 +8,7 @@ type Props = {
 	children: ReactNode
 }
 
-export function SceneTraveler({ from, to, children }: Props): ReactElement {
+export function SceneTraveler({ from, to, children }: Props) {
 	return (
 		<g data-part>
 			<g

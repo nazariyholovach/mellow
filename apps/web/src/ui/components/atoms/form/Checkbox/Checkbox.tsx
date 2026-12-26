@@ -1,4 +1,4 @@
-import type { ComponentProps, ReactElement } from 'react'
+import type { ComponentProps } from 'react'
 import { clsx } from 'clsx'
 import { Checkbox as CheckboxPrimitive } from 'radix-ui'
 
@@ -6,11 +6,7 @@ import { CheckMark, SketchBorder } from '@/ui/components/primitives'
 
 import styles from './Checkbox.module.css'
 
-export function Checkbox({
-	className,
-	children,
-	...props
-}: ComponentProps<typeof CheckboxPrimitive.Root>): ReactElement {
+export function Checkbox({ className, children, ...props }: ComponentProps<typeof CheckboxPrimitive.Root>) {
 	return (
 		<label className={clsx(styles.root, className)}>
 			<CheckboxPrimitive.Root className={styles.box} {...props}>

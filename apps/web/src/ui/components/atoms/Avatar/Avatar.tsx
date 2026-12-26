@@ -1,4 +1,4 @@
-import { type ComponentProps, type CSSProperties, type ReactElement, useState } from 'react'
+import { type ComponentProps, type CSSProperties, useState } from 'react'
 import { clsx } from 'clsx'
 
 import type { Size } from '@/ui/styles/tokens/sizes'
@@ -15,7 +15,7 @@ type Props = Omit<ComponentProps<'span'>, 'children'> & {
 	size?: Size
 }
 
-export function Avatar({ critter, size = 'md', className, style, ...props }: Props): ReactElement {
+export function Avatar({ critter, size = 'md', className, style, ...props }: Props) {
 	const [blinkDelay] = useState(() => `${(-Math.random() * maxBlinkDelay).toFixed(2)}s`)
 	const { label, background, drawing } = critters[critter]
 

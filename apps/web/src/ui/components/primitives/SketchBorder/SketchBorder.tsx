@@ -1,4 +1,4 @@
-import { type ComponentProps, type ReactElement, useCallback } from 'react'
+import { type ComponentProps, useCallback } from 'react'
 import { clsx } from 'clsx'
 import rough from 'roughjs'
 
@@ -20,7 +20,7 @@ function drawBorder(
 	roughness: number,
 	dashed: boolean,
 	seed: number,
-): string {
+) {
 	const right = width - pad
 	const bottom = height - pad
 	const radius = Math.min(cornerRadius, (width - pad * 2) / 2, (height - pad * 2) / 2)
@@ -50,7 +50,7 @@ type Props = Pick<ComponentProps<'span'>, 'className'> & {
 	dashed?: boolean
 }
 
-export function SketchBorder({ roughness = 1, dashed = false, className }: Props): ReactElement {
+export function SketchBorder({ roughness = 1, dashed = false, className }: Props) {
 	const sketchRef = useSketch(
 		useCallback(
 			(node, width, height, seed) => {

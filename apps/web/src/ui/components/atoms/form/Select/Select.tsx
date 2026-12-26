@@ -1,4 +1,4 @@
-import { type ComponentProps, type ReactElement, type ReactNode, useImperativeHandle, useRef } from 'react'
+import { type ComponentProps, type ReactNode, useImperativeHandle, useRef } from 'react'
 import { clsx } from 'clsx'
 import { ChevronDown, ChevronUp } from 'lucide-react'
 import { Select as SelectPrimitive } from 'radix-ui'
@@ -28,7 +28,7 @@ export function Select({
 	className,
 	children,
 	...props
-}: Props): ReactElement {
+}: Props) {
 	const triggerRef = useRef<HTMLButtonElement>(null)
 	useImperativeHandle(ref, () => triggerRef.current!)
 
@@ -77,7 +77,7 @@ type ItemProps = ComponentProps<typeof SelectPrimitive.Item> & {
 	icon?: ReactNode
 }
 
-export function SelectItem({ icon, children, ...props }: ItemProps): ReactElement {
+export function SelectItem({ icon, children, ...props }: ItemProps) {
 	return (
 		<SelectPrimitive.Item asChild {...props}>
 			<ListRow
@@ -102,7 +102,7 @@ type GroupProps = ComponentProps<typeof SelectPrimitive.Group> & {
 	label: ReactNode
 }
 
-export function SelectGroup({ label, children, ...props }: GroupProps): ReactElement {
+export function SelectGroup({ label, children, ...props }: GroupProps) {
 	return (
 		<SelectPrimitive.Group {...props}>
 			<SelectPrimitive.Label asChild>

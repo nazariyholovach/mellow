@@ -1,4 +1,4 @@
-import type { ComponentProps, ReactElement, ReactNode } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 import { clsx } from 'clsx'
 import { CircleCheck, CircleX, Info, TriangleAlert } from 'lucide-react'
 
@@ -19,7 +19,7 @@ type Props = Omit<ComponentProps<'div'>, 'title'> & {
 	status?: keyof typeof statuses
 }
 
-export function Alert({ title, status = 'info', className, children, ...props }: Props): ReactElement {
+export function Alert({ title, status = 'info', className, children, ...props }: Props) {
 	const { tone, icon: Icon, role } = statuses[status]
 
 	return (

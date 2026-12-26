@@ -8,7 +8,7 @@ type Props = {
 	children: ReactElement<ComponentProps<typeof SketchScene>>[]
 }
 
-export function SceneSlider({ children: scenes }: Props): ReactElement | null {
+export function SceneSlider({ children: scenes }: Props) {
 	const [selected, setSelected] = useState(0)
 	const dotsRef = useRef<HTMLDivElement>(null)
 	const current = selected < scenes.length ? selected : 0

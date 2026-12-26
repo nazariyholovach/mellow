@@ -1,5 +1,3 @@
-import type { ReactElement } from 'react'
-
 import type { Tone } from '@/ui/styles/tokens/tones'
 
 import styles from './Pencil.module.css'
@@ -9,7 +7,7 @@ type Props = {
 	tone?: Tone
 }
 
-export function Pencil({ name = 'Mello', tone = 'pink' }: Props): ReactElement {
+export function Pencil({ name = 'Mello', tone = 'pink' }: Props) {
 	return (
 		<g className={styles.root} data-tone={tone}>
 			<path className={styles.body} d="M0 0 4-15 23-34Q27-37 31-33L33-31Q37-27 34-23L15-4Z" />
