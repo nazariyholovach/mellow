@@ -10,7 +10,8 @@
 		"**/storybook-static": true,
 		"**/*storybook.log": true,
 		"**/storybook.lock": true,
-		"**/.pnpm-store": true
+		"**/.pnpm-store": true,
+		"**/routeTree.gen.ts": true
 	},
 
 	"search.exclude": {
