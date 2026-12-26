@@ -19,7 +19,9 @@ const (
 	codeInvalidCredentials        = "INVALID_CREDENTIALS"
 	codeInvalidRefreshToken       = "INVALID_REFRESH_TOKEN"
 	codeEmailTaken                = "EMAIL_TAKEN"
-	codeInvalidPassword           = "INVALID_PASSWORD"
+	codePasswordTooShort          = "PASSWORD_TOO_SHORT"
+	codePasswordTooLong           = "PASSWORD_TOO_LONG"
+	codePasswordInvalidCharacter  = "PASSWORD_INVALID_CHARACTER"
 	codeInvalidVerificationCode   = "INVALID_VERIFICATION_CODE"
 	codeEmailVerificationNotFound = "EMAIL_VERIFICATION_NOT_FOUND"
 	codeEmailAlreadyVerified      = "EMAIL_ALREADY_VERIFIED"
@@ -36,9 +38,9 @@ var clientErrors = []struct {
 	{authapp.ErrInvalidCredentials, "invalid email or password", codeInvalidCredentials},
 	{authapp.ErrInvalidRefreshToken, "refresh token is invalid or expired", codeInvalidRefreshToken},
 	{authdomain.ErrUserAlreadyExists, "email is already taken", codeEmailTaken},
-	{authdomain.ErrPasswordTooShort, fmt.Sprintf("password must be at least %d characters", authdomain.MinPasswordLength), codeInvalidPassword},
-	{authdomain.ErrPasswordTooLong, fmt.Sprintf("password must be at most %d characters", authdomain.MaxPasswordLength), codeInvalidPassword},
-	{authdomain.ErrPasswordInvalidCharacter, "password may contain only latin letters, digits, symbols and spaces", codeInvalidPassword},
+	{authdomain.ErrPasswordTooShort, fmt.Sprintf("password must be at least %d characters", authdomain.MinPasswordLength), codePasswordTooShort},
+	{authdomain.ErrPasswordTooLong, fmt.Sprintf("password must be at most %d characters", authdomain.MaxPasswordLength), codePasswordTooLong},
+	{authdomain.ErrPasswordInvalidCharacter, "password may contain only latin letters, digits, symbols and spaces", codePasswordInvalidCharacter},
 	{authapp.ErrInvalidVerificationCode, "verification code is invalid", codeInvalidVerificationCode},
 	{authdomain.ErrEmailVerificationNotFound, "no pending email verification", codeEmailVerificationNotFound},
 	{authdomain.ErrEmailAlreadyVerified, "email is already verified", codeEmailAlreadyVerified},
