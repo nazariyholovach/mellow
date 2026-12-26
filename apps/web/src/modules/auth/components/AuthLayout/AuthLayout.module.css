@@ -1,0 +1,51 @@
+.root {
+	display: grid;
+	align-items: center;
+
+	max-width: 30rem;
+	min-height: 100dvh;
+	margin-inline: auto;
+	padding: var(--space-8) var(--space-5);
+}
+
+.preview,
+.top-note,
+.bottom-note {
+	display: none;
+}
+
+.top-note,
+.bottom-note {
+	position: absolute;
+	max-width: 10.5rem;
+}
+
+.top-note {
+	inset-block-start: calc(2 * var(--space-12));
+	inset-inline-end: calc(-2 * var(--space-10));
+}
+
+.bottom-note {
+	inset-block-end: calc(-1 * var(--space-10));
+	inset-inline-start: calc(-1 * var(--space-16));
+}
+
+@media (width > 56rem) {
+	.root {
+		grid-template-columns: 23.75rem minmax(0, 1fr);
+		gap: var(--space-16);
+		max-width: 71rem;
+		padding: var(--space-12);
+	}
+
+	.preview {
+		display: block;
+	}
+}
+
+@media (width > 78rem) {
+	.top-note,
+	.bottom-note {
+		display: block;
+	}
+}
