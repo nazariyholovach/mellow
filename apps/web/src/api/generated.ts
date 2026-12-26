@@ -5,6 +5,11 @@ import { useMutation, type UseMutationOptions } from '@tanstack/react-query';
 type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] };
 /** Internal type. DO NOT USE DIRECTLY. */
 export type Incremental<T> = T | { [P in keyof T]?: P extends ' $fragmentName' | '__typename' ? T[P] : never };
+export type LoginInput = {
+  email: string;
+  password: string;
+};
+
 export type RegisterInput = {
   email: string;
   password: string;
@@ -16,6 +21,13 @@ export type RegisterMutationVariables = Exact<{
 
 
 export type RegisterMutation = { register: { user: { id: string, email: string } } };
+
+export type LoginMutationVariables = Exact<{
+  input: LoginInput;
+}>;
+
+
+export type LoginMutation = { login: { accessToken: string, accessTokenExpiresAt: string } };
 
 
 export class TypedDocumentString<TResult, TVariables>
@@ -57,6 +69,28 @@ export const useRegisterMutation = <
       {
     mutationKey: ['Register'],
     mutationFn: (variables?: RegisterMutationVariables) => execute<RegisterMutation, RegisterMutationVariables>(RegisterDocument, variables)(),
+    ...options
+  }
+    )};
+
+export const LoginDocument = new TypedDocumentString(`
+    mutation Login($input: LoginInput!) {
+  login(input: $input) {
+    accessToken
+    accessTokenExpiresAt
+  }
+}
+    `);
+
+export const useLoginMutation = <
+      TError = ApiError,
+      TContext = unknown
+    >(options?: UseMutationOptions<LoginMutation, TError, LoginMutationVariables, TContext>) => {
+    
+    return useMutation<LoginMutation, TError, LoginMutationVariables, TContext>(
+      {
+    mutationKey: ['Login'],
+    mutationFn: (variables?: LoginMutationVariables) => execute<LoginMutation, LoginMutationVariables>(LoginDocument, variables)(),
     ...options
   }
     )};

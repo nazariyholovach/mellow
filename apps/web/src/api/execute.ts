@@ -9,10 +9,10 @@ type GraphQLResponse<TData> = {
 }
 
 export class ApiError extends Error {
-	code?: string
+	code: string
 
-	constructor(message: string, code?: string) {
-		super(message)
+	constructor(code = 'UNKNOWN', cause?: unknown) {
+		super(code, { cause })
 		this.code = code
 	}
 }
@@ -21,13 +21,13 @@ export const execute = <TData, TVariables>(document: { toString: () => string },
 	return async () => {
 		const { data: response } = await axios
 			.post<GraphQLResponse<TData>>('/graphql', { query: document.toString(), variables })
-			.catch(() => {
-				throw new ApiError('Could not reach the server', 'REQUEST_FAILED')
+			.catch(cause => {
+				throw new ApiError('REQUEST_FAILED', cause)
 			})
 
 		const error = response.errors?.[0]
 		if (error) {
-			throw new ApiError(error.message, error.extensions?.code)
+			throw new ApiError(error.extensions?.code, error.message)
 		}
 
 		return response.data

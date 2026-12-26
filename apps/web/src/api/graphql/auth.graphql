@@ -6,3 +6,10 @@ mutation Register($input: RegisterInput!) {
 		}
 	}
 }
+
+mutation Login($input: LoginInput!) {
+	login(input: $input) {
+		accessToken
+		accessTokenExpiresAt
+	}
+}
