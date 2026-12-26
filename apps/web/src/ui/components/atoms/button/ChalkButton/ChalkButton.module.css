@@ -6,6 +6,7 @@
 
 	display: inline-flex;
 	align-items: center;
+	justify-content: center;
 
 	min-height: var(--control-height);
 	padding-inline: var(--control-padding);
