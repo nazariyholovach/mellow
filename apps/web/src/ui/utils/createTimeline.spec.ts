@@ -31,6 +31,20 @@ describe('createTimeline', () => {
 		expect(next.mock.lastCall?.[0]).toBeCloseTo(0.5)
 	})
 
+	it('keeps the speed of a linear clip constant', () => {
+		const eased = vi.fn()
+		const linear = vi.fn()
+		const { seek } = createTimeline([
+			{ duration: 4, overlapsNext: true, update: eased },
+			{ duration: 4, isLinear: true, update: linear },
+		])
+
+		seek(1)
+
+		expect(linear).toHaveBeenLastCalledWith(0.25)
+		expect(eased.mock.lastCall?.[0]).toBeLessThan(0.25)
+	})
+
 	it('does not update clips that have not changed', () => {
 		const update = vi.fn()
 		const { seek } = createTimeline([

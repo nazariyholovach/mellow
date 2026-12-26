@@ -3,6 +3,7 @@ import { clamp, partition } from 'lodash-es'
 export type Clip = {
 	duration: number
 	overlapsNext?: boolean
+	isLinear?: boolean
 	update: (progress: number) => void
 }
 
@@ -26,7 +27,7 @@ export function createTimeline(clips: Clip[]) {
 			if (progress !== clip.progress) {
 				clip.progress = progress
 				const easedProgress = (1 - Math.cos(Math.PI * progress)) / 2
-				clip.update(easedProgress)
+				clip.update(clip.isLinear ? progress : easedProgress)
 			}
 		}
 

@@ -8,8 +8,10 @@ const drawSpeed = 420
 const writeSpeed = 170
 const toolSpeed = 800
 const cameraDuration = 1.6
+const loopDuration = 60
 const partPause = 0.25
 const finishedPause = 3.2
+const finishedLaps = 1.5
 const restMargin = 80
 
 /**
@@ -18,6 +20,7 @@ const restMargin = 80
  */
 export function createSceneClips(scene: SVGSVGElement) {
 	const clips: Clip[] = []
+	let slowestLap = 0
 	const tool = scene.querySelector<SVGElement>('[data-tool]')!
 	const toScene = scene.getScreenCTM()!.inverse()
 	let view = scene.getAttribute('viewBox')!.split(' ').map(Number)
@@ -146,6 +149,23 @@ export function createSceneClips(scene: SVGSVGElement) {
 		)
 	}
 
+	const loop = (traveler: SVGElement) => {
+		const secondsPerLap = Number(traveler.dataset.secondsPerLap)
+		slowestLap = Math.max(slowestLap, secondsPerLap)
+
+		// Goes on in the background while the rest of the scene is drawn
+		clips.push({
+			duration: loopDuration,
+			overlapsNext: true,
+			isLinear: true,
+			update: progress => {
+				const laps = (progress * loopDuration) / secondsPerLap
+				traveler.style.visibility = progress > 0 ? 'inherit' : 'hidden'
+				traveler.style.offsetDistance = `${(laps % 1) * 100}%`
+			},
+		})
+	}
+
 	const look = (camera: SVGElement) => {
 		const nextView = camera.dataset.view!.split(' ').map(Number)
 		const mixView = mix(view, nextView)
@@ -176,11 +196,12 @@ export function createSceneClips(scene: SVGSVGElement) {
 		part.querySelectorAll<SVGPathElement>('[data-step="mark"]').forEach(mark)
 		part.querySelectorAll<SVGGElement>('[data-step="travel"]').forEach(travel)
 		part.querySelectorAll<SVGGElement>('[data-step="look"]').forEach(look)
+		part.querySelectorAll<SVGGElement>('[data-step="loop"]').forEach(loop)
 		pause(partPause)
 	}
 
 	moveToolTo(getRestPoint())
-	pause(finishedPause)
+	pause(Math.max(finishedPause, slowestLap * finishedLaps))
 
 	return clips
 }

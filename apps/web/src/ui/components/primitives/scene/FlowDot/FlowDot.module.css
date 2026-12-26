@@ -1,5 +1,12 @@
 .root {
-	fill: var(--color-accent);
+	fill: var(--tone);
 	stroke: var(--color-border);
 	stroke-width: 1.5;
+}
+
+.label {
+	font-size: var(--text-xl);
+	font-weight: var(--weight-semibold);
+	text-anchor: middle;
+	fill: var(--color-text-muted);
 }
