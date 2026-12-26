@@ -35,6 +35,21 @@
 	background-color: var(--tone);
 }
 
+/* The label keeps its place under the spinner, so the button does not change its size */
+.root[aria-busy='true'] {
+	cursor: progress;
+	color: transparent;
+	opacity: 1;
+	transition: color 0s var(--duration-fast);
+}
+
+.spinner {
+	position: absolute;
+	inset: 0;
+	margin: auto;
+	color: var(--label-rest);
+}
+
 .ink {
 	position: absolute;
 	z-index: -1;

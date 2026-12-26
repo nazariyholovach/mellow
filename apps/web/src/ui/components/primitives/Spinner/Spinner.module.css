@@ -1,0 +1,55 @@
+.root {
+	overflow: visible;
+	width: 1.4em;
+	height: 1.4em;
+
+	/* Stays hidden at first, so it does not flash when the reply is fast */
+	animation: appear 0s var(--duration-fast) backwards;
+}
+
+.root[data-tone] {
+	color: var(--tone);
+}
+
+.root[data-size='sm'] {
+	font-size: var(--text-md);
+}
+
+.root[data-size='md'] {
+	font-size: var(--text-2xl);
+}
+
+.root[data-size='lg'] {
+	font-size: var(--text-4xl);
+}
+
+.circle {
+	fill: none;
+	stroke: currentcolor;
+	stroke-dasharray: 100;
+	stroke-linecap: round;
+	stroke-width: 2.4;
+
+	animation: draw 1.4s var(--duration-fast) ease-in-out infinite backwards;
+}
+
+@keyframes appear {
+	from {
+		visibility: hidden;
+	}
+}
+
+@keyframes draw {
+	0% {
+		stroke-dashoffset: 100;
+	}
+
+	50%,
+	60% {
+		stroke-dashoffset: 0;
+	}
+
+	100% {
+		stroke-dashoffset: -100;
+	}
+}

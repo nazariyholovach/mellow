@@ -1,4 +1,5 @@
 .root {
+	--label-color: var(--tone-contrast);
 	--dot-color: var(--tone-contrast);
 	--dot-size: 0.5rem;
 
@@ -14,17 +15,32 @@
 
 	font-size: var(--control-text);
 	font-weight: var(--weight-semibold);
-	color: var(--tone-contrast);
+	color: var(--label-color);
 
 	background-color: var(--tone);
 	box-shadow: var(--shadow-soft);
 }
 
 .root[data-variant='outline'] {
+	--label-color: var(--color-text);
 	--dot-color: var(--tone);
 
-	color: var(--color-text);
 	background-color: var(--color-surface);
+}
+
+/* The label keeps its place under the spinner, so the button does not change its size */
+.root[aria-busy='true'] {
+	cursor: progress;
+	color: transparent;
+	opacity: 1;
+	transition: color 0s var(--duration-fast);
+}
+
+.spinner {
+	position: absolute;
+	inset: 0;
+	margin: auto;
+	color: var(--label-color);
 }
 
 .border {
