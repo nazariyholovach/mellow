@@ -20,7 +20,7 @@
 }
 
 .xl {
-	font-size: var(--text-5xl);
+	font-size: var(--text-4xl);
 	font-weight: var(--weight-extrabold);
 	line-height: var(--leading-none);
 	letter-spacing: var(--tracking-tight);
@@ -31,4 +31,10 @@
 	min-width: 0;
 	text-overflow: ellipsis;
 	white-space: nowrap;
+}
+
+@media (width > 40rem) {
+	.xl {
+		font-size: var(--text-5xl);
+	}
 }

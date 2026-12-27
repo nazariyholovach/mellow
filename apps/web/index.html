@@ -4,10 +4,21 @@
 		<meta charset="UTF-8" />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-		<title>web</title>
+		<title>Mellow</title>
+		<link rel="stylesheet" href="/src/ui/styles/globals.css" />
+		<link rel="stylesheet" href="/src/modules/system/components/LoadingScreen.css" />
 	</head>
 	<body>
 		<div id="root"></div>
+		<!-- Lives here and not in React, so it is on the screen while the JavaScript is still downloading -->
+		<div class="loading-screen" role="status" aria-label="Loading">
+			<div class="loading-logo">
+				<svg class="loading-letter" viewBox="0 0 64 64" aria-hidden="true">
+					<path pathLength="1" d="M13 48V30c0-12 17-12 17 0v12c0-24 17-24 17-12v18" />
+				</svg>
+				<div class="loading-dot"></div>
+			</div>
+		</div>
 		<script type="module" src="/src/main.tsx"></script>
 	</body>
 </html>

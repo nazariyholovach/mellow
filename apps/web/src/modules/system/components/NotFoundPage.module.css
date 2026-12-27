@@ -1,0 +1,5 @@
+.root {
+	padding: var(--space-8) var(--space-5);
+	text-align: center;
+	text-wrap: balance;
+}

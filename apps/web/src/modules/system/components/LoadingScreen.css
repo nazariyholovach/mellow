@@ -1,0 +1,163 @@
+.loading-screen {
+	--hop-duration: 0.36s;
+
+	pointer-events: none;
+
+	position: fixed;
+	z-index: 1;
+	inset: 0;
+
+	display: grid;
+	place-items: center;
+
+	background-color: var(--color-background);
+}
+
+.loading-logo {
+	position: relative;
+	width: min(13.5rem, 30vmin);
+}
+
+.loading-letter {
+	transform-origin: 50% 75%;
+
+	display: block;
+
+	fill: none;
+	stroke: var(--color-charcoal);
+	stroke-dasharray: 1;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	stroke-width: 6.5;
+
+	animation: loading-squash calc(3 * var(--hop-duration)) 0.96s linear infinite alternate;
+}
+
+.loading-letter path {
+	animation: loading-write 0.45s var(--ease-standard);
+}
+
+.loading-dot {
+	position: absolute;
+	inset-block-start: calc(9.5 / 64 * 100%);
+	inset-inline-start: calc(48.5 / 64 * 100%);
+
+	aspect-ratio: 1;
+	width: calc(9 / 64 * 100%);
+	border-radius: 50%;
+
+	background-color: var(--color-pink);
+
+	animation:
+		loading-pop 0.2s 0.25s var(--ease-bounce-strong) backwards,
+		loading-fall var(--hop-duration) 0.6s ease-in,
+		loading-hop-sideways calc(3 * var(--hop-duration)) 0.96s linear infinite alternate,
+		loading-hop calc(3 * var(--hop-duration)) 0.96s infinite alternate;
+}
+
+.loading-screen[data-leaving] {
+	animation: loading-fade 0.3s 0.08s ease-out forwards;
+}
+
+.loading-screen[data-leaving] .loading-logo {
+	animation: loading-step-back 0.38s ease-in forwards;
+}
+
+@keyframes loading-write {
+	from {
+		stroke-dashoffset: 1;
+	}
+}
+
+@keyframes loading-squash {
+	29%,
+	38%,
+	62%,
+	71% {
+		transform: none;
+	}
+
+	33.3%,
+	66.7% {
+		transform: scaleY(0.94);
+	}
+}
+
+@keyframes loading-pop {
+	from {
+		scale: 0;
+	}
+}
+
+@keyframes loading-fall {
+	to {
+		transform: translateY(363.9%);
+		translate: 44.4%;
+	}
+}
+
+@keyframes loading-hop-sideways {
+	0% {
+		translate: 44.4%;
+	}
+
+	33.3% {
+		translate: -137%;
+	}
+
+	66.7% {
+		translate: -350%;
+	}
+
+	100% {
+		translate: -544.4%;
+	}
+}
+
+@keyframes loading-hop {
+	0% {
+		transform: translateY(363.9%);
+		animation-timing-function: ease-out;
+	}
+
+	25.7% {
+		transform: translateY(-31.2%);
+		animation-timing-function: ease-in;
+	}
+
+	33.3% {
+		transform: translateY(4.1%);
+		animation-timing-function: ease-out;
+	}
+
+	50.3% {
+		transform: translateY(-168.8%);
+		animation-timing-function: ease-in;
+	}
+
+	66.7% {
+		transform: translateY(-8.3%);
+		animation-timing-function: ease-out;
+	}
+
+	74% {
+		transform: translateY(-40.8%);
+		animation-timing-function: ease-in;
+	}
+
+	100% {
+		transform: translateY(363.9%);
+	}
+}
+
+@keyframes loading-fade {
+	to {
+		opacity: 0;
+	}
+}
+
+@keyframes loading-step-back {
+	to {
+		transform: scale(0.88);
+	}
+}

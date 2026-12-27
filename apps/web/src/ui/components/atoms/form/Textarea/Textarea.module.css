@@ -29,5 +29,7 @@
 	width: 100%;
 	padding: var(--space-3) var(--space-4);
 
+	font-size: var(--text-field);
+
 	outline: 0;
 }

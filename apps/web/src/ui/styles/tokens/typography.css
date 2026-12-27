@@ -15,6 +15,9 @@
 	--text-4xl: 2.5rem;
 	--text-5xl: 3.25rem;
 
+	/* iOS zooms the page when a focused field has text smaller than 16px */
+	--text-field: var(--text-lg);
+
 	--weight-regular: 400;
 	--weight-medium: 500;
 	--weight-semibold: 600;
@@ -30,4 +33,10 @@
 	--tracking-snug: -0.02em;
 	--tracking-normal: 0;
 	--tracking-wide: 0.08em;
+}
+
+@media (pointer: fine) {
+	:root {
+		--text-field: var(--text-md);
+	}
 }

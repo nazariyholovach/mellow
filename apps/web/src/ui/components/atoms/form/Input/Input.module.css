@@ -29,6 +29,11 @@
 
 .input {
 	flex: 1;
+
+	width: 100%;
+
+	font-size: var(--text-field);
 	color: var(--color-text);
+
 	outline: 0;
 }

@@ -1,4 +1,6 @@
 export * from './CheckMark/CheckMark'
+export * from './Critter/Critter'
+export * from './Critter/Critter.constants'
 export * from './layout/Flex/Flex'
 export * from './layout/Grid/Grid'
 export * from './overlay/FloatingPanel/FloatingPanel'

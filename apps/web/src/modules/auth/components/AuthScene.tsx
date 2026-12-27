@@ -21,7 +21,7 @@ export function AuthScene() {
 				return (
 					<g key={name}>
 						<g opacity={0.45}>
-							<SceneDrawing x={0} y={0} details={orbit} />
+							<SceneDrawing details={orbit} />
 						</g>
 						<SceneMotion path={orbit} secondsPerLap={secondsPerLap}>
 							<FlowDot label={name} tone={tone} radius={13} />

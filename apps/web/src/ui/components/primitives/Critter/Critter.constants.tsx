@@ -1,6 +1,6 @@
-import styles from './Avatar.module.css'
+import styles from './Critter.module.css'
 
-export const ink = '#24242d'
+const ink = '#24242d'
 const paper = '#fcfaf8'
 const white = '#fff'
 const blush = '#ffe4f0'
@@ -220,4 +220,4 @@ export const critters = {
 	},
 } as const
 
-export type Critter = keyof typeof critters
+export type CritterName = keyof typeof critters

@@ -1,0 +1,45 @@
+.root {
+	--blink-delay: 0s;
+	--look-x: 0;
+	--look-y: 0;
+
+	color: var(--color-charcoal);
+	stroke: currentcolor;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+.line {
+	fill: none;
+	stroke-width: 1.3;
+}
+
+.thin {
+	fill: none;
+	stroke-width: 1.1;
+}
+
+.spot,
+.eye {
+	fill: currentcolor;
+	stroke: none;
+}
+
+.eye {
+	transform-origin: center;
+	transform-box: fill-box;
+	translate: calc(var(--look-x) * 1.3px) calc(var(--look-y) * 1.1px);
+	animation: blink 6s var(--blink-delay) infinite;
+}
+
+@keyframes blink {
+	0%,
+	96%,
+	100% {
+		transform: scaleY(1);
+	}
+
+	98% {
+		transform: scaleY(0.1);
+	}
+}

@@ -5,8 +5,12 @@ import { RouterProvider } from '@tanstack/react-router'
 
 import { queryClient } from './lib/queryClient'
 import { router } from './lib/router'
+import { removeLoadingScreen } from './modules/system'
 
-import './ui/styles/globals.css'
+const stopWaiting = router.subscribe('onRendered', () => {
+	stopWaiting()
+	removeLoadingScreen()
+})
 
 createRoot(document.getElementById('root')!).render(
 	<StrictMode>

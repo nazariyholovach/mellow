@@ -9,8 +9,7 @@ export const router = createRouter({
 	defaultPreload: 'intent',
 	defaultPreloadStaleTime: 0,
 	scrollRestoration: true,
-	// defaultNotFoundComponent: <h1>not found</h1>,
-	// defaultErrorComponent: <h1>error</h1>,
+	notFoundMode: 'root',
 })
 
 declare module '@tanstack/react-router' {

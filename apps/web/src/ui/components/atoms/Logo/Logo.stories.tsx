@@ -13,7 +13,7 @@ export const Mark = meta.story({ args: { variant: 'mark' } })
 export const WithName = meta.story({
 	args: { withName: true },
 	render: args => (
-		<div style={{ display: 'flex', gap: '2rem' }}>
+		<div style={{ display: 'flex', flexWrap: 'wrap', gap: '2rem' }}>
 			<Logo {...args} variant="app" />
 			<Logo {...args} variant="night" />
 			<Logo {...args} variant="mark" />
