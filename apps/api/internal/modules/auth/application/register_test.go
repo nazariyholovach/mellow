@@ -42,26 +42,49 @@ func TestRegister(t *testing.T) {
 		ExpiresAt: kernel.NewTimestamp(time.Date(2026, 12, 16, 12, 15, 0, 0, time.UTC)),
 	}
 
+	accessToken := IssuedAccessToken{
+		Value:     "access-token",
+		ExpiresAt: kernel.NewTimestamp(time.Date(2026, 12, 16, 12, 15, 0, 0, time.UTC)),
+	}
+
+	refreshToken := IssuedRefreshToken{
+		Value:     "refresh-token",
+		ExpiresAt: kernel.NewTimestamp(time.Date(2026, 12, 23, 12, 0, 0, 0, time.UTC)),
+	}
+
+	createAuthSessionData := CreateAuthSessionData{
+		UserID:           user.ID(),
+		RefreshTokenHash: "hashed-refresh-token",
+		ExpiresAt:        refreshToken.ExpiresAt,
+	}
+
 	createEmailVerificationData := CreateEmailVerificationData{
 		UserID:    user.ID(),
 		CodeHash:  "hashed-code",
 		ExpiresAt: verificationCode.ExpiresAt,
 	}
 
-	t.Run("should create user and email verification, then send the code", func(t *testing.T) {
+	t.Run("should create user, auth session and email verification, then send the code", func(t *testing.T) {
 		transactor := NewMockTransactor(t)
 		userRepo := NewMockUserRepo(t)
+		authSessionRepo := NewMockAuthSessionRepo(t)
 		emailVerificationRepo := NewMockEmailVerificationRepo(t)
 		hasher := NewMockPasswordHasher(t)
+		accessIssuer := NewMockAccessTokenIssuer(t)
+		refreshIssuer := NewMockRefreshTokenIssuer(t)
 		verificationCodeIssuer := NewMockVerificationCodeIssuer(t)
 		emailer := NewMockEmailer(t)
 
 		hasher.EXPECT().Hash("correct-horse-battery-staple").Return("hashed-password", nil)
+		refreshIssuer.EXPECT().Generate().Return(refreshToken)
+		verificationCodeIssuer.EXPECT().Generate().Return(verificationCode)
 		transactor.EXPECT().Tx(mock.Anything, mock.Anything).RunAndReturn(func(ctx context.Context, fn func(ctx context.Context) error) error {
 			return fn(ctx)
 		})
 		userRepo.EXPECT().CreateUser(mock.Anything, createUserData).Return(user, nil)
-		verificationCodeIssuer.EXPECT().Generate().Return(verificationCode)
+		accessIssuer.EXPECT().Generate(user.ID()).Return(accessToken, nil)
+		refreshIssuer.EXPECT().Hash("refresh-token").Return("hashed-refresh-token")
+		authSessionRepo.EXPECT().CreateAuthSession(mock.Anything, createAuthSessionData).Return(nil)
 		verificationCodeIssuer.EXPECT().Hash("012345").Return("hashed-code")
 		emailVerificationRepo.EXPECT().CreateEmailVerification(mock.Anything, createEmailVerificationData).Return(nil)
 		sent := make(chan struct{})
@@ -71,11 +94,17 @@ func TestRegister(t *testing.T) {
 			}).
 			Return(nil)
 
-		output, err := NewRegister(transactor, userRepo, emailVerificationRepo, hasher, verificationCodeIssuer, emailer).
+		output, err := NewRegister(transactor, userRepo, authSessionRepo, emailVerificationRepo, hasher, accessIssuer, refreshIssuer, verificationCodeIssuer, emailer).
 			Execute(context.Background(), input)
 
 		require.NoError(t, err)
-		assert.Same(t, user, output.User)
+		assert.Equal(t, &RegisterOutput{
+			User:                  user,
+			AccessToken:           accessToken.Value,
+			AccessTokenExpiresAt:  accessToken.ExpiresAt,
+			RefreshToken:          refreshToken.Value,
+			RefreshTokenExpiresAt: refreshToken.ExpiresAt,
+		}, output)
 
 		select {
 		case <-sent:
@@ -87,17 +116,24 @@ func TestRegister(t *testing.T) {
 	t.Run("should hash trimmed password", func(t *testing.T) {
 		transactor := NewMockTransactor(t)
 		userRepo := NewMockUserRepo(t)
+		authSessionRepo := NewMockAuthSessionRepo(t)
 		emailVerificationRepo := NewMockEmailVerificationRepo(t)
 		hasher := NewMockPasswordHasher(t)
+		accessIssuer := NewMockAccessTokenIssuer(t)
+		refreshIssuer := NewMockRefreshTokenIssuer(t)
 		verificationCodeIssuer := NewMockVerificationCodeIssuer(t)
 		emailer := NewMockEmailer(t)
 
 		hasher.EXPECT().Hash("correct-horse-battery-staple").Return("hashed-password", nil)
+		refreshIssuer.EXPECT().Generate().Return(refreshToken)
+		verificationCodeIssuer.EXPECT().Generate().Return(verificationCode)
 		transactor.EXPECT().Tx(mock.Anything, mock.Anything).RunAndReturn(func(ctx context.Context, fn func(ctx context.Context) error) error {
 			return fn(ctx)
 		})
 		userRepo.EXPECT().CreateUser(mock.Anything, createUserData).Return(user, nil)
-		verificationCodeIssuer.EXPECT().Generate().Return(verificationCode)
+		accessIssuer.EXPECT().Generate(user.ID()).Return(accessToken, nil)
+		refreshIssuer.EXPECT().Hash("refresh-token").Return("hashed-refresh-token")
+		authSessionRepo.EXPECT().CreateAuthSession(mock.Anything, createAuthSessionData).Return(nil)
 		verificationCodeIssuer.EXPECT().Hash("012345").Return("hashed-code")
 		emailVerificationRepo.EXPECT().CreateEmailVerification(mock.Anything, createEmailVerificationData).Return(nil)
 		sent := make(chan struct{})
@@ -107,7 +143,7 @@ func TestRegister(t *testing.T) {
 			}).
 			Return(nil)
 
-		output, err := NewRegister(transactor, userRepo, emailVerificationRepo, hasher, verificationCodeIssuer, emailer).
+		output, err := NewRegister(transactor, userRepo, authSessionRepo, emailVerificationRepo, hasher, accessIssuer, refreshIssuer, verificationCodeIssuer, emailer).
 			Execute(context.Background(), RegisterInput{
 				Email:    email,
 				Password: "  correct-horse-battery-staple  ",
@@ -136,12 +172,15 @@ func TestRegister(t *testing.T) {
 		} {
 			transactor := NewMockTransactor(t)
 			userRepo := NewMockUserRepo(t)
+			authSessionRepo := NewMockAuthSessionRepo(t)
 			emailVerificationRepo := NewMockEmailVerificationRepo(t)
 			hasher := NewMockPasswordHasher(t)
+			accessIssuer := NewMockAccessTokenIssuer(t)
+			refreshIssuer := NewMockRefreshTokenIssuer(t)
 			verificationCodeIssuer := NewMockVerificationCodeIssuer(t)
 			emailer := NewMockEmailer(t)
 
-			output, err := NewRegister(transactor, userRepo, emailVerificationRepo, hasher, verificationCodeIssuer, emailer).
+			output, err := NewRegister(transactor, userRepo, authSessionRepo, emailVerificationRepo, hasher, accessIssuer, refreshIssuer, verificationCodeIssuer, emailer).
 				Execute(context.Background(), RegisterInput{
 					Email:    email,
 					Password: tc.password,
@@ -156,14 +195,17 @@ func TestRegister(t *testing.T) {
 		hashErr := errors.New("hash failed")
 		transactor := NewMockTransactor(t)
 		userRepo := NewMockUserRepo(t)
+		authSessionRepo := NewMockAuthSessionRepo(t)
 		emailVerificationRepo := NewMockEmailVerificationRepo(t)
 		hasher := NewMockPasswordHasher(t)
+		accessIssuer := NewMockAccessTokenIssuer(t)
+		refreshIssuer := NewMockRefreshTokenIssuer(t)
 		verificationCodeIssuer := NewMockVerificationCodeIssuer(t)
 		emailer := NewMockEmailer(t)
 
 		hasher.EXPECT().Hash(mock.Anything).Return("", hashErr)
 
-		output, err := NewRegister(transactor, userRepo, emailVerificationRepo, hasher, verificationCodeIssuer, emailer).
+		output, err := NewRegister(transactor, userRepo, authSessionRepo, emailVerificationRepo, hasher, accessIssuer, refreshIssuer, verificationCodeIssuer, emailer).
 			Execute(context.Background(), input)
 
 		assert.ErrorIs(t, err, hashErr)
@@ -174,58 +216,103 @@ func TestRegister(t *testing.T) {
 		txErr := errors.New("begin transaction failed")
 		transactor := NewMockTransactor(t)
 		userRepo := NewMockUserRepo(t)
+		authSessionRepo := NewMockAuthSessionRepo(t)
 		emailVerificationRepo := NewMockEmailVerificationRepo(t)
 		hasher := NewMockPasswordHasher(t)
+		accessIssuer := NewMockAccessTokenIssuer(t)
+		refreshIssuer := NewMockRefreshTokenIssuer(t)
 		verificationCodeIssuer := NewMockVerificationCodeIssuer(t)
 		emailer := NewMockEmailer(t)
 
 		hasher.EXPECT().Hash(mock.Anything).Return("hashed-password", nil)
+		refreshIssuer.EXPECT().Generate().Return(refreshToken)
+		verificationCodeIssuer.EXPECT().Generate().Return(verificationCode)
 		transactor.EXPECT().Tx(mock.Anything, mock.Anything).Return(txErr)
 
-		output, err := NewRegister(transactor, userRepo, emailVerificationRepo, hasher, verificationCodeIssuer, emailer).
+		output, err := NewRegister(transactor, userRepo, authSessionRepo, emailVerificationRepo, hasher, accessIssuer, refreshIssuer, verificationCodeIssuer, emailer).
 			Execute(context.Background(), input)
 
 		assert.ErrorIs(t, err, txErr)
 		assert.Nil(t, output)
 	})
 
-	t.Run("should return user already exists error without creating verification", func(t *testing.T) {
+	t.Run("should return user already exists error without creating auth session or verification", func(t *testing.T) {
 		transactor := NewMockTransactor(t)
 		userRepo := NewMockUserRepo(t)
+		authSessionRepo := NewMockAuthSessionRepo(t)
 		emailVerificationRepo := NewMockEmailVerificationRepo(t)
 		hasher := NewMockPasswordHasher(t)
+		accessIssuer := NewMockAccessTokenIssuer(t)
+		refreshIssuer := NewMockRefreshTokenIssuer(t)
 		verificationCodeIssuer := NewMockVerificationCodeIssuer(t)
 		emailer := NewMockEmailer(t)
 
 		hasher.EXPECT().Hash(mock.Anything).Return("hashed-password", nil)
+		refreshIssuer.EXPECT().Generate().Return(refreshToken)
+		verificationCodeIssuer.EXPECT().Generate().Return(verificationCode)
 		transactor.EXPECT().Tx(mock.Anything, mock.Anything).RunAndReturn(func(ctx context.Context, fn func(ctx context.Context) error) error {
 			return fn(ctx)
 		})
 		userRepo.EXPECT().CreateUser(mock.Anything, createUserData).Return(nil, domain.ErrUserAlreadyExists)
 
-		output, err := NewRegister(transactor, userRepo, emailVerificationRepo, hasher, verificationCodeIssuer, emailer).
+		output, err := NewRegister(transactor, userRepo, authSessionRepo, emailVerificationRepo, hasher, accessIssuer, refreshIssuer, verificationCodeIssuer, emailer).
 			Execute(context.Background(), input)
 
 		assert.ErrorIs(t, err, domain.ErrUserAlreadyExists)
 		assert.Nil(t, output)
 	})
 
-	t.Run("should return user repo error without creating verification", func(t *testing.T) {
+	t.Run("should return user repo error without creating auth session or verification", func(t *testing.T) {
 		repoErr := errors.New("create user failed")
 		transactor := NewMockTransactor(t)
 		userRepo := NewMockUserRepo(t)
+		authSessionRepo := NewMockAuthSessionRepo(t)
 		emailVerificationRepo := NewMockEmailVerificationRepo(t)
 		hasher := NewMockPasswordHasher(t)
+		accessIssuer := NewMockAccessTokenIssuer(t)
+		refreshIssuer := NewMockRefreshTokenIssuer(t)
 		verificationCodeIssuer := NewMockVerificationCodeIssuer(t)
 		emailer := NewMockEmailer(t)
 
 		hasher.EXPECT().Hash(mock.Anything).Return("hashed-password", nil)
+		refreshIssuer.EXPECT().Generate().Return(refreshToken)
+		verificationCodeIssuer.EXPECT().Generate().Return(verificationCode)
 		transactor.EXPECT().Tx(mock.Anything, mock.Anything).RunAndReturn(func(ctx context.Context, fn func(ctx context.Context) error) error {
 			return fn(ctx)
 		})
 		userRepo.EXPECT().CreateUser(mock.Anything, createUserData).Return(nil, repoErr)
 
-		output, err := NewRegister(transactor, userRepo, emailVerificationRepo, hasher, verificationCodeIssuer, emailer).
+		output, err := NewRegister(transactor, userRepo, authSessionRepo, emailVerificationRepo, hasher, accessIssuer, refreshIssuer, verificationCodeIssuer, emailer).
+			Execute(context.Background(), input)
+
+		assert.ErrorIs(t, err, repoErr)
+		assert.Nil(t, output)
+	})
+
+	t.Run("should return auth session repo error without creating verification", func(t *testing.T) {
+		repoErr := errors.New("create auth session failed")
+		transactor := NewMockTransactor(t)
+		userRepo := NewMockUserRepo(t)
+		authSessionRepo := NewMockAuthSessionRepo(t)
+		emailVerificationRepo := NewMockEmailVerificationRepo(t)
+		hasher := NewMockPasswordHasher(t)
+		accessIssuer := NewMockAccessTokenIssuer(t)
+		refreshIssuer := NewMockRefreshTokenIssuer(t)
+		verificationCodeIssuer := NewMockVerificationCodeIssuer(t)
+		emailer := NewMockEmailer(t)
+
+		hasher.EXPECT().Hash(mock.Anything).Return("hashed-password", nil)
+		refreshIssuer.EXPECT().Generate().Return(refreshToken)
+		verificationCodeIssuer.EXPECT().Generate().Return(verificationCode)
+		transactor.EXPECT().Tx(mock.Anything, mock.Anything).RunAndReturn(func(ctx context.Context, fn func(ctx context.Context) error) error {
+			return fn(ctx)
+		})
+		userRepo.EXPECT().CreateUser(mock.Anything, createUserData).Return(user, nil)
+		accessIssuer.EXPECT().Generate(user.ID()).Return(accessToken, nil)
+		refreshIssuer.EXPECT().Hash("refresh-token").Return("hashed-refresh-token")
+		authSessionRepo.EXPECT().CreateAuthSession(mock.Anything, createAuthSessionData).Return(repoErr)
+
+		output, err := NewRegister(transactor, userRepo, authSessionRepo, emailVerificationRepo, hasher, accessIssuer, refreshIssuer, verificationCodeIssuer, emailer).
 			Execute(context.Background(), input)
 
 		assert.ErrorIs(t, err, repoErr)
@@ -236,41 +323,84 @@ func TestRegister(t *testing.T) {
 		repoErr := errors.New("create email verification failed")
 		transactor := NewMockTransactor(t)
 		userRepo := NewMockUserRepo(t)
+		authSessionRepo := NewMockAuthSessionRepo(t)
 		emailVerificationRepo := NewMockEmailVerificationRepo(t)
 		hasher := NewMockPasswordHasher(t)
+		accessIssuer := NewMockAccessTokenIssuer(t)
+		refreshIssuer := NewMockRefreshTokenIssuer(t)
 		verificationCodeIssuer := NewMockVerificationCodeIssuer(t)
 		emailer := NewMockEmailer(t)
 
 		hasher.EXPECT().Hash(mock.Anything).Return("hashed-password", nil)
+		refreshIssuer.EXPECT().Generate().Return(refreshToken)
+		verificationCodeIssuer.EXPECT().Generate().Return(verificationCode)
 		transactor.EXPECT().Tx(mock.Anything, mock.Anything).RunAndReturn(func(ctx context.Context, fn func(ctx context.Context) error) error {
 			return fn(ctx)
 		})
 		userRepo.EXPECT().CreateUser(mock.Anything, createUserData).Return(user, nil)
-		verificationCodeIssuer.EXPECT().Generate().Return(verificationCode)
+		accessIssuer.EXPECT().Generate(user.ID()).Return(accessToken, nil)
+		refreshIssuer.EXPECT().Hash("refresh-token").Return("hashed-refresh-token")
+		authSessionRepo.EXPECT().CreateAuthSession(mock.Anything, createAuthSessionData).Return(nil)
 		verificationCodeIssuer.EXPECT().Hash("012345").Return("hashed-code")
 		emailVerificationRepo.EXPECT().CreateEmailVerification(mock.Anything, createEmailVerificationData).Return(repoErr)
 
-		output, err := NewRegister(transactor, userRepo, emailVerificationRepo, hasher, verificationCodeIssuer, emailer).
+		output, err := NewRegister(transactor, userRepo, authSessionRepo, emailVerificationRepo, hasher, accessIssuer, refreshIssuer, verificationCodeIssuer, emailer).
 			Execute(context.Background(), input)
 
 		assert.ErrorIs(t, err, repoErr)
 		assert.Nil(t, output)
 	})
 
-	t.Run("should still register when sending the email fails", func(t *testing.T) {
+	t.Run("should return access issuer error without creating auth session or verification", func(t *testing.T) {
+		issuerErr := errors.New("sign failed")
 		transactor := NewMockTransactor(t)
 		userRepo := NewMockUserRepo(t)
+		authSessionRepo := NewMockAuthSessionRepo(t)
 		emailVerificationRepo := NewMockEmailVerificationRepo(t)
 		hasher := NewMockPasswordHasher(t)
+		accessIssuer := NewMockAccessTokenIssuer(t)
+		refreshIssuer := NewMockRefreshTokenIssuer(t)
 		verificationCodeIssuer := NewMockVerificationCodeIssuer(t)
 		emailer := NewMockEmailer(t)
 
 		hasher.EXPECT().Hash(mock.Anything).Return("hashed-password", nil)
+		refreshIssuer.EXPECT().Generate().Return(refreshToken)
+		verificationCodeIssuer.EXPECT().Generate().Return(verificationCode)
+		transactor.EXPECT().Tx(mock.Anything, mock.Anything).RunAndReturn(func(ctx context.Context, fn func(ctx context.Context) error) error {
+			return fn(ctx)
+		})
+
+		userRepo.EXPECT().CreateUser(mock.Anything, createUserData).Return(user, nil)
+		accessIssuer.EXPECT().Generate(user.ID()).Return(IssuedAccessToken{}, issuerErr)
+
+		output, err := NewRegister(transactor, userRepo, authSessionRepo, emailVerificationRepo, hasher, accessIssuer, refreshIssuer, verificationCodeIssuer, emailer).
+			Execute(context.Background(), input)
+
+		assert.ErrorIs(t, err, issuerErr)
+		assert.Nil(t, output)
+	})
+
+	t.Run("should still register when sending the email fails", func(t *testing.T) {
+		transactor := NewMockTransactor(t)
+		userRepo := NewMockUserRepo(t)
+		authSessionRepo := NewMockAuthSessionRepo(t)
+		emailVerificationRepo := NewMockEmailVerificationRepo(t)
+		hasher := NewMockPasswordHasher(t)
+		accessIssuer := NewMockAccessTokenIssuer(t)
+		refreshIssuer := NewMockRefreshTokenIssuer(t)
+		verificationCodeIssuer := NewMockVerificationCodeIssuer(t)
+		emailer := NewMockEmailer(t)
+
+		hasher.EXPECT().Hash(mock.Anything).Return("hashed-password", nil)
+		refreshIssuer.EXPECT().Generate().Return(refreshToken)
+		verificationCodeIssuer.EXPECT().Generate().Return(verificationCode)
 		transactor.EXPECT().Tx(mock.Anything, mock.Anything).RunAndReturn(func(ctx context.Context, fn func(ctx context.Context) error) error {
 			return fn(ctx)
 		})
 		userRepo.EXPECT().CreateUser(mock.Anything, createUserData).Return(user, nil)
-		verificationCodeIssuer.EXPECT().Generate().Return(verificationCode)
+		accessIssuer.EXPECT().Generate(user.ID()).Return(accessToken, nil)
+		refreshIssuer.EXPECT().Hash("refresh-token").Return("hashed-refresh-token")
+		authSessionRepo.EXPECT().CreateAuthSession(mock.Anything, createAuthSessionData).Return(nil)
 		verificationCodeIssuer.EXPECT().Hash("012345").Return("hashed-code")
 		emailVerificationRepo.EXPECT().CreateEmailVerification(mock.Anything, createEmailVerificationData).Return(nil)
 		sent := make(chan struct{})
@@ -280,7 +410,7 @@ func TestRegister(t *testing.T) {
 			}).
 			Return(errors.New("send failed"))
 
-		output, err := NewRegister(transactor, userRepo, emailVerificationRepo, hasher, verificationCodeIssuer, emailer).
+		output, err := NewRegister(transactor, userRepo, authSessionRepo, emailVerificationRepo, hasher, accessIssuer, refreshIssuer, verificationCodeIssuer, emailer).
 			Execute(context.Background(), input)
 
 		require.NoError(t, err)

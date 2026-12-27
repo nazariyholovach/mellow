@@ -14,24 +14,34 @@ type RegisterInput struct {
 }
 
 type RegisterOutput struct {
-	User *domain.User
+	User                  *domain.User
+	AccessToken           string
+	AccessTokenExpiresAt  kernel.Timestamp
+	RefreshToken          string
+	RefreshTokenExpiresAt kernel.Timestamp
 }
 
 type Register struct {
 	transactor             Transactor
 	userRepo               UserRepo
+	authSessionRepo        AuthSessionRepo
 	emailVerificationRepo  EmailVerificationRepo
 	hasher                 PasswordHasher
+	accessIssuer           AccessTokenIssuer
+	refreshIssuer          RefreshTokenIssuer
 	verificationCodeIssuer VerificationCodeIssuer
 	emailer                Emailer
 }
 
-func NewRegister(transactor Transactor, userRepo UserRepo, emailVerificationRepo EmailVerificationRepo, hasher PasswordHasher, verificationCodeIssuer VerificationCodeIssuer, emailer Emailer) *Register {
+func NewRegister(transactor Transactor, userRepo UserRepo, authSessionRepo AuthSessionRepo, emailVerificationRepo EmailVerificationRepo, hasher PasswordHasher, accessIssuer AccessTokenIssuer, refreshIssuer RefreshTokenIssuer, verificationCodeIssuer VerificationCodeIssuer, emailer Emailer) *Register {
 	return &Register{
 		transactor:             transactor,
 		userRepo:               userRepo,
+		authSessionRepo:        authSessionRepo,
 		emailVerificationRepo:  emailVerificationRepo,
 		hasher:                 hasher,
+		accessIssuer:           accessIssuer,
+		refreshIssuer:          refreshIssuer,
 		verificationCodeIssuer: verificationCodeIssuer,
 		emailer:                emailer,
 	}
@@ -48,8 +58,11 @@ func (r *Register) Execute(ctx context.Context, input RegisterInput) (*RegisterO
 		return nil, fmt.Errorf("hash password: %w", err)
 	}
 
+	refreshToken := r.refreshIssuer.Generate()
+	verificationCode := r.verificationCodeIssuer.Generate()
+
 	var user *domain.User
-	var verificationCode IssuedVerificationCode
+	var accessToken IssuedAccessToken
 
 	err = r.transactor.Tx(ctx, func(ctx context.Context) error {
 		user, err = r.userRepo.CreateUser(ctx, CreateUserData{
@@ -60,7 +73,19 @@ func (r *Register) Execute(ctx context.Context, input RegisterInput) (*RegisterO
 			return fmt.Errorf("create user: %w", err)
 		}
 
-		verificationCode = r.verificationCodeIssuer.Generate()
+		accessToken, err = r.accessIssuer.Generate(user.ID())
+		if err != nil {
+			return fmt.Errorf("generate access token: %w", err)
+		}
+
+		err = r.authSessionRepo.CreateAuthSession(ctx, CreateAuthSessionData{
+			UserID:           user.ID(),
+			RefreshTokenHash: r.refreshIssuer.Hash(refreshToken.Value),
+			ExpiresAt:        refreshToken.ExpiresAt,
+		})
+		if err != nil {
+			return fmt.Errorf("create auth session: %w", err)
+		}
 
 		err = r.emailVerificationRepo.CreateEmailVerification(ctx, CreateEmailVerificationData{
 			UserID:    user.ID(),
@@ -85,6 +110,10 @@ func (r *Register) Execute(ctx context.Context, input RegisterInput) (*RegisterO
 	}()
 
 	return &RegisterOutput{
-		User: user,
+		User:                  user,
+		AccessToken:           accessToken.Value,
+		AccessTokenExpiresAt:  accessToken.ExpiresAt,
+		RefreshToken:          refreshToken.Value,
+		RefreshTokenExpiresAt: refreshToken.ExpiresAt,
 	}, nil
 }

@@ -22,7 +22,13 @@ func (r *mutationResolver) Register(ctx context.Context, input generated.Registe
 		return nil, err
 	}
 
-	return &generated.RegisterPayload{User: toUser(output.User)}, nil
+	cookies.SetRefreshToken(middleware.ResponseWriterFrom(ctx), output.RefreshToken, output.RefreshTokenExpiresAt)
+
+	return &generated.RegisterPayload{
+		User:                 toUser(output.User),
+		AccessToken:          output.AccessToken,
+		AccessTokenExpiresAt: output.AccessTokenExpiresAt,
+	}, nil
 }
 
 // Login is the resolver for the login field.
@@ -35,9 +41,9 @@ func (r *mutationResolver) Login(ctx context.Context, input generated.LoginInput
 	cookies.SetRefreshToken(middleware.ResponseWriterFrom(ctx), output.RefreshToken, output.RefreshTokenExpiresAt)
 
 	return &generated.LoginPayload{
+		User:                 toUser(output.User),
 		AccessToken:          output.AccessToken,
 		AccessTokenExpiresAt: output.AccessTokenExpiresAt,
-		User:                 toUser(output.User),
 	}, nil
 }
 
