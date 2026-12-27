@@ -71,6 +71,7 @@ graphql:
 	for service in $$services; do \
 		case $$service in \
 			api) (cd apps/api && go tool gqlgen generate) ;; \
+			web) (cd apps/web && pnpm exec graphql-codegen --config codegen.ts) ;; \
 			*) echo "Unknown service: $$service"; exit 1 ;; \
 		esac || exit $$?; \
 	done

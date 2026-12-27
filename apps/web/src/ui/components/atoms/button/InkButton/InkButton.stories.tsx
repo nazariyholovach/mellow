@@ -10,3 +10,4 @@ const meta = preview.meta({
 export const Fill = meta.story()
 export const Inverse = meta.story({ args: { variant: 'inverse' } })
 export const Disabled = meta.story({ args: { disabled: true } })
+export const Loading = meta.story({ args: { isLoading: true } })

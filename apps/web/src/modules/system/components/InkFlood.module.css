@@ -1,0 +1,83 @@
+.root {
+	--wave-width: 7.5rem;
+	--wave-height: 1.5rem;
+
+	pointer-events: none;
+	animation: rise 1.4s var(--ease-out) backwards;
+}
+
+.wave {
+	position: absolute;
+	inset: 0 calc(-1 * var(--wave-width)) 0 0;
+
+	background-color: var(--color-pink);
+
+	mask:
+		var(--mask-wave) 0 0 / var(--wave-width) var(--wave-height) repeat-x,
+		linear-gradient(black 0 0) 0 calc(var(--wave-height) - 1px) / 100% 100% no-repeat;
+
+	animation: flow 3.4s linear infinite;
+}
+
+.back-wave {
+	inset-block-start: calc(-1 * var(--space-3));
+
+	opacity: 0.55;
+	background-color: var(--color-pink-light);
+
+	animation-duration: 5.2s;
+	animation-direction: reverse;
+}
+
+.boat,
+.bottle {
+	position: absolute;
+	overflow: visible;
+	animation: bob 1.8s ease-in-out infinite alternate;
+}
+
+.boat {
+	inset-block-end: calc(100% - var(--space-5));
+	inset-inline-end: 16%;
+	width: min(15rem, 30vw);
+}
+
+.bottle {
+	inset-block-end: calc(100% - var(--space-10));
+	inset-inline-start: 16%;
+	width: min(5.75rem, 14vw);
+	animation-duration: 2.1s;
+}
+
+.label {
+	font-family: var(--font-hand);
+	font-size: var(--text-2xl);
+	font-weight: var(--weight-bold);
+
+	text-anchor: middle;
+	fill: var(--color-text);
+}
+
+@keyframes rise {
+	from {
+		translate: 0 110%;
+	}
+}
+
+@keyframes flow {
+	to {
+		translate: calc(-1 * var(--wave-width)) 0;
+	}
+}
+
+@keyframes bob {
+	from {
+		translate: 0 -0.375rem;
+		rotate: -4deg;
+	}
+
+	to {
+		translate: 0 0.375rem;
+		rotate: 4deg;
+	}
+}

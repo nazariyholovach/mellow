@@ -1,8 +1,6 @@
-import type { ReactElement } from 'react'
+import styles from './Critter.module.css'
 
-import styles from './Avatar.module.css'
-
-export const ink = '#24242d'
+const ink = '#24242d'
 const paper = '#fcfaf8'
 const white = '#fff'
 const blush = '#ffe4f0'
@@ -21,16 +19,16 @@ const amber = '#ffbf3c'
 
 const smile = <path className={styles.line} d="M18.5 27.5q1.5 1.6 3 0" />
 
-const bodyIn = (color: string): ReactElement => <rect fill={color} x={9} y={13} width={22} height={27} rx={9.5} />
+const bodyIn = (color: string) => <rect fill={color} x={9} y={13} width={22} height={27} rx={9.5} />
 
-const eyesAt = (y: number): ReactElement => (
+const eyesAt = (y: number) => (
 	<>
 		<circle className={styles.eye} cx={16.5} cy={y} r={1.5} />
 		<circle className={styles.eye} cx={23.5} cy={y} r={1.5} />
 	</>
 )
 
-const cheeksAt = (y: number): ReactElement => (
+const cheeksAt = (y: number) => (
 	<>
 		<ellipse fill={cheekPink} opacity={0.6} stroke="none" cx={12.5} cy={y} rx={2} ry={1.2} />
 		<ellipse fill={cheekPink} opacity={0.6} stroke="none" cx={27.5} cy={y} rx={2} ry={1.2} />
@@ -222,4 +220,4 @@ export const critters = {
 	},
 } as const
 
-export type Critter = keyof typeof critters
+export type CritterName = keyof typeof critters

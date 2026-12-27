@@ -1,7 +1,8 @@
-import type { ComponentProps, ReactElement } from 'react'
+import type { ComponentProps } from 'react'
 import { clsx } from 'clsx'
+import { Slot } from 'radix-ui'
 
-import { SketchBorder } from '@/ui/components/primitives'
+import { SketchBorder, Spinner } from '@/ui/components/primitives'
 import type { Size } from '@/ui/styles/tokens/sizes'
 import type { Tone } from '@/ui/styles/tokens/tones'
 
@@ -11,6 +12,8 @@ type Props = ComponentProps<'button'> & {
 	variant?: 'fill' | 'inverse'
 	tone?: Tone
 	size?: Size
+	asChild?: boolean
+	isLoading?: boolean
 }
 
 export function InkButton({
@@ -18,24 +21,32 @@ export function InkButton({
 	tone = 'pink',
 	size = 'md',
 	type = 'button',
+	asChild = false,
+	isLoading = false,
+	disabled,
 	className,
 	children,
 	...props
-}: Props): ReactElement {
+}: Props) {
+	const Root = asChild ? Slot.Root : 'button'
+
 	return (
-		<button
+		<Root
 			className={clsx(styles.root, className)}
 			data-variant={variant}
 			data-tone={tone}
 			data-size={size}
-			type={type}
+			type={asChild ? undefined : type}
+			disabled={disabled || isLoading}
+			aria-busy={isLoading || undefined}
 			{...props}
 		>
 			<span className={styles.ink} aria-hidden>
 				<span className={styles.fill} />
 			</span>
 			<SketchBorder className={styles.border} />
-			{children}
-		</button>
+			{isLoading && <Spinner className={styles.spinner} />}
+			<Slot.Slottable>{children}</Slot.Slottable>
+		</Root>
 	)
 }

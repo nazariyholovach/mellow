@@ -1,18 +1,4 @@
 # ─────────────────────────────────────
-# Dependencies
-# ─────────────────────────────────────
-**/node_modules
-**/.pnpm-store
-**/vendor
-
-# ─────────────────────────────────────
-# Build Artifacts
-# ─────────────────────────────────────
-**/dist
-**/tmp
-**/storybook-static
-
-# ─────────────────────────────────────
 # Lockfiles
 # ─────────────────────────────────────
 pnpm-lock.yaml
@@ -21,3 +7,9 @@ pnpm-lock.yaml
 # Database Migrations
 # ─────────────────────────────────────
 apps/api/sql/migrations/**
+
+# ─────────────────────────────────────
+# Generated Code
+# ─────────────────────────────────────
+apps/web/src/api/generated.ts
+**/routeTree.gen.ts

@@ -1,0 +1,26 @@
+.root {
+	overflow: visible;
+	width: 100%;
+	max-width: 45rem;
+	max-height: 42dvh;
+}
+
+.hatching,
+.outline {
+	fill: none;
+	stroke-linecap: round;
+}
+
+.hatching {
+	stroke: var(--color-accent);
+	stroke-width: 3.4;
+}
+
+.outline {
+	stroke: var(--color-border);
+	stroke-width: 2.6;
+}
+
+.resident {
+	cursor: pointer;
+}

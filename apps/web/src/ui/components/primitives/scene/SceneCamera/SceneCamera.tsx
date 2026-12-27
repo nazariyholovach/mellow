@@ -1,5 +1,3 @@
-import type { ReactElement } from 'react'
-
 type Props = {
 	x: number
 	y: number
@@ -7,7 +5,7 @@ type Props = {
 	height: number
 }
 
-export function SceneCamera({ x, y, width, height }: Props): ReactElement {
+export function SceneCamera({ x, y, width, height }: Props) {
 	return (
 		<g data-part>
 			<g data-view={`${x} ${y} ${width} ${height}`} data-step="look" />

@@ -25,7 +25,7 @@ func TestPresentError(t *testing.T) {
 	})
 
 	t.Run("should pass gqlgen error through unchanged", func(t *testing.T) {
-		gqlErr := gqlerror.Errorf("invalid email: mail: no angle-addr")
+		gqlErr := gqlerror.Errorf("must be defined")
 
 		presented := PresentError(ctx, gqlErr)
 

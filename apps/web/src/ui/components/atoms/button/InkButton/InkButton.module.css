@@ -35,6 +35,21 @@
 	background-color: var(--tone);
 }
 
+/* The label keeps its place under the spinner, so the button does not change its size */
+.root[aria-busy='true'] {
+	cursor: progress;
+	color: transparent;
+	opacity: 1;
+	transition: color 0s var(--duration-fast);
+}
+
+.spinner {
+	position: absolute;
+	inset: 0;
+	margin: auto;
+	color: var(--label-rest);
+}
+
 .ink {
 	position: absolute;
 	z-index: -1;
@@ -65,22 +80,21 @@
 	background-color: var(--ink-color);
 
 	mask:
-		url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 10' preserveAspectRatio='none'%3E%3Cpath d='M0 5Q12 0 24 5T48 5V10H0Z'/%3E%3C/svg%3E")
-			0 0 / var(--wave-width) var(--wave-height) repeat-x,
+		var(--mask-wave) 0 0 / var(--wave-width) var(--wave-height) repeat-x,
 		linear-gradient(black 0 0) 0 var(--wave-height) / 100% 100% no-repeat;
 
 	animation: wave 1.4s linear infinite paused;
 }
 
-.root:enabled:is(:hover, :focus-visible) {
+.root:not(:disabled):is(:hover, :focus-visible) {
 	color: var(--label-hover);
 }
 
-.root:enabled:is(:hover, :focus-visible) .fill {
+.root:not(:disabled):is(:hover, :focus-visible) .fill {
 	translate: 0 0;
 }
 
-.root:enabled:is(:hover, :focus-visible) .fill::before {
+.root:not(:disabled):is(:hover, :focus-visible) .fill::before {
 	animation-play-state: running;
 }
 

@@ -8,6 +8,7 @@
 @import './tokens/radius.css';
 @import './tokens/motion.css';
 @import './tokens/shadows.css';
+@import './tokens/masks.css';
 @import './tokens/tones.css';
 @import './tokens/sizes.css';
 @import './tokens/states.css';
@@ -22,6 +23,12 @@ body {
 	background-color: var(--color-background);
 
 	-webkit-font-smoothing: antialiased;
+}
+
+#root {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	min-height: 100dvh;
 }
 
 ::placeholder {

@@ -1,4 +1,4 @@
-import type { ComponentProps, ReactElement, ReactNode } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 import { clsx } from 'clsx'
 
 import { SketchBorder } from '@/ui/components/primitives'
@@ -10,7 +10,7 @@ type Props = ComponentProps<'input'> & {
 	end?: ReactNode
 }
 
-export function Input({ start, end, className, ...props }: Props): ReactElement {
+export function Input({ start, end, className, ...props }: Props) {
 	return (
 		<label className={clsx(styles.root, className)}>
 			<SketchBorder className={styles.border} />

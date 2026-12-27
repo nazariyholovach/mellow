@@ -1,4 +1,4 @@
-import type { ComponentProps, ReactElement } from 'react'
+import type { ComponentProps } from 'react'
 import { clsx } from 'clsx'
 
 import { SketchBorder } from '@/ui/components/primitives'
@@ -11,7 +11,7 @@ type Props = ComponentProps<'span'> & {
 	tone?: Tone
 }
 
-export function Tag({ variant = 'soft', tone = 'pink', className, children, ...props }: Props): ReactElement {
+export function Tag({ variant = 'soft', tone = 'pink', className, children, ...props }: Props) {
 	return (
 		<span className={clsx(styles.root, className)} data-variant={variant} data-tone={tone} {...props}>
 			<SketchBorder className={styles.border} roughness={0.5} />

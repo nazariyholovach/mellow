@@ -1,4 +1,3 @@
-import type { ReactElement } from 'react'
 import { clsx } from 'clsx'
 
 import type { Size } from '@/ui/styles/tokens/sizes'
@@ -14,7 +13,7 @@ type Props = {
 	children: string
 }
 
-export function SceneText({ x, y, size = 'md', markerTone, children }: Props): ReactElement {
+export function SceneText({ x, y, size = 'md', markerTone, children }: Props) {
 	return (
 		<g className={clsx(styles.root, styles[size])} data-tone={markerTone} data-part>
 			{markerTone && <path className={styles.marker} data-step="mark" />}

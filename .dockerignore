@@ -1,8 +1,8 @@
 # ─────────────────────────────────────
 # IDE & Editor
 # ─────────────────────────────────────
-.vscode/
-.idea/
+**/.vscode/
+**/.idea/
 
 # ─────────────────────────────────────
 # OS Files
@@ -18,27 +18,38 @@
 # ─────────────────────────────────────
 # Environment & Secrets
 # ─────────────────────────────────────
-.env
-.env.*
-!.env.example
+**/.env
+**/.env.*
+!**/.env.example
 
 # ─────────────────────────────────────
 # Temporary Files & Directories
 # ─────────────────────────────────────
 **/tmp/
+**/.tanstack/
 
 # ─────────────────────────────────────
 # Dependencies
 # ─────────────────────────────────────
-vendor/
+**/vendor/
+**/node_modules/
+**/.pnpm-store/
+
+# ─────────────────────────────────────
+# Build Artifacts
+# ─────────────────────────────────────
+**/dist/
 **/*.test
-**/server
-node_modules/
-.pnpm-store/
+
+# ─────────────────────────────────────
+# Storybook
+# ─────────────────────────────────────
+**/*storybook.log
+**/storybook-static/
 
 # ─────────────────────────────────────
 # Docker
 # ─────────────────────────────────────
-Dockerfile*
-docker-compose*
-compose*.yaml
+**/Dockerfile*
+**/docker-compose*
+**/compose*.yaml

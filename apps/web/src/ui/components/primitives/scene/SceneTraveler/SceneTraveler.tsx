@@ -1,5 +1,6 @@
-import type { ReactElement, ReactNode } from 'react'
+import type { ReactNode } from 'react'
 
+import { SceneMotion } from '@/ui/components/primitives/scene/SceneMotion/SceneMotion'
 import { createArrowPath, type Point } from '@/ui/utils'
 
 type Props = {
@@ -8,16 +9,10 @@ type Props = {
 	children: ReactNode
 }
 
-export function SceneTraveler({ from, to, children }: Props): ReactElement {
+export function SceneTraveler({ from, to, children }: Props) {
 	return (
-		<g data-part>
-			<g
-				style={{ offsetPath: `path("${createArrowPath(from, to).line}")` }}
-				data-target={`${to.x} ${to.y}`}
-				data-step="travel"
-			>
-				{children}
-			</g>
-		</g>
+		<SceneMotion path={createArrowPath(from, to).line} target={to}>
+			{children}
+		</SceneMotion>
 	)
 }

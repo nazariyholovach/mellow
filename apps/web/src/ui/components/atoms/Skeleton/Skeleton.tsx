@@ -1,4 +1,4 @@
-import type { ComponentProps, ReactElement } from 'react'
+import type { ComponentProps } from 'react'
 import { clsx } from 'clsx'
 
 import { SketchBorder } from '@/ui/components/primitives'
@@ -11,7 +11,7 @@ type Props = ComponentProps<'span'> & {
 	tone?: Tone
 }
 
-export function Skeleton({ variant = 'text', tone = 'pink', className, ...props }: Props): ReactElement {
+export function Skeleton({ variant = 'text', tone = 'pink', className, ...props }: Props) {
 	return (
 		<span className={clsx(styles.root, className)} data-variant={variant} data-tone={tone} aria-hidden {...props}>
 			<SketchBorder className={styles.border} roughness={1.2} />

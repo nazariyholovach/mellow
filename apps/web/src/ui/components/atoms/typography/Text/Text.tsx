@@ -1,4 +1,4 @@
-import type { ComponentPropsWithoutRef, ReactElement } from 'react'
+import type { ComponentPropsWithoutRef } from 'react'
 import { clsx } from 'clsx'
 
 import type { Size } from '@/ui/styles/tokens/sizes'
@@ -23,7 +23,7 @@ export function Text({
 	ellipsis = false,
 	className,
 	...props
-}: Props): ReactElement {
+}: Props) {
 	const Tag = as ?? (variant === 'code' ? 'code' : 'p')
 
 	return (

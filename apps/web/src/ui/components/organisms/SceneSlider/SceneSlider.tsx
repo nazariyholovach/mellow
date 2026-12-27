@@ -1,6 +1,7 @@
 import { type ComponentProps, type ReactElement, useRef, useState } from 'react'
 
 import { SketchScene } from '@/ui/components/molecules'
+import { Grid } from '@/ui/components/primitives'
 
 import styles from './SceneSlider.module.css'
 
@@ -8,7 +9,7 @@ type Props = {
 	children: ReactElement<ComponentProps<typeof SketchScene>>[]
 }
 
-export function SceneSlider({ children: scenes }: Props): ReactElement | null {
+export function SceneSlider({ children: scenes }: Props) {
 	const [selected, setSelected] = useState(0)
 	const dotsRef = useRef<HTMLDivElement>(null)
 	const current = selected < scenes.length ? selected : 0
@@ -18,7 +19,7 @@ export function SceneSlider({ children: scenes }: Props): ReactElement | null {
 	}
 
 	return (
-		<div className={styles.root}>
+		<Grid gap="sm">
 			<SketchScene
 				{...scenes[current].props}
 				key={current}
@@ -42,6 +43,6 @@ export function SceneSlider({ children: scenes }: Props): ReactElement | null {
 					</button>
 				))}
 			</div>
-		</div>
+		</Grid>
 	)
 }

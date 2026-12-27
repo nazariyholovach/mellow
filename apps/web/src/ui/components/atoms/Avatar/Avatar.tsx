@@ -1,35 +1,30 @@
-import { type ComponentProps, type CSSProperties, type ReactElement, useState } from 'react'
+import type { ComponentProps } from 'react'
 import { clsx } from 'clsx'
 
+import { Critter, type CritterName, critters } from '@/ui/components/primitives'
 import type { Size } from '@/ui/styles/tokens/sizes'
 
 import styles from './Avatar.module.css'
-import { type Critter, critters, ink } from './critters'
-
-export type { Critter }
-
-const maxBlinkDelay = 6
 
 type Props = Omit<ComponentProps<'span'>, 'children'> & {
-	critter: Critter
+	critter: CritterName
 	size?: Size
 }
 
-export function Avatar({ critter, size = 'md', className, style, ...props }: Props): ReactElement {
-	const [blinkDelay] = useState(() => `${(-Math.random() * maxBlinkDelay).toFixed(2)}s`)
-	const { label, background, drawing } = critters[critter]
+export function Avatar({ critter, size = 'md', className, style, ...props }: Props) {
+	const { label, background } = critters[critter]
 
 	return (
 		<span
 			role="img"
 			aria-label={label}
 			className={clsx(styles.root, className)}
-			style={{ '--blink-delay': blinkDelay, backgroundColor: background, ...style } as CSSProperties}
+			style={{ backgroundColor: background, ...style }}
 			data-size={size}
 			{...props}
 		>
-			<svg className={styles.drawing} viewBox="0 0 40 40" color={ink} aria-hidden>
-				{drawing}
+			<svg className={styles.drawing} viewBox="0 0 40 40" aria-hidden>
+				<Critter name={critter} />
 			</svg>
 		</span>
 	)

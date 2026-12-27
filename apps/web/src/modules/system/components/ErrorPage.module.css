@@ -1,0 +1,25 @@
+.root {
+	position: relative;
+
+	overflow: clip;
+
+	padding: 12dvh var(--space-5) 50dvh;
+
+	text-align: center;
+	text-wrap: balance;
+}
+
+.message {
+	position: relative;
+}
+
+.flood {
+	position: absolute;
+	inset: auto 0 0;
+	height: 34%;
+	transition: translate 0.8s var(--ease-out);
+}
+
+.root:has(.retry:is(:hover, :focus-visible)) .flood {
+	translate: 0 62%;
+}

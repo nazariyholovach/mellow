@@ -1,11 +1,12 @@
-import type { ComponentProps, ReactElement } from 'react'
+import type { ComponentPropsWithoutRef } from 'react'
 import { clsx } from 'clsx'
 
 import type { Spacing } from '@/ui/styles/tokens/spacing'
 
 import styles from './Flex.module.css'
 
-type Props = ComponentProps<'div'> & {
+type Props = ComponentPropsWithoutRef<'div'> & {
+	as?: 'div' | 'main' | 'section' | 'header' | 'footer' | 'nav'
 	inline?: boolean
 	vertical?: boolean
 	wrap?: boolean
@@ -15,6 +16,7 @@ type Props = ComponentProps<'div'> & {
 }
 
 export function Flex({
+	as: Tag = 'div',
 	inline = false,
 	vertical = false,
 	wrap = false,
@@ -23,9 +25,9 @@ export function Flex({
 	justify,
 	className,
 	...props
-}: Props): ReactElement {
+}: Props) {
 	return (
-		<div
+		<Tag
 			className={clsx(
 				styles.root,
 				inline && styles.inline,

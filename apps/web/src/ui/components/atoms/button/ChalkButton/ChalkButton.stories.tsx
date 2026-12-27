@@ -10,3 +10,4 @@ const meta = preview.meta({
 export const Filled = meta.story()
 export const Outline = meta.story({ args: { variant: 'outline' } })
 export const Disabled = meta.story({ args: { disabled: true } })
+export const Loading = meta.story({ args: { isLoading: true } })

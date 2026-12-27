@@ -5,7 +5,7 @@ const sketches = new Map<string, string>()
  * Wraps drawn svg content into a css `url()` image.
  * Images are cached by key and size, so many equal borders are drawn only once.
  */
-export function createSketch(key: string, width: number, height: number, drawContent: () => string): string {
+export function createSketch(key: string, width: number, height: number, drawContent: () => string) {
 	const sketchKey = `${width}x${height}:${key}`
 	const cached = sketches.get(sketchKey)
 	if (cached) {

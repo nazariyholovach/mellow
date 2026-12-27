@@ -1,4 +1,4 @@
-import { type ComponentProps, type ReactElement, type ReactNode, useRef } from 'react'
+import { type ComponentProps, type ReactNode, useRef } from 'react'
 import { ChevronRight } from 'lucide-react'
 import { DropdownMenu as DropdownPrimitive } from 'radix-ui'
 
@@ -11,7 +11,7 @@ type Props = ComponentProps<typeof DropdownPrimitive.Root> &
 		trigger: ReactNode
 	}
 
-export function Dropdown({ trigger, side, align = 'start', className, children, ...props }: Props): ReactElement {
+export function Dropdown({ trigger, side, align = 'start', className, children, ...props }: Props) {
 	const triggerRef = useRef<HTMLButtonElement>(null)
 
 	return (
@@ -45,7 +45,7 @@ type ItemProps = ComponentProps<typeof DropdownPrimitive.Item> & {
 	danger?: boolean
 }
 
-export function DropdownItem({ icon, shortcut, danger, children, ...props }: ItemProps): ReactElement {
+export function DropdownItem({ icon, shortcut, danger, children, ...props }: ItemProps) {
 	return (
 		<DropdownPrimitive.Item asChild {...props}>
 			<ListRow icon={icon} end={shortcut && <Kbd keys={shortcut} />} danger={danger}>
@@ -55,10 +55,7 @@ export function DropdownItem({ icon, shortcut, danger, children, ...props }: Ite
 	)
 }
 
-export function DropdownCheckboxItem({
-	children,
-	...props
-}: ComponentProps<typeof DropdownPrimitive.CheckboxItem>): ReactElement {
+export function DropdownCheckboxItem({ children, ...props }: ComponentProps<typeof DropdownPrimitive.CheckboxItem>) {
 	return (
 		<DropdownPrimitive.CheckboxItem asChild onSelect={event => event.preventDefault()} {...props}>
 			<ListRow
@@ -74,14 +71,11 @@ export function DropdownCheckboxItem({
 	)
 }
 
-export function DropdownRadioGroup(props: ComponentProps<typeof DropdownPrimitive.RadioGroup>): ReactElement {
+export function DropdownRadioGroup(props: ComponentProps<typeof DropdownPrimitive.RadioGroup>) {
 	return <DropdownPrimitive.RadioGroup {...props} />
 }
 
-export function DropdownRadioItem({
-	children,
-	...props
-}: ComponentProps<typeof DropdownPrimitive.RadioItem>): ReactElement {
+export function DropdownRadioItem({ children, ...props }: ComponentProps<typeof DropdownPrimitive.RadioItem>) {
 	return (
 		<DropdownPrimitive.RadioItem asChild onSelect={event => event.preventDefault()} {...props}>
 			<ListRow
@@ -103,7 +97,7 @@ type SubProps = ComponentProps<typeof DropdownPrimitive.Sub> & {
 	disabled?: boolean
 }
 
-export function DropdownSub({ label, icon, disabled, children, ...props }: SubProps): ReactElement {
+export function DropdownSub({ label, icon, disabled, children, ...props }: SubProps) {
 	return (
 		<DropdownPrimitive.Sub {...props}>
 			<DropdownPrimitive.SubTrigger asChild disabled={disabled}>
@@ -122,7 +116,7 @@ export function DropdownSub({ label, icon, disabled, children, ...props }: SubPr
 	)
 }
 
-export function DropdownLabel({ children, ...props }: ComponentProps<typeof DropdownPrimitive.Label>): ReactElement {
+export function DropdownLabel({ children, ...props }: ComponentProps<typeof DropdownPrimitive.Label>) {
 	return (
 		<DropdownPrimitive.Label asChild {...props}>
 			<ListLabel>{children}</ListLabel>
@@ -130,7 +124,7 @@ export function DropdownLabel({ children, ...props }: ComponentProps<typeof Drop
 	)
 }
 
-export function DropdownSeparator(props: ComponentProps<typeof DropdownPrimitive.Separator>): ReactElement {
+export function DropdownSeparator(props: ComponentProps<typeof DropdownPrimitive.Separator>) {
 	return (
 		<DropdownPrimitive.Separator asChild {...props}>
 			<Divider variant="dashed" spacing="xs" />

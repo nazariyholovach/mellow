@@ -1,4 +1,4 @@
-import { act, type ReactElement } from 'react'
+import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -11,7 +11,7 @@ const [[notify]] = vi.mocked(ResizeObserver).mock.calls
 
 const drawSketch = vi.fn((_node: HTMLElement, width: number, height: number) => `url("${width}x${height}")`)
 
-function Sketch(): ReactElement {
+function Sketch() {
 	return <div ref={useSketch(drawSketch)} />
 }
 

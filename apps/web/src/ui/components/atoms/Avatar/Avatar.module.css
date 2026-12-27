@@ -1,6 +1,5 @@
 .root {
 	--avatar-size: 2.5rem;
-	--blink-delay: 0s;
 
 	overflow: hidden;
 	display: inline-block;
@@ -21,46 +20,7 @@
 
 .drawing {
 	display: block;
-
 	width: 100%;
 	height: 100%;
-
-	stroke: currentcolor;
-	stroke-linecap: round;
-	stroke-linejoin: round;
 	stroke-width: 1.6;
-}
-
-.line {
-	fill: none;
-	stroke-width: 1.3;
-}
-
-.thin {
-	fill: none;
-	stroke-width: 1.1;
-}
-
-.spot,
-.eye {
-	fill: currentcolor;
-	stroke: none;
-}
-
-.eye {
-	transform-origin: center;
-	transform-box: fill-box;
-	animation: blink 6s var(--blink-delay) infinite;
-}
-
-@keyframes blink {
-	0%,
-	96%,
-	100% {
-		transform: scaleY(1);
-	}
-
-	98% {
-		transform: scaleY(0.1);
-	}
 }

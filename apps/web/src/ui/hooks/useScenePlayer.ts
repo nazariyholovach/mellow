@@ -1,4 +1,4 @@
-import { type RefObject, useEffect, useEffectEvent, useRef } from 'react'
+import { useEffect, useEffectEvent, useRef } from 'react'
 import { animate, frame, inView, type MotionValue } from 'motion'
 import { useReducedMotion } from 'motion/react'
 
@@ -17,7 +17,7 @@ type Options = {
  * It loops by default, plays once when `onFinish` is passed, and follows `progress` (0 to 1) instead of time when it
  * is passed, for example the scroll position.
  */
-export function useScenePlayer({ progress, onProgress, onFinish }: Options): RefObject<SVGSVGElement | null> {
+export function useScenePlayer({ progress, onProgress, onFinish }: Options) {
 	const sceneRef = useRef<SVGSVGElement>(null)
 	const isReducedMotion = useReducedMotion()
 	const isLooped = !onFinish
@@ -29,7 +29,7 @@ export function useScenePlayer({ progress, onProgress, onFinish }: Options): Ref
 		const cleanups: VoidFunction[] = []
 		let isCancelled = false
 
-		const play = (duration: number, show: (time: number) => void): void => {
+		const play = (duration: number, show: (time: number) => void) => {
 			const end = duration + fadeDuration
 			const playback = animate(0, end, {
 				duration: end,
@@ -49,14 +49,14 @@ export function useScenePlayer({ progress, onProgress, onFinish }: Options): Ref
 			cleanups.push(stopWatching, () => playback.stop())
 		}
 
-		const prepare = (): void => {
+		const prepare = () => {
 			if (isCancelled) {
 				return
 			}
 
 			const { duration, seek } = createTimeline(createSceneClips(scene))
 
-			const show = (time: number): void => {
+			const show = (time: number) => {
 				seek(time)
 				scene.style.opacity = `${Math.min(1, (duration + fadeDuration - time) / fadeDuration)}`
 				reportProgress(Math.min(1, time / duration))

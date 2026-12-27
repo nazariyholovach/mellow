@@ -1,4 +1,4 @@
-import type { ComponentProps, ReactElement } from 'react'
+import type { ComponentProps } from 'react'
 import { clsx } from 'clsx'
 
 import { Flex, SketchBorder } from '@/ui/components/primitives'
@@ -21,7 +21,7 @@ export function Card({
 	className,
 	children,
 	...props
-}: Props): ReactElement {
+}: Props) {
 	return (
 		<div className={clsx(styles.root, hoverable && styles.hoverable, className)} data-tone={tone} {...props}>
 			<div className={styles.sheet}>
@@ -39,14 +39,14 @@ export function Card({
 	)
 }
 
-export function CardMedia({ className, ...props }: ComponentProps<'div'>): ReactElement {
+export function CardMedia({ className, ...props }: ComponentProps<'div'>) {
 	return <div className={clsx(styles.media, className)} {...props} />
 }
 
-export function CardBody({ className, ...props }: ComponentProps<typeof Flex>): ReactElement {
+export function CardBody({ className, ...props }: ComponentProps<typeof Flex>) {
 	return <Flex vertical gap="2xs" className={clsx(styles.body, className)} {...props} />
 }
 
-export function CardFooter({ className, ...props }: ComponentProps<typeof Flex>): ReactElement {
+export function CardFooter({ className, ...props }: ComponentProps<typeof Flex>) {
 	return <Flex align="center" justify="between" gap="sm" className={clsx(styles.footer, className)} {...props} />
 }

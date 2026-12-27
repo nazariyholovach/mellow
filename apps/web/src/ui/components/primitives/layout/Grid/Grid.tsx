@@ -1,4 +1,4 @@
-import type { ComponentProps, ReactElement } from 'react'
+import type { ComponentProps } from 'react'
 import { clsx } from 'clsx'
 
 import type { Spacing } from '@/ui/styles/tokens/spacing'
@@ -11,7 +11,7 @@ type Props = ComponentProps<'div'> & {
 	gap?: Spacing
 }
 
-export function Grid({ columns = 1, minColumnWidth, gap = 'md', className, style, ...props }: Props): ReactElement {
+export function Grid({ columns = 1, minColumnWidth, gap = 'md', className, style, ...props }: Props) {
 	const gridTemplateColumns = minColumnWidth
 		? `repeat(auto-fill, minmax(min(${minColumnWidth}, 100%), 1fr))`
 		: `repeat(${columns}, minmax(0, 1fr))`

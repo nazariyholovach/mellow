@@ -1,4 +1,4 @@
-import type { ReactElement, ReactNode } from 'react'
+import type { ReactNode } from 'react'
 
 import { Pencil, SceneText } from '@/ui/components/primitives'
 import { useScenePlayer } from '@/ui/hooks'
@@ -21,7 +21,7 @@ export function SketchScene({
 	tool = <Pencil />,
 	children,
 	...playerOptions
-}: Props): ReactElement {
+}: Props) {
 	const sceneRef = useScenePlayer(playerOptions)
 
 	return (
@@ -43,7 +43,7 @@ type TextProps = {
 	children: string
 }
 
-export function SceneTitle({ children }: TextProps): ReactElement {
+export function SceneTitle({ children }: TextProps) {
 	return (
 		<SceneText {...titlePosition} size="lg" markerTone="pink">
 			{children}
@@ -51,7 +51,7 @@ export function SceneTitle({ children }: TextProps): ReactElement {
 	)
 }
 
-export function SceneNote({ children }: TextProps): ReactElement {
+export function SceneNote({ children }: TextProps) {
 	return (
 		<SceneText {...notePosition} markerTone="amber">
 			{children}

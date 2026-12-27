@@ -1,0 +1,30 @@
+.root {
+	isolation: isolate;
+	position: relative;
+	white-space: nowrap;
+}
+
+.root::before {
+	content: '';
+
+	position: absolute;
+	z-index: -1;
+	inset: 40% -0.2em -0.1em;
+	rotate: -1.5deg;
+
+	background-color: var(--tone-soft);
+
+	mask: var(--mask-marker) center / 100% 100% no-repeat;
+
+	animation: swipe 0.7s var(--ease-out) 0.3s both;
+}
+
+@keyframes swipe {
+	from {
+		clip-path: inset(0 100% 0 0);
+	}
+
+	to {
+		clip-path: inset(0);
+	}
+}

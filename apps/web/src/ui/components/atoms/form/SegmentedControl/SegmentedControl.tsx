@@ -1,14 +1,10 @@
-import type { ComponentProps, ReactElement } from 'react'
+import type { ComponentProps } from 'react'
 import { clsx } from 'clsx'
 import { RadioGroup as RadioGroupPrimitive } from 'radix-ui'
 
 import styles from './SegmentedControl.module.css'
 
-export function SegmentedControl({
-	className,
-	children,
-	...props
-}: ComponentProps<typeof RadioGroupPrimitive.Root>): ReactElement {
+export function SegmentedControl({ className, children, ...props }: ComponentProps<typeof RadioGroupPrimitive.Root>) {
 	return (
 		<RadioGroupPrimitive.Root className={clsx(styles.root, className)} orientation="horizontal" {...props}>
 			{children}
@@ -17,6 +13,6 @@ export function SegmentedControl({
 	)
 }
 
-export function Segment({ className, ...props }: ComponentProps<typeof RadioGroupPrimitive.Item>): ReactElement {
+export function Segment({ className, ...props }: ComponentProps<typeof RadioGroupPrimitive.Item>) {
 	return <RadioGroupPrimitive.Item className={clsx(styles.segment, className)} {...props} />
 }

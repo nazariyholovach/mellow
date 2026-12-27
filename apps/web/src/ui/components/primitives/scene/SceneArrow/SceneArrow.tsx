@@ -1,5 +1,3 @@
-import type { ReactElement } from 'react'
-
 import { SceneStrokes } from '@/ui/components/primitives/scene/SceneStrokes/SceneStrokes'
 import { createArrowPath, type Point } from '@/ui/utils'
 
@@ -11,7 +9,7 @@ type Props = {
 	label?: string
 }
 
-export function SceneArrow({ from, to, label }: Props): ReactElement {
+export function SceneArrow({ from, to, label }: Props) {
 	const { line, head, label: labelPoint } = createArrowPath(from, to)
 
 	return (

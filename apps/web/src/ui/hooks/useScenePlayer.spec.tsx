@@ -1,4 +1,4 @@
-import { act, type ReactElement } from 'react'
+import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { animate, inView, type MotionValue } from 'motion'
 import { useReducedMotion } from 'motion/react'
@@ -26,7 +26,7 @@ vi.mock('@/ui/utils', () => ({
 
 type Props = { progress?: MotionValue<number>; onFinish?: () => void }
 
-function TestScene({ progress, onFinish }: Props): ReactElement {
+function TestScene({ progress, onFinish }: Props) {
 	return <svg ref={useScenePlayer({ progress, onFinish })} />
 }
 
@@ -34,7 +34,7 @@ describe('useScenePlayer', () => {
 	let root: Root
 	let container: HTMLElement
 
-	const render = (props: Props): Promise<void> => act(async () => root.render(<TestScene {...props} />))
+	const render = (props: Props) => act(async () => root.render(<TestScene {...props} />))
 
 	beforeEach(() => {
 		Object.defineProperty(document, 'fonts', { configurable: true, value: { ready: Promise.resolve() } })

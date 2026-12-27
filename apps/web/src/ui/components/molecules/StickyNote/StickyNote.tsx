@@ -1,4 +1,4 @@
-import type { ComponentProps, ReactElement, ReactNode } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 import { clsx } from 'clsx'
 
 import { Text } from '@/ui/components/atoms'
@@ -13,15 +13,7 @@ type Props = Omit<ComponentProps<'div'>, 'title'> & {
 	rotation?: number
 }
 
-export function StickyNote({
-	title,
-	tone = 'amber',
-	rotation = -2,
-	className,
-	style,
-	children,
-	...props
-}: Props): ReactElement {
+export function StickyNote({ title, tone = 'amber', rotation = -2, className, style, children, ...props }: Props) {
 	return (
 		<div
 			className={clsx(styles.root, className)}

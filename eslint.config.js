@@ -12,7 +12,14 @@ import tseslint from 'typescript-eslint'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
-	globalIgnores(['**/dist', '**/storybook-static', '**/.pnpm-store']),
+	globalIgnores([
+		'**/dist',
+		'**/storybook-static',
+		'**/.pnpm-store',
+		'**/.tanstack',
+		'apps/web/src/api/generated.ts',
+		'**/routeTree.gen.ts',
+	]),
 	{
 		files: ['**/*.{ts,tsx}'],
 		extends: [
@@ -43,7 +50,6 @@ export default defineConfig([
 			'@typescript-eslint/consistent-type-definitions': ['error', 'type'],
 			'@typescript-eslint/no-empty-function': 'error',
 			'@typescript-eslint/no-inferrable-types': 'error',
-			'@typescript-eslint/explicit-function-return-type': ['error', { allowExpressions: true }],
 			'@eslint-react/jsx-no-useless-fragment': 'error',
 			'@eslint-react/no-array-index-key': 'error',
 			'@eslint-react/no-unstable-context-value': 'error',
@@ -71,6 +77,10 @@ export default defineConfig([
 	{
 		files: ['apps/web/.storybook/**'],
 		rules: { 'no-restricted-imports': 'off' },
+	},
+	{
+		files: ['apps/web/src/routes/**/*.tsx'],
+		rules: { 'react-refresh/only-export-components': 'off' },
 	},
 	{
 		files: ['**/*.{graphql,graphqls}'],

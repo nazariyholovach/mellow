@@ -12,8 +12,8 @@ export function useSketch(drawSketch: DrawSketch): RefCallback<HTMLElement> {
 	const [seed] = useState(() => seeds[Math.floor(Math.random() * seeds.length)])
 
 	return useCallback(
-		(node: HTMLElement): (() => void) => {
-			const draw = (size: ResizeObserverSize): void => {
+		(node: HTMLElement) => {
+			const draw = (size: ResizeObserverSize) => {
 				node.style.setProperty(
 					'--sketch',
 					drawSketch(node, Math.round(size.inlineSize), Math.round(size.blockSize), seed),

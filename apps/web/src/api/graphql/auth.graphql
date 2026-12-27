@@ -1,0 +1,15 @@
+mutation Register($input: RegisterInput!) {
+	register(input: $input) {
+		user {
+			id
+			email
+		}
+	}
+}
+
+mutation Login($input: LoginInput!) {
+	login(input: $input) {
+		accessToken
+		accessTokenExpiresAt
+	}
+}

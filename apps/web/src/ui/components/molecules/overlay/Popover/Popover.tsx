@@ -1,4 +1,4 @@
-import { type ComponentProps, type ReactElement, type ReactNode } from 'react'
+import { type ComponentProps, type ReactNode } from 'react'
 import { Popover as PopoverPrimitive } from 'radix-ui'
 
 import { FloatingPanel } from '@/ui/components/primitives'
@@ -18,7 +18,7 @@ export function Popover({
 	'aria-label': ariaLabel,
 	children,
 	...props
-}: Props): ReactElement {
+}: Props) {
 	return (
 		<PopoverPrimitive.Root {...props}>
 			<PopoverPrimitive.Trigger asChild>{trigger}</PopoverPrimitive.Trigger>
