@@ -9,6 +9,7 @@ import (
 	"github.com/99designs/gqlgen/graphql"
 	authapp "github.com/nazariyholovach/mellow/apps/api/internal/modules/auth/application"
 	authdomain "github.com/nazariyholovach/mellow/apps/api/internal/modules/auth/domain"
+	"github.com/nazariyholovach/mellow/apps/api/internal/shared/kernel"
 	"github.com/nazariyholovach/mellow/apps/api/internal/transport/graphql/directives"
 	"github.com/vektah/gqlparser/v2/gqlerror"
 )
@@ -16,6 +17,7 @@ import (
 const (
 	codeInternal                  = "INTERNAL"
 	codeUnauthenticated           = "UNAUTHENTICATED"
+	codeInvalidEmail              = "INVALID_EMAIL"
 	codeInvalidCredentials        = "INVALID_CREDENTIALS"
 	codeInvalidRefreshToken       = "INVALID_REFRESH_TOKEN"
 	codeEmailTaken                = "EMAIL_TAKEN"
@@ -33,6 +35,9 @@ var clientErrors = []struct {
 	msg  string
 	code string
 }{
+	// shared
+	{kernel.ErrInvalidEmail, "email is invalid", codeInvalidEmail},
+
 	// auth
 	{directives.ErrUnauthenticated, "authentication required", codeUnauthenticated},
 	{authapp.ErrInvalidCredentials, "invalid email or password", codeInvalidCredentials},
