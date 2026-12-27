@@ -16,11 +16,10 @@ type LoginInput struct {
 	Password string       `json:"password"`
 }
 
-// The refresh token is not part of the payload: it is set as an httpOnly cookie.
 type LoginPayload struct {
+	User                 *User            `json:"user"`
 	AccessToken          string           `json:"accessToken"`
 	AccessTokenExpiresAt kernel.Timestamp `json:"accessTokenExpiresAt"`
-	User                 *User            `json:"user"`
 }
 
 type Mutation struct {
@@ -29,7 +28,6 @@ type Mutation struct {
 type Query struct {
 }
 
-// The refresh token is not part of the payload: it is set as an httpOnly cookie.
 type RefreshPayload struct {
 	AccessToken          string           `json:"accessToken"`
 	AccessTokenExpiresAt kernel.Timestamp `json:"accessTokenExpiresAt"`
@@ -41,7 +39,9 @@ type RegisterInput struct {
 }
 
 type RegisterPayload struct {
-	User *User `json:"user"`
+	User                 *User            `json:"user"`
+	AccessToken          string           `json:"accessToken"`
+	AccessTokenExpiresAt kernel.Timestamp `json:"accessTokenExpiresAt"`
 }
 
 type User struct {
