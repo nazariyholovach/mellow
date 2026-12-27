@@ -28,6 +28,7 @@ export default defineConfig(({ mode }) => {
 			environment: 'happy-dom',
 			include: ['src/**/*.spec.{ts,tsx}'],
 			setupFiles: ['./vitest.setup.ts'],
+			pool: 'vmThreads',
 			clearMocks: true,
 		},
 	}
