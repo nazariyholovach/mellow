@@ -1,4 +1,5 @@
-h1:JkQcFirp2VBuNqiVEUJt+4iPGPkgfsR2zHr1A7TABa8=
+h1:Cd1hIIJBmZ9nx1YRlgrqa++g5KGu9bq1T8ynfppElak=
 20261212173123_create_initial_schema.sql h1:fhtzaBMcPUyjkmTaN7zHilp4W4p4/MaJUhA03e7gYEw=
 20261212181403_drop_users_name.sql h1:WG6eq18h4Uc9MpmZPCyn2LHq8HfJhMgkH2lETmRbGI8=
 20261228172700_create_oauth_accounts.sql h1:IIbJ665usgfBD2Hg2p8sniDeIEo88YXYl1Osfts1lqY=
+20261228222148_create_auth_sessions_active_user_id_index.sql h1:Hz/MrUSC1BY7/ERFLywtugiq/0kjuMpgnQ9hzK69NS4=
