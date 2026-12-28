@@ -46,6 +46,24 @@ func (r *UserReader) GetUser(ctx context.Context, id kernel.UUID) (*domain.User,
 	}), nil
 }
 
+func (r *UserReader) GetUserByEmail(ctx context.Context, email kernel.Email) (*domain.User, error) {
+	row, err := r.database.Queries(ctx).GetUserByEmail(ctx, email.String())
+	if errors.Is(err, pgx.ErrNoRows) {
+		return nil, domain.ErrUserNotFound
+	}
+	if err != nil {
+		return nil, err
+	}
+
+	return domain.RehydrateUser(domain.RehydrateUserParams{
+		ID:              kernel.NewUUID(row.ID),
+		Email:           email,
+		EmailVerifiedAt: optional.Map(row.EmailVerifiedAt, kernel.NewTimestamp),
+		CreatedAt:       kernel.NewTimestamp(row.CreatedAt),
+		UpdatedAt:       kernel.NewTimestamp(row.UpdatedAt),
+	}), nil
+}
+
 func (r *UserReader) GetUserCredentialsByEmail(ctx context.Context, email kernel.Email) (*application.UserCredentialsProjection, error) {
 	row, err := r.database.Queries(ctx).GetUserCredentialsByEmail(ctx, email.String())
 	if errors.Is(err, pgx.ErrNoRows) {

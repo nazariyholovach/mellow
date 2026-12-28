@@ -7,6 +7,7 @@ import (
 	"github.com/nazariyholovach/mellow/apps/api/internal/infra/db/queries"
 	"github.com/nazariyholovach/mellow/apps/api/internal/modules/auth/application"
 	"github.com/nazariyholovach/mellow/apps/api/internal/modules/auth/domain"
+	"github.com/nazariyholovach/mellow/apps/api/internal/shared/kernel"
 )
 
 type AuthSessionRepo struct {
@@ -46,4 +47,8 @@ func (r *AuthSessionRepo) UpdateAuthSessionRefreshToken(ctx context.Context, dat
 
 func (r *AuthSessionRepo) RevokeAuthSessionByRefreshTokenHash(ctx context.Context, data application.RevokeAuthSessionByRefreshTokenHashData) error {
 	return r.database.Queries(ctx).RevokeAuthSessionByRefreshTokenHash(ctx, []byte(data.RefreshTokenHash))
+}
+
+func (r *AuthSessionRepo) RevokeAuthSessionsByUserID(ctx context.Context, userID kernel.UUID) error {
+	return r.database.Queries(ctx).RevokeAuthSessionsByUserID(ctx, userID.UUID())
 }

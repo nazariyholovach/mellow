@@ -13,6 +13,7 @@ type Transactor interface {
 
 type UserReader interface {
 	GetUser(ctx context.Context, id kernel.UUID) (*domain.User, error)
+	GetUserByEmail(ctx context.Context, email kernel.Email) (*domain.User, error)
 	GetUserCredentialsByEmail(ctx context.Context, email kernel.Email) (*UserCredentialsProjection, error)
 }
 
@@ -23,7 +24,9 @@ type UserCredentialsProjection struct {
 
 type UserRepo interface {
 	CreateUser(ctx context.Context, data CreateUserData) (kernel.UUID, error)
+	CreateVerifiedUser(ctx context.Context, email kernel.Email) (kernel.UUID, error)
 	VerifyUserEmail(ctx context.Context, id kernel.UUID) error
+	VerifyUserEmailAndClearPassword(ctx context.Context, id kernel.UUID) error
 }
 
 type CreateUserData struct {
@@ -69,6 +72,7 @@ type AuthSessionRepo interface {
 	CreateAuthSession(ctx context.Context, data CreateAuthSessionData) error
 	UpdateAuthSessionRefreshToken(ctx context.Context, data UpdateAuthSessionRefreshTokenData) error
 	RevokeAuthSessionByRefreshTokenHash(ctx context.Context, data RevokeAuthSessionByRefreshTokenHashData) error
+	RevokeAuthSessionsByUserID(ctx context.Context, userID kernel.UUID) error
 }
 
 type CreateAuthSessionData struct {
@@ -86,6 +90,20 @@ type UpdateAuthSessionRefreshTokenData struct {
 
 type RevokeAuthSessionByRefreshTokenHashData struct {
 	RefreshTokenHash string
+}
+
+type OAuthAccountReader interface {
+	GetUserIDByOAuthAccount(ctx context.Context, provider domain.OAuthProviderName, providerUserID string) (kernel.UUID, error)
+}
+
+type OAuthAccountRepo interface {
+	CreateOAuthAccount(ctx context.Context, data CreateOAuthAccountData) error
+}
+
+type CreateOAuthAccountData struct {
+	UserID         kernel.UUID
+	Provider       domain.OAuthProviderName
+	ProviderUserID string
 }
 
 type PasswordHasher interface {
