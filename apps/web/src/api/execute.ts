@@ -1,5 +1,7 @@
 import axios from 'axios'
 
+import { RefreshDocument, type RefreshMutation } from './generated'
+
 type GraphQLResponse<TData> = {
 	data: TData
 	errors?: {
@@ -17,8 +19,14 @@ export class ApiError extends Error {
 	}
 }
 
-export const execute = <TData, TVariables>(document: { toString: () => string }, variables?: TVariables) => {
-	return async () => {
+let refreshing: Promise<void> | undefined
+
+export const execute = <TData, TVariables>(
+	document: { toString: () => string },
+	variables?: TVariables,
+	canRefresh = true,
+) => {
+	return async (): Promise<TData> => {
 		const { data: response } = await axios
 			.post<GraphQLResponse<TData>>('/graphql', { query: document.toString(), variables })
 			.catch(cause => {
@@ -26,6 +34,18 @@ export const execute = <TData, TVariables>(document: { toString: () => string },
 			})
 
 		const error = response.errors?.[0]
+
+		if (canRefresh && error?.extensions?.code === 'UNAUTHENTICATED') {
+			refreshing ??= navigator.locks
+				.request('refresh', () => execute<RefreshMutation, undefined>(RefreshDocument, undefined, false)())
+				.then(({ refresh }) => setAccessToken(refresh.accessToken))
+				.finally(() => (refreshing = undefined))
+
+			await refreshing
+
+			return execute<TData, TVariables>(document, variables, false)()
+		}
+
 		if (error) {
 			throw new ApiError(error.extensions?.code, error.message)
 		}

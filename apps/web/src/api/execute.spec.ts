@@ -2,6 +2,7 @@ import axios from 'axios'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { ApiError, execute, setAccessToken } from './execute'
+import { RefreshDocument } from './generated'
 
 describe('execute', () => {
 	const post = vi.spyOn(axios, 'post')
@@ -39,6 +40,55 @@ describe('execute', () => {
 
 		expect(error).toBeInstanceOf(ApiError)
 		expect(error).toMatchObject({ code, cause: 'email is already taken' })
+	})
+
+	it('refreshes the access token once for parallel requests and retries them', async () => {
+		setAccessToken('expired')
+		post.mockImplementation(async (_, body) => {
+			if ((body as { query: string }).query === RefreshDocument.toString()) {
+				return { data: { data: { refresh: { accessToken: 'fresh' } } } }
+			}
+			if (axios.defaults.headers.common.Authorization === 'Bearer fresh') {
+				return { data: { data: { me: { id: '1' } } } }
+			}
+			return { data: { data: null, errors: [{ message: 'expired', extensions: { code: 'UNAUTHENTICATED' } }] } }
+		})
+
+		const results = await Promise.all([execute('query Me')(), execute('query Me')()])
+
+		expect(results).toEqual([{ me: { id: '1' } }, { me: { id: '1' } }])
+		expect(post).toHaveBeenCalledTimes(5)
+	})
+
+	it('reports a failed refresh without retrying the request', async () => {
+		post
+			.mockResolvedValueOnce({
+				data: { data: null, errors: [{ message: 'expired', extensions: { code: 'UNAUTHENTICATED' } }] },
+			})
+			.mockResolvedValueOnce({
+				data: { data: null, errors: [{ message: 'invalid', extensions: { code: 'INVALID_REFRESH_TOKEN' } }] },
+			})
+
+		const error = await execute('query Me')().catch((error: unknown) => error)
+
+		expect(error).toMatchObject({ code: 'INVALID_REFRESH_TOKEN' })
+		expect(post).toHaveBeenCalledTimes(2)
+	})
+
+	it('retries only once when the request stays unauthenticated', async () => {
+		post
+			.mockResolvedValue({
+				data: { data: null, errors: [{ message: 'expired', extensions: { code: 'UNAUTHENTICATED' } }] },
+			})
+			.mockResolvedValueOnce({
+				data: { data: null, errors: [{ message: 'expired', extensions: { code: 'UNAUTHENTICATED' } }] },
+			})
+			.mockResolvedValueOnce({ data: { data: { refresh: { accessToken: 'fresh' } } } })
+
+		const error = await execute('query Me')().catch((error: unknown) => error)
+
+		expect(error).toMatchObject({ code: 'UNAUTHENTICATED' })
+		expect(post).toHaveBeenCalledTimes(3)
 	})
 })
 
