@@ -12,6 +12,7 @@ import (
 
 type Querier interface {
 	CreateAuthSession(ctx context.Context, arg CreateAuthSessionParams) error
+	CreateAuthSessionByPasswordHash(ctx context.Context, arg CreateAuthSessionByPasswordHashParams) (int64, error)
 	CreateEmailVerification(ctx context.Context, arg CreateEmailVerificationParams) error
 	CreateOAuthAccount(ctx context.Context, arg CreateOAuthAccountParams) error
 	CreateUser(ctx context.Context, arg CreateUserParams) (uuid.UUID, error)

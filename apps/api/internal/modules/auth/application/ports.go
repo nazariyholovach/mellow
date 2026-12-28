@@ -70,6 +70,7 @@ type AuthSessionProjection struct {
 
 type AuthSessionRepo interface {
 	CreateAuthSession(ctx context.Context, data CreateAuthSessionData) error
+	CreateAuthSessionByPasswordHash(ctx context.Context, data CreateAuthSessionByPasswordHashData) error
 	UpdateAuthSessionRefreshToken(ctx context.Context, data UpdateAuthSessionRefreshTokenData) error
 	RevokeAuthSessionByRefreshTokenHash(ctx context.Context, data RevokeAuthSessionByRefreshTokenHashData) error
 	RevokeAuthSessionsByUserID(ctx context.Context, userID kernel.UUID) error
@@ -77,6 +78,13 @@ type AuthSessionRepo interface {
 
 type CreateAuthSessionData struct {
 	UserID           kernel.UUID
+	RefreshTokenHash string
+	ExpiresAt        kernel.Timestamp
+}
+
+type CreateAuthSessionByPasswordHashData struct {
+	UserID           kernel.UUID
+	PasswordHash     string
 	RefreshTokenHash string
 	ExpiresAt        kernel.Timestamp
 }

@@ -1201,6 +1201,63 @@ func (_c *MockAuthSessionRepo_CreateAuthSession_Call) RunAndReturn(run func(ctx 
 	return _c
 }
 
+// CreateAuthSessionByPasswordHash provides a mock function for the type MockAuthSessionRepo
+func (_mock *MockAuthSessionRepo) CreateAuthSessionByPasswordHash(ctx context.Context, data CreateAuthSessionByPasswordHashData) error {
+	ret := _mock.Called(ctx, data)
+
+	if len(ret) == 0 {
+		panic("no return value specified for CreateAuthSessionByPasswordHash")
+	}
+
+	var r0 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, CreateAuthSessionByPasswordHashData) error); ok {
+		r0 = returnFunc(ctx, data)
+	} else {
+		r0 = ret.Error(0)
+	}
+	return r0
+}
+
+// MockAuthSessionRepo_CreateAuthSessionByPasswordHash_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'CreateAuthSessionByPasswordHash'
+type MockAuthSessionRepo_CreateAuthSessionByPasswordHash_Call struct {
+	*mock.Call
+}
+
+// CreateAuthSessionByPasswordHash is a helper method to define mock.On call
+//   - ctx context.Context
+//   - data CreateAuthSessionByPasswordHashData
+func (_e *MockAuthSessionRepo_Expecter) CreateAuthSessionByPasswordHash(ctx any, data any) *MockAuthSessionRepo_CreateAuthSessionByPasswordHash_Call {
+	return &MockAuthSessionRepo_CreateAuthSessionByPasswordHash_Call{Call: _e.mock.On("CreateAuthSessionByPasswordHash", ctx, data)}
+}
+
+func (_c *MockAuthSessionRepo_CreateAuthSessionByPasswordHash_Call) Run(run func(ctx context.Context, data CreateAuthSessionByPasswordHashData)) *MockAuthSessionRepo_CreateAuthSessionByPasswordHash_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 CreateAuthSessionByPasswordHashData
+		if args[1] != nil {
+			arg1 = args[1].(CreateAuthSessionByPasswordHashData)
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *MockAuthSessionRepo_CreateAuthSessionByPasswordHash_Call) Return(err error) *MockAuthSessionRepo_CreateAuthSessionByPasswordHash_Call {
+	_c.Call.Return(err)
+	return _c
+}
+
+func (_c *MockAuthSessionRepo_CreateAuthSessionByPasswordHash_Call) RunAndReturn(run func(ctx context.Context, data CreateAuthSessionByPasswordHashData) error) *MockAuthSessionRepo_CreateAuthSessionByPasswordHash_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
 // RevokeAuthSessionByRefreshTokenHash provides a mock function for the type MockAuthSessionRepo
 func (_mock *MockAuthSessionRepo) RevokeAuthSessionByRefreshTokenHash(ctx context.Context, data RevokeAuthSessionByRefreshTokenHashData) error {
 	ret := _mock.Called(ctx, data)

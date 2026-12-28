@@ -17,6 +17,22 @@ VALUES
 	($1, $2, $3);
 
 
+-- name: CreateAuthSessionByPasswordHash :execrows
+INSERT INTO
+	auth_sessions (user_id, refresh_token_hash, expires_at)
+SELECT
+	u.id,
+	$2,
+	$3
+FROM
+	users u
+WHERE
+	u.id = $1
+	AND u.password_hash = $4
+	AND u.deleted_at IS NULL
+FOR SHARE;
+
+
 -- name: UpdateAuthSessionRefreshToken :execrows
 UPDATE auth_sessions
 SET

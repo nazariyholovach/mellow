@@ -28,6 +28,23 @@ func (r *AuthSessionRepo) CreateAuthSession(ctx context.Context, data applicatio
 	})
 }
 
+func (r *AuthSessionRepo) CreateAuthSessionByPasswordHash(ctx context.Context, data application.CreateAuthSessionByPasswordHashData) error {
+	rows, err := r.database.Queries(ctx).CreateAuthSessionByPasswordHash(ctx, queries.CreateAuthSessionByPasswordHashParams{
+		ID:               data.UserID.UUID(),
+		RefreshTokenHash: []byte(data.RefreshTokenHash),
+		ExpiresAt:        data.ExpiresAt.Time(),
+		PasswordHash:     &data.PasswordHash,
+	})
+	if err != nil {
+		return err
+	}
+	if rows == 0 {
+		return domain.ErrUserNotFound
+	}
+
+	return nil
+}
+
 func (r *AuthSessionRepo) UpdateAuthSessionRefreshToken(ctx context.Context, data application.UpdateAuthSessionRefreshTokenData) error {
 	rows, err := r.database.Queries(ctx).UpdateAuthSessionRefreshToken(ctx, queries.UpdateAuthSessionRefreshTokenParams{
 		ID:                 data.ID.UUID(),
