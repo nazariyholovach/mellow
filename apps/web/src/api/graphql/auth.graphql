@@ -1,3 +1,10 @@
+query EmailVerification {
+	emailVerification {
+		email
+		nextResendAt
+	}
+}
+
 mutation Register($input: RegisterInput!) {
 	register(input: $input) {
 		accessToken
@@ -13,5 +20,16 @@ mutation Login($input: LoginInput!) {
 mutation Refresh {
 	refresh {
 		accessToken
+	}
+}
+
+mutation VerifyEmail($input: VerifyEmailInput!) {
+	verifyEmail(input: $input)
+}
+
+mutation ResendEmailVerification {
+	resendEmailVerification {
+		email
+		nextResendAt
 	}
 }
