@@ -49,21 +49,26 @@ export const execute = <TData, TVariables>(
 		return response.data
 	}
 
-	return () =>
-		request().catch(async (error: unknown) => {
+	return () => {
+		const sentAuthorization = axios.defaults.headers.common.Authorization
+
+		return request().catch(async (error: unknown) => {
 			if (!isApiError(error, 'UNAUTHENTICATED') || document === RefreshDocument) {
 				throw error
 			}
 
-			refreshing ??= navigator.locks
-				.request('refresh', execute<RefreshMutation, never>(RefreshDocument))
-				.then(({ refresh }) => setAccessToken(refresh.accessToken))
-				.finally(() => (refreshing = undefined))
+			if (axios.defaults.headers.common.Authorization === sentAuthorization) {
+				refreshing ??= navigator.locks
+					.request('refresh', execute<RefreshMutation, never>(RefreshDocument))
+					.then(({ refresh }) => setAccessToken(refresh.accessToken))
+					.finally(() => (refreshing = undefined))
 
-			await refreshing
+				await refreshing
+			}
 
 			return request()
 		})
+	}
 }
 
 export const setAccessToken = (token: string) => {

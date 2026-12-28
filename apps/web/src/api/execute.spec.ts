@@ -60,6 +60,26 @@ describe('execute', () => {
 		expect(post).toHaveBeenCalledTimes(5)
 	})
 
+	it('retries without another refresh when the token was refreshed meanwhile', async () => {
+		const unauthenticated = {
+			data: { data: null, errors: [{ message: 'expired', extensions: { code: 'UNAUTHENTICATED' } }] },
+		}
+		setAccessToken('expired')
+
+		post.mockResolvedValueOnce(unauthenticated)
+		const first = execute('query Me')()
+
+		post.mockReturnValueOnce(first.then(() => unauthenticated))
+		const second = execute('query Me')()
+
+		post
+			.mockResolvedValueOnce({ data: { data: { refresh: { accessToken: 'fresh' } } } })
+			.mockResolvedValue({ data: { data: { me: { id: '1' } } } })
+
+		expect(await Promise.all([first, second])).toEqual([{ me: { id: '1' } }, { me: { id: '1' } }])
+		expect(post).toHaveBeenCalledTimes(5)
+	})
+
 	it('reports a failed refresh without retrying the request', async () => {
 		post
 			.mockResolvedValueOnce({
