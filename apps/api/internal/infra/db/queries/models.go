@@ -5,10 +5,53 @@
 package queries
 
 import (
+	"database/sql/driver"
+	"fmt"
 	"time"
 
 	"github.com/google/uuid"
 )
+
+type OauthProvider string
+
+const (
+	OauthProviderGoogle OauthProvider = "google"
+)
+
+func (e *OauthProvider) Scan(src interface{}) error {
+	switch s := src.(type) {
+	case []byte:
+		*e = OauthProvider(s)
+	case string:
+		*e = OauthProvider(s)
+	default:
+		return fmt.Errorf("unsupported scan type for OauthProvider: %T", src)
+	}
+	return nil
+}
+
+type NullOauthProvider struct {
+	OauthProvider OauthProvider `json:"oauth_provider"`
+	Valid         bool          `json:"valid"` // Valid is true if OauthProvider is not NULL
+}
+
+// Scan implements the Scanner interface.
+func (ns *NullOauthProvider) Scan(value interface{}) error {
+	if value == nil {
+		ns.OauthProvider, ns.Valid = "", false
+		return nil
+	}
+	ns.Valid = true
+	return ns.OauthProvider.Scan(value)
+}
+
+// Value implements the driver Valuer interface.
+func (ns NullOauthProvider) Value() (driver.Value, error) {
+	if !ns.Valid {
+		return nil, nil
+	}
+	return string(ns.OauthProvider), nil
+}
 
 type AuthSession struct {
 	ID               uuid.UUID  `json:"id"`
@@ -30,10 +73,18 @@ type EmailVerification struct {
 	CreatedAt   time.Time `json:"created_at"`
 }
 
+type OauthAccount struct {
+	ID             uuid.UUID     `json:"id"`
+	UserID         uuid.UUID     `json:"user_id"`
+	Provider       OauthProvider `json:"provider"`
+	ProviderUserID string        `json:"provider_user_id"`
+	CreatedAt      time.Time     `json:"created_at"`
+}
+
 type User struct {
 	ID              uuid.UUID  `json:"id"`
 	Email           string     `json:"email"`
-	PasswordHash    string     `json:"password_hash"`
+	PasswordHash    *string    `json:"password_hash"`
 	EmailVerifiedAt *time.Time `json:"email_verified_at"`
 	CreatedAt       time.Time  `json:"created_at"`
 	UpdatedAt       time.Time  `json:"updated_at"`

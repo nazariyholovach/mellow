@@ -53,7 +53,13 @@ func (l *Login) Execute(ctx context.Context, input LoginInput) (*LoginOutput, er
 		return nil, fmt.Errorf("get user credentials by email: %w", err)
 	}
 
-	if err := l.hasher.Compare(password, creds.PasswordHash); err != nil {
+	if creds.PasswordHash == nil {
+		// Hashing takes as long as comparing, so an account without a password answers as slowly as a wrong password.
+		_, _ = l.hasher.Hash(password)
+		return nil, ErrInvalidCredentials
+	}
+
+	if err := l.hasher.Compare(password, *creds.PasswordHash); err != nil {
 		return nil, ErrInvalidCredentials
 	}
 

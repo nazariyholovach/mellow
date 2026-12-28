@@ -10,7 +10,6 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	"github.com/jackc/pgx/v5/pgtype"
 )
 
 const createEmailVerification = `-- name: CreateEmailVerification :exec
@@ -57,10 +56,10 @@ WHERE
 `
 
 type GetEmailVerificationByUserIDRow struct {
-	Email           string      `json:"email"`
-	EmailVerifiedAt *time.Time  `json:"email_verified_at"`
-	ResendCount     pgtype.Int2 `json:"resend_count"`
-	LastSentAt      *time.Time  `json:"last_sent_at"`
+	Email           string     `json:"email"`
+	EmailVerifiedAt *time.Time `json:"email_verified_at"`
+	ResendCount     *int16     `json:"resend_count"`
+	LastSentAt      *time.Time `json:"last_sent_at"`
 }
 
 func (q *Queries) GetEmailVerificationByUserID(ctx context.Context, id uuid.UUID) (GetEmailVerificationByUserIDRow, error) {

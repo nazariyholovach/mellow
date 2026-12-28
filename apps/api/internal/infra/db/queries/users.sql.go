@@ -22,8 +22,8 @@ RETURNING
 `
 
 type CreateUserParams struct {
-	Email        string `json:"email"`
-	PasswordHash string `json:"password_hash"`
+	Email        string  `json:"email"`
+	PasswordHash *string `json:"password_hash"`
 }
 
 func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (uuid.UUID, error) {
@@ -81,7 +81,7 @@ WHERE
 
 type GetUserCredentialsByEmailRow struct {
 	ID           uuid.UUID `json:"id"`
-	PasswordHash string    `json:"password_hash"`
+	PasswordHash *string   `json:"password_hash"`
 }
 
 func (q *Queries) GetUserCredentialsByEmail(ctx context.Context, email string) (GetUserCredentialsByEmailRow, error) {
@@ -102,7 +102,7 @@ WHERE
 `
 
 type UpdateUserPasswordParams struct {
-	PasswordHash string    `json:"password_hash"`
+	PasswordHash *string   `json:"password_hash"`
 	ID           uuid.UUID `json:"id"`
 }
 

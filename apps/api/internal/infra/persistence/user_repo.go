@@ -26,7 +26,7 @@ func NewUserRepo(database *db.Database) *UserRepo {
 func (r *UserRepo) CreateUser(ctx context.Context, data application.CreateUserData) (kernel.UUID, error) {
 	id, err := r.database.Queries(ctx).CreateUser(ctx, queries.CreateUserParams{
 		Email:        data.Email.String(),
-		PasswordHash: data.PasswordHash,
+		PasswordHash: &data.PasswordHash,
 	})
 
 	var pgErr *pgconn.PgError

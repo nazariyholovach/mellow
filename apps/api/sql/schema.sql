@@ -4,7 +4,7 @@
 CREATE TABLE users (
 	id UUID PRIMARY KEY DEFAULT UUIDV7(),
 	email VARCHAR(255) NOT NULL UNIQUE,
-	password_hash VARCHAR(255) NOT NULL,
+	password_hash VARCHAR(255) NULL,
 	email_verified_at TIMESTAMPTZ NULL,
 	created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
 	updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
@@ -34,4 +34,19 @@ CREATE TABLE auth_sessions (
 	revoked_at TIMESTAMPTZ NULL DEFAULT NULL,
 	created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
 	CONSTRAINT fk_auth_sessions_user FOREIGN key (user_id) REFERENCES users (id) ON DELETE CASCADE
+);
+
+
+CREATE TYPE oauth_provider AS ENUM('google');
+
+
+CREATE TABLE oauth_accounts (
+	id UUID PRIMARY KEY DEFAULT UUIDV7(),
+	user_id UUID NOT NULL,
+	provider oauth_provider NOT NULL,
+	provider_user_id VARCHAR(255) NOT NULL,
+	created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+	UNIQUE (provider, provider_user_id),
+	UNIQUE (user_id, provider),
+	CONSTRAINT fk_oauth_accounts_user FOREIGN key (user_id) REFERENCES users (id) ON DELETE CASCADE
 );

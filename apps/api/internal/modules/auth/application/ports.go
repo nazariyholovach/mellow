@@ -18,7 +18,7 @@ type UserReader interface {
 
 type UserCredentialsProjection struct {
 	UserID       kernel.UUID
-	PasswordHash string
+	PasswordHash *string
 }
 
 type UserRepo interface {
