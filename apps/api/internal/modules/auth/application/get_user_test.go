@@ -38,7 +38,7 @@ func TestGetUser(t *testing.T) {
 
 		require.NoError(t, err)
 		assert.Equal(t, &GetUserOutput{
-			User: *user,
+			User: user,
 		}, output)
 	})
 

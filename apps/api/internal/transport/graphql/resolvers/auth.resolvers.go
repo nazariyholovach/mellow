@@ -109,7 +109,7 @@ func (r *queryResolver) Me(ctx context.Context) (*generated.User, error) {
 		return nil, err
 	}
 
-	return toUser(&output.User), nil
+	return toUser(output.User), nil
 }
 
 // EmailVerification is the resolver for the emailVerification field.

@@ -13,7 +13,7 @@ type GetUserInput struct {
 }
 
 type GetUserOutput struct {
-	User domain.User
+	User *domain.User
 }
 
 type GetUser struct {
@@ -33,6 +33,6 @@ func (g *GetUser) Execute(ctx context.Context, input GetUserInput) (*GetUserOutp
 	}
 
 	return &GetUserOutput{
-		User: *user,
+		User: user,
 	}, nil
 }
