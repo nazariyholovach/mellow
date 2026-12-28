@@ -34,6 +34,19 @@ reviews:
     drafts: false
     auto_incremental_review: true
 
+  # CI already runs our linters
+  tools:
+    eslint:
+      enabled: false
+    golangci-lint:
+      enabled: false
+    stylelint:
+      enabled: false
+    biome:
+      enabled: false
+    oxc:
+      enabled: false
+
   path_filters:
     - '!**/node_modules/**'
     - '!**/dist/**'
