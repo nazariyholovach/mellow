@@ -209,6 +209,74 @@ func (_c *MockUserReader_GetUser_Call) RunAndReturn(run func(ctx context.Context
 	return _c
 }
 
+// GetUserByEmail provides a mock function for the type MockUserReader
+func (_mock *MockUserReader) GetUserByEmail(ctx context.Context, email kernel.Email) (*domain.User, error) {
+	ret := _mock.Called(ctx, email)
+
+	if len(ret) == 0 {
+		panic("no return value specified for GetUserByEmail")
+	}
+
+	var r0 *domain.User
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, kernel.Email) (*domain.User, error)); ok {
+		return returnFunc(ctx, email)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, kernel.Email) *domain.User); ok {
+		r0 = returnFunc(ctx, email)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).(*domain.User)
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, kernel.Email) error); ok {
+		r1 = returnFunc(ctx, email)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockUserReader_GetUserByEmail_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'GetUserByEmail'
+type MockUserReader_GetUserByEmail_Call struct {
+	*mock.Call
+}
+
+// GetUserByEmail is a helper method to define mock.On call
+//   - ctx context.Context
+//   - email kernel.Email
+func (_e *MockUserReader_Expecter) GetUserByEmail(ctx any, email any) *MockUserReader_GetUserByEmail_Call {
+	return &MockUserReader_GetUserByEmail_Call{Call: _e.mock.On("GetUserByEmail", ctx, email)}
+}
+
+func (_c *MockUserReader_GetUserByEmail_Call) Run(run func(ctx context.Context, email kernel.Email)) *MockUserReader_GetUserByEmail_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 kernel.Email
+		if args[1] != nil {
+			arg1 = args[1].(kernel.Email)
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *MockUserReader_GetUserByEmail_Call) Return(user *domain.User, err error) *MockUserReader_GetUserByEmail_Call {
+	_c.Call.Return(user, err)
+	return _c
+}
+
+func (_c *MockUserReader_GetUserByEmail_Call) RunAndReturn(run func(ctx context.Context, email kernel.Email) (*domain.User, error)) *MockUserReader_GetUserByEmail_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
 // GetUserCredentialsByEmail provides a mock function for the type MockUserReader
 func (_mock *MockUserReader) GetUserCredentialsByEmail(ctx context.Context, email kernel.Email) (*UserCredentialsProjection, error) {
 	ret := _mock.Called(ctx, email)
@@ -379,6 +447,72 @@ func (_c *MockUserRepo_CreateUser_Call) RunAndReturn(run func(ctx context.Contex
 	return _c
 }
 
+// CreateVerifiedUser provides a mock function for the type MockUserRepo
+func (_mock *MockUserRepo) CreateVerifiedUser(ctx context.Context, email kernel.Email) (kernel.UUID, error) {
+	ret := _mock.Called(ctx, email)
+
+	if len(ret) == 0 {
+		panic("no return value specified for CreateVerifiedUser")
+	}
+
+	var r0 kernel.UUID
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, kernel.Email) (kernel.UUID, error)); ok {
+		return returnFunc(ctx, email)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, kernel.Email) kernel.UUID); ok {
+		r0 = returnFunc(ctx, email)
+	} else {
+		r0 = ret.Get(0).(kernel.UUID)
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, kernel.Email) error); ok {
+		r1 = returnFunc(ctx, email)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockUserRepo_CreateVerifiedUser_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'CreateVerifiedUser'
+type MockUserRepo_CreateVerifiedUser_Call struct {
+	*mock.Call
+}
+
+// CreateVerifiedUser is a helper method to define mock.On call
+//   - ctx context.Context
+//   - email kernel.Email
+func (_e *MockUserRepo_Expecter) CreateVerifiedUser(ctx any, email any) *MockUserRepo_CreateVerifiedUser_Call {
+	return &MockUserRepo_CreateVerifiedUser_Call{Call: _e.mock.On("CreateVerifiedUser", ctx, email)}
+}
+
+func (_c *MockUserRepo_CreateVerifiedUser_Call) Run(run func(ctx context.Context, email kernel.Email)) *MockUserRepo_CreateVerifiedUser_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 kernel.Email
+		if args[1] != nil {
+			arg1 = args[1].(kernel.Email)
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *MockUserRepo_CreateVerifiedUser_Call) Return(uUID kernel.UUID, err error) *MockUserRepo_CreateVerifiedUser_Call {
+	_c.Call.Return(uUID, err)
+	return _c
+}
+
+func (_c *MockUserRepo_CreateVerifiedUser_Call) RunAndReturn(run func(ctx context.Context, email kernel.Email) (kernel.UUID, error)) *MockUserRepo_CreateVerifiedUser_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
 // VerifyUserEmail provides a mock function for the type MockUserRepo
 func (_mock *MockUserRepo) VerifyUserEmail(ctx context.Context, id kernel.UUID) error {
 	ret := _mock.Called(ctx, id)
@@ -432,6 +566,63 @@ func (_c *MockUserRepo_VerifyUserEmail_Call) Return(err error) *MockUserRepo_Ver
 }
 
 func (_c *MockUserRepo_VerifyUserEmail_Call) RunAndReturn(run func(ctx context.Context, id kernel.UUID) error) *MockUserRepo_VerifyUserEmail_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// VerifyUserEmailAndClearPassword provides a mock function for the type MockUserRepo
+func (_mock *MockUserRepo) VerifyUserEmailAndClearPassword(ctx context.Context, id kernel.UUID) error {
+	ret := _mock.Called(ctx, id)
+
+	if len(ret) == 0 {
+		panic("no return value specified for VerifyUserEmailAndClearPassword")
+	}
+
+	var r0 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, kernel.UUID) error); ok {
+		r0 = returnFunc(ctx, id)
+	} else {
+		r0 = ret.Error(0)
+	}
+	return r0
+}
+
+// MockUserRepo_VerifyUserEmailAndClearPassword_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'VerifyUserEmailAndClearPassword'
+type MockUserRepo_VerifyUserEmailAndClearPassword_Call struct {
+	*mock.Call
+}
+
+// VerifyUserEmailAndClearPassword is a helper method to define mock.On call
+//   - ctx context.Context
+//   - id kernel.UUID
+func (_e *MockUserRepo_Expecter) VerifyUserEmailAndClearPassword(ctx any, id any) *MockUserRepo_VerifyUserEmailAndClearPassword_Call {
+	return &MockUserRepo_VerifyUserEmailAndClearPassword_Call{Call: _e.mock.On("VerifyUserEmailAndClearPassword", ctx, id)}
+}
+
+func (_c *MockUserRepo_VerifyUserEmailAndClearPassword_Call) Run(run func(ctx context.Context, id kernel.UUID)) *MockUserRepo_VerifyUserEmailAndClearPassword_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 kernel.UUID
+		if args[1] != nil {
+			arg1 = args[1].(kernel.UUID)
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *MockUserRepo_VerifyUserEmailAndClearPassword_Call) Return(err error) *MockUserRepo_VerifyUserEmailAndClearPassword_Call {
+	_c.Call.Return(err)
+	return _c
+}
+
+func (_c *MockUserRepo_VerifyUserEmailAndClearPassword_Call) RunAndReturn(run func(ctx context.Context, id kernel.UUID) error) *MockUserRepo_VerifyUserEmailAndClearPassword_Call {
 	_c.Call.Return(run)
 	return _c
 }
@@ -1010,6 +1201,63 @@ func (_c *MockAuthSessionRepo_CreateAuthSession_Call) RunAndReturn(run func(ctx 
 	return _c
 }
 
+// CreateAuthSessionByPasswordHash provides a mock function for the type MockAuthSessionRepo
+func (_mock *MockAuthSessionRepo) CreateAuthSessionByPasswordHash(ctx context.Context, data CreateAuthSessionByPasswordHashData) error {
+	ret := _mock.Called(ctx, data)
+
+	if len(ret) == 0 {
+		panic("no return value specified for CreateAuthSessionByPasswordHash")
+	}
+
+	var r0 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, CreateAuthSessionByPasswordHashData) error); ok {
+		r0 = returnFunc(ctx, data)
+	} else {
+		r0 = ret.Error(0)
+	}
+	return r0
+}
+
+// MockAuthSessionRepo_CreateAuthSessionByPasswordHash_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'CreateAuthSessionByPasswordHash'
+type MockAuthSessionRepo_CreateAuthSessionByPasswordHash_Call struct {
+	*mock.Call
+}
+
+// CreateAuthSessionByPasswordHash is a helper method to define mock.On call
+//   - ctx context.Context
+//   - data CreateAuthSessionByPasswordHashData
+func (_e *MockAuthSessionRepo_Expecter) CreateAuthSessionByPasswordHash(ctx any, data any) *MockAuthSessionRepo_CreateAuthSessionByPasswordHash_Call {
+	return &MockAuthSessionRepo_CreateAuthSessionByPasswordHash_Call{Call: _e.mock.On("CreateAuthSessionByPasswordHash", ctx, data)}
+}
+
+func (_c *MockAuthSessionRepo_CreateAuthSessionByPasswordHash_Call) Run(run func(ctx context.Context, data CreateAuthSessionByPasswordHashData)) *MockAuthSessionRepo_CreateAuthSessionByPasswordHash_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 CreateAuthSessionByPasswordHashData
+		if args[1] != nil {
+			arg1 = args[1].(CreateAuthSessionByPasswordHashData)
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *MockAuthSessionRepo_CreateAuthSessionByPasswordHash_Call) Return(err error) *MockAuthSessionRepo_CreateAuthSessionByPasswordHash_Call {
+	_c.Call.Return(err)
+	return _c
+}
+
+func (_c *MockAuthSessionRepo_CreateAuthSessionByPasswordHash_Call) RunAndReturn(run func(ctx context.Context, data CreateAuthSessionByPasswordHashData) error) *MockAuthSessionRepo_CreateAuthSessionByPasswordHash_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
 // RevokeAuthSessionByRefreshTokenHash provides a mock function for the type MockAuthSessionRepo
 func (_mock *MockAuthSessionRepo) RevokeAuthSessionByRefreshTokenHash(ctx context.Context, data RevokeAuthSessionByRefreshTokenHashData) error {
 	ret := _mock.Called(ctx, data)
@@ -1067,6 +1315,63 @@ func (_c *MockAuthSessionRepo_RevokeAuthSessionByRefreshTokenHash_Call) RunAndRe
 	return _c
 }
 
+// RevokeAuthSessionsByUserID provides a mock function for the type MockAuthSessionRepo
+func (_mock *MockAuthSessionRepo) RevokeAuthSessionsByUserID(ctx context.Context, userID kernel.UUID) error {
+	ret := _mock.Called(ctx, userID)
+
+	if len(ret) == 0 {
+		panic("no return value specified for RevokeAuthSessionsByUserID")
+	}
+
+	var r0 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, kernel.UUID) error); ok {
+		r0 = returnFunc(ctx, userID)
+	} else {
+		r0 = ret.Error(0)
+	}
+	return r0
+}
+
+// MockAuthSessionRepo_RevokeAuthSessionsByUserID_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'RevokeAuthSessionsByUserID'
+type MockAuthSessionRepo_RevokeAuthSessionsByUserID_Call struct {
+	*mock.Call
+}
+
+// RevokeAuthSessionsByUserID is a helper method to define mock.On call
+//   - ctx context.Context
+//   - userID kernel.UUID
+func (_e *MockAuthSessionRepo_Expecter) RevokeAuthSessionsByUserID(ctx any, userID any) *MockAuthSessionRepo_RevokeAuthSessionsByUserID_Call {
+	return &MockAuthSessionRepo_RevokeAuthSessionsByUserID_Call{Call: _e.mock.On("RevokeAuthSessionsByUserID", ctx, userID)}
+}
+
+func (_c *MockAuthSessionRepo_RevokeAuthSessionsByUserID_Call) Run(run func(ctx context.Context, userID kernel.UUID)) *MockAuthSessionRepo_RevokeAuthSessionsByUserID_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 kernel.UUID
+		if args[1] != nil {
+			arg1 = args[1].(kernel.UUID)
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *MockAuthSessionRepo_RevokeAuthSessionsByUserID_Call) Return(err error) *MockAuthSessionRepo_RevokeAuthSessionsByUserID_Call {
+	_c.Call.Return(err)
+	return _c
+}
+
+func (_c *MockAuthSessionRepo_RevokeAuthSessionsByUserID_Call) RunAndReturn(run func(ctx context.Context, userID kernel.UUID) error) *MockAuthSessionRepo_RevokeAuthSessionsByUserID_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
 // UpdateAuthSessionRefreshToken provides a mock function for the type MockAuthSessionRepo
 func (_mock *MockAuthSessionRepo) UpdateAuthSessionRefreshToken(ctx context.Context, data UpdateAuthSessionRefreshTokenData) error {
 	ret := _mock.Called(ctx, data)
@@ -1120,6 +1425,207 @@ func (_c *MockAuthSessionRepo_UpdateAuthSessionRefreshToken_Call) Return(err err
 }
 
 func (_c *MockAuthSessionRepo_UpdateAuthSessionRefreshToken_Call) RunAndReturn(run func(ctx context.Context, data UpdateAuthSessionRefreshTokenData) error) *MockAuthSessionRepo_UpdateAuthSessionRefreshToken_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// NewMockOAuthAccountReader creates a new instance of MockOAuthAccountReader. It also registers a testing interface on the mock and a cleanup function to assert the mocks expectations.
+// The first argument is typically a *testing.T value.
+func NewMockOAuthAccountReader(t interface {
+	mock.TestingT
+	Cleanup(func())
+}) *MockOAuthAccountReader {
+	if helper, ok := t.(interface{ Helper() }); ok {
+		helper.Helper()
+	}
+
+	mock := &MockOAuthAccountReader{}
+	mock.Mock.Test(t)
+
+	t.Cleanup(func() {
+		if helper, ok := t.(interface{ Helper() }); ok {
+			helper.Helper()
+		}
+		mock.AssertExpectations(t)
+	})
+
+	return mock
+}
+
+// MockOAuthAccountReader is an autogenerated mock type for the OAuthAccountReader type
+type MockOAuthAccountReader struct {
+	mock.Mock
+}
+
+type MockOAuthAccountReader_Expecter struct {
+	mock *mock.Mock
+}
+
+func (_m *MockOAuthAccountReader) EXPECT() *MockOAuthAccountReader_Expecter {
+	return &MockOAuthAccountReader_Expecter{mock: &_m.Mock}
+}
+
+// GetUserIDByOAuthAccount provides a mock function for the type MockOAuthAccountReader
+func (_mock *MockOAuthAccountReader) GetUserIDByOAuthAccount(ctx context.Context, provider domain.OAuthProviderName, providerUserID string) (kernel.UUID, error) {
+	ret := _mock.Called(ctx, provider, providerUserID)
+
+	if len(ret) == 0 {
+		panic("no return value specified for GetUserIDByOAuthAccount")
+	}
+
+	var r0 kernel.UUID
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, domain.OAuthProviderName, string) (kernel.UUID, error)); ok {
+		return returnFunc(ctx, provider, providerUserID)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, domain.OAuthProviderName, string) kernel.UUID); ok {
+		r0 = returnFunc(ctx, provider, providerUserID)
+	} else {
+		r0 = ret.Get(0).(kernel.UUID)
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, domain.OAuthProviderName, string) error); ok {
+		r1 = returnFunc(ctx, provider, providerUserID)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockOAuthAccountReader_GetUserIDByOAuthAccount_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'GetUserIDByOAuthAccount'
+type MockOAuthAccountReader_GetUserIDByOAuthAccount_Call struct {
+	*mock.Call
+}
+
+// GetUserIDByOAuthAccount is a helper method to define mock.On call
+//   - ctx context.Context
+//   - provider domain.OAuthProviderName
+//   - providerUserID string
+func (_e *MockOAuthAccountReader_Expecter) GetUserIDByOAuthAccount(ctx any, provider any, providerUserID any) *MockOAuthAccountReader_GetUserIDByOAuthAccount_Call {
+	return &MockOAuthAccountReader_GetUserIDByOAuthAccount_Call{Call: _e.mock.On("GetUserIDByOAuthAccount", ctx, provider, providerUserID)}
+}
+
+func (_c *MockOAuthAccountReader_GetUserIDByOAuthAccount_Call) Run(run func(ctx context.Context, provider domain.OAuthProviderName, providerUserID string)) *MockOAuthAccountReader_GetUserIDByOAuthAccount_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 domain.OAuthProviderName
+		if args[1] != nil {
+			arg1 = args[1].(domain.OAuthProviderName)
+		}
+		var arg2 string
+		if args[2] != nil {
+			arg2 = args[2].(string)
+		}
+		run(
+			arg0,
+			arg1,
+			arg2,
+		)
+	})
+	return _c
+}
+
+func (_c *MockOAuthAccountReader_GetUserIDByOAuthAccount_Call) Return(uUID kernel.UUID, err error) *MockOAuthAccountReader_GetUserIDByOAuthAccount_Call {
+	_c.Call.Return(uUID, err)
+	return _c
+}
+
+func (_c *MockOAuthAccountReader_GetUserIDByOAuthAccount_Call) RunAndReturn(run func(ctx context.Context, provider domain.OAuthProviderName, providerUserID string) (kernel.UUID, error)) *MockOAuthAccountReader_GetUserIDByOAuthAccount_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// NewMockOAuthAccountRepo creates a new instance of MockOAuthAccountRepo. It also registers a testing interface on the mock and a cleanup function to assert the mocks expectations.
+// The first argument is typically a *testing.T value.
+func NewMockOAuthAccountRepo(t interface {
+	mock.TestingT
+	Cleanup(func())
+}) *MockOAuthAccountRepo {
+	if helper, ok := t.(interface{ Helper() }); ok {
+		helper.Helper()
+	}
+
+	mock := &MockOAuthAccountRepo{}
+	mock.Mock.Test(t)
+
+	t.Cleanup(func() {
+		if helper, ok := t.(interface{ Helper() }); ok {
+			helper.Helper()
+		}
+		mock.AssertExpectations(t)
+	})
+
+	return mock
+}
+
+// MockOAuthAccountRepo is an autogenerated mock type for the OAuthAccountRepo type
+type MockOAuthAccountRepo struct {
+	mock.Mock
+}
+
+type MockOAuthAccountRepo_Expecter struct {
+	mock *mock.Mock
+}
+
+func (_m *MockOAuthAccountRepo) EXPECT() *MockOAuthAccountRepo_Expecter {
+	return &MockOAuthAccountRepo_Expecter{mock: &_m.Mock}
+}
+
+// CreateOAuthAccount provides a mock function for the type MockOAuthAccountRepo
+func (_mock *MockOAuthAccountRepo) CreateOAuthAccount(ctx context.Context, data CreateOAuthAccountData) error {
+	ret := _mock.Called(ctx, data)
+
+	if len(ret) == 0 {
+		panic("no return value specified for CreateOAuthAccount")
+	}
+
+	var r0 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, CreateOAuthAccountData) error); ok {
+		r0 = returnFunc(ctx, data)
+	} else {
+		r0 = ret.Error(0)
+	}
+	return r0
+}
+
+// MockOAuthAccountRepo_CreateOAuthAccount_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'CreateOAuthAccount'
+type MockOAuthAccountRepo_CreateOAuthAccount_Call struct {
+	*mock.Call
+}
+
+// CreateOAuthAccount is a helper method to define mock.On call
+//   - ctx context.Context
+//   - data CreateOAuthAccountData
+func (_e *MockOAuthAccountRepo_Expecter) CreateOAuthAccount(ctx any, data any) *MockOAuthAccountRepo_CreateOAuthAccount_Call {
+	return &MockOAuthAccountRepo_CreateOAuthAccount_Call{Call: _e.mock.On("CreateOAuthAccount", ctx, data)}
+}
+
+func (_c *MockOAuthAccountRepo_CreateOAuthAccount_Call) Run(run func(ctx context.Context, data CreateOAuthAccountData)) *MockOAuthAccountRepo_CreateOAuthAccount_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 CreateOAuthAccountData
+		if args[1] != nil {
+			arg1 = args[1].(CreateOAuthAccountData)
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *MockOAuthAccountRepo_CreateOAuthAccount_Call) Return(err error) *MockOAuthAccountRepo_CreateOAuthAccount_Call {
+	_c.Call.Return(err)
+	return _c
+}
+
+func (_c *MockOAuthAccountRepo_CreateOAuthAccount_Call) RunAndReturn(run func(ctx context.Context, data CreateOAuthAccountData) error) *MockOAuthAccountRepo_CreateOAuthAccount_Call {
 	_c.Call.Return(run)
 	return _c
 }
@@ -1688,6 +2194,173 @@ func (_c *MockVerificationCodeIssuer_Hash_Call) Return(s string) *MockVerificati
 }
 
 func (_c *MockVerificationCodeIssuer_Hash_Call) RunAndReturn(run func(raw string) string) *MockVerificationCodeIssuer_Hash_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// NewMockOAuthProvider creates a new instance of MockOAuthProvider. It also registers a testing interface on the mock and a cleanup function to assert the mocks expectations.
+// The first argument is typically a *testing.T value.
+func NewMockOAuthProvider(t interface {
+	mock.TestingT
+	Cleanup(func())
+}) *MockOAuthProvider {
+	if helper, ok := t.(interface{ Helper() }); ok {
+		helper.Helper()
+	}
+
+	mock := &MockOAuthProvider{}
+	mock.Mock.Test(t)
+
+	t.Cleanup(func() {
+		if helper, ok := t.(interface{ Helper() }); ok {
+			helper.Helper()
+		}
+		mock.AssertExpectations(t)
+	})
+
+	return mock
+}
+
+// MockOAuthProvider is an autogenerated mock type for the OAuthProvider type
+type MockOAuthProvider struct {
+	mock.Mock
+}
+
+type MockOAuthProvider_Expecter struct {
+	mock *mock.Mock
+}
+
+func (_m *MockOAuthProvider) EXPECT() *MockOAuthProvider_Expecter {
+	return &MockOAuthProvider_Expecter{mock: &_m.Mock}
+}
+
+// AuthURL provides a mock function for the type MockOAuthProvider
+func (_mock *MockOAuthProvider) AuthURL(state string, verifier string) string {
+	ret := _mock.Called(state, verifier)
+
+	if len(ret) == 0 {
+		panic("no return value specified for AuthURL")
+	}
+
+	var r0 string
+	if returnFunc, ok := ret.Get(0).(func(string, string) string); ok {
+		r0 = returnFunc(state, verifier)
+	} else {
+		r0 = ret.Get(0).(string)
+	}
+	return r0
+}
+
+// MockOAuthProvider_AuthURL_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'AuthURL'
+type MockOAuthProvider_AuthURL_Call struct {
+	*mock.Call
+}
+
+// AuthURL is a helper method to define mock.On call
+//   - state string
+//   - verifier string
+func (_e *MockOAuthProvider_Expecter) AuthURL(state any, verifier any) *MockOAuthProvider_AuthURL_Call {
+	return &MockOAuthProvider_AuthURL_Call{Call: _e.mock.On("AuthURL", state, verifier)}
+}
+
+func (_c *MockOAuthProvider_AuthURL_Call) Run(run func(state string, verifier string)) *MockOAuthProvider_AuthURL_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 string
+		if args[0] != nil {
+			arg0 = args[0].(string)
+		}
+		var arg1 string
+		if args[1] != nil {
+			arg1 = args[1].(string)
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *MockOAuthProvider_AuthURL_Call) Return(s string) *MockOAuthProvider_AuthURL_Call {
+	_c.Call.Return(s)
+	return _c
+}
+
+func (_c *MockOAuthProvider_AuthURL_Call) RunAndReturn(run func(state string, verifier string) string) *MockOAuthProvider_AuthURL_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// GetUser provides a mock function for the type MockOAuthProvider
+func (_mock *MockOAuthProvider) GetUser(ctx context.Context, code string, verifier string) (*OAuthUserProjection, error) {
+	ret := _mock.Called(ctx, code, verifier)
+
+	if len(ret) == 0 {
+		panic("no return value specified for GetUser")
+	}
+
+	var r0 *OAuthUserProjection
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, string, string) (*OAuthUserProjection, error)); ok {
+		return returnFunc(ctx, code, verifier)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, string, string) *OAuthUserProjection); ok {
+		r0 = returnFunc(ctx, code, verifier)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).(*OAuthUserProjection)
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, string, string) error); ok {
+		r1 = returnFunc(ctx, code, verifier)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockOAuthProvider_GetUser_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'GetUser'
+type MockOAuthProvider_GetUser_Call struct {
+	*mock.Call
+}
+
+// GetUser is a helper method to define mock.On call
+//   - ctx context.Context
+//   - code string
+//   - verifier string
+func (_e *MockOAuthProvider_Expecter) GetUser(ctx any, code any, verifier any) *MockOAuthProvider_GetUser_Call {
+	return &MockOAuthProvider_GetUser_Call{Call: _e.mock.On("GetUser", ctx, code, verifier)}
+}
+
+func (_c *MockOAuthProvider_GetUser_Call) Run(run func(ctx context.Context, code string, verifier string)) *MockOAuthProvider_GetUser_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 string
+		if args[1] != nil {
+			arg1 = args[1].(string)
+		}
+		var arg2 string
+		if args[2] != nil {
+			arg2 = args[2].(string)
+		}
+		run(
+			arg0,
+			arg1,
+			arg2,
+		)
+	})
+	return _c
+}
+
+func (_c *MockOAuthProvider_GetUser_Call) Return(oAuthUserProjection *OAuthUserProjection, err error) *MockOAuthProvider_GetUser_Call {
+	_c.Call.Return(oAuthUserProjection, err)
+	return _c
+}
+
+func (_c *MockOAuthProvider_GetUser_Call) RunAndReturn(run func(ctx context.Context, code string, verifier string) (*OAuthUserProjection, error)) *MockOAuthProvider_GetUser_Call {
 	_c.Call.Return(run)
 	return _c
 }

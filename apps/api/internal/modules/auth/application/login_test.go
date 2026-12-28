@@ -27,7 +27,7 @@ func TestLogin(t *testing.T) {
 
 	creds := &UserCredentialsProjection{
 		UserID:       userID,
-		PasswordHash: "hashed-password",
+		PasswordHash: new("hashed-password"),
 	}
 
 	accessToken := IssuedAccessToken{
@@ -38,8 +38,9 @@ func TestLogin(t *testing.T) {
 		ExpiresAt: kernel.NewTimestamp(time.Date(2026, 12, 20, 10, 0, 0, 0, time.UTC)),
 	}
 
-	createAuthSessionData := CreateAuthSessionData{
+	createAuthSessionData := CreateAuthSessionByPasswordHashData{
 		UserID:           userID,
+		PasswordHash:     "hashed-password",
 		RefreshTokenHash: "hashed-refresh-token",
 		ExpiresAt:        refreshToken.ExpiresAt,
 	}
@@ -56,7 +57,7 @@ func TestLogin(t *testing.T) {
 		accessIssuer.EXPECT().Generate(userID).Return(accessToken, nil)
 		refreshIssuer.EXPECT().Generate().Return(refreshToken)
 		refreshIssuer.EXPECT().Hash("refresh-token").Return("hashed-refresh-token")
-		authSessionRepo.EXPECT().CreateAuthSession(mock.Anything, createAuthSessionData).Return(nil)
+		authSessionRepo.EXPECT().CreateAuthSessionByPasswordHash(mock.Anything, createAuthSessionData).Return(nil)
 
 		output, err := NewLogin(userReader, authSessionRepo, hasher, accessIssuer, refreshIssuer).Execute(context.Background(), input)
 
@@ -80,7 +81,7 @@ func TestLogin(t *testing.T) {
 		accessIssuer.EXPECT().Generate(userID).Return(accessToken, nil)
 		refreshIssuer.EXPECT().Generate().Return(refreshToken)
 		refreshIssuer.EXPECT().Hash("refresh-token").Return("hashed-refresh-token")
-		authSessionRepo.EXPECT().CreateAuthSession(mock.Anything, createAuthSessionData).Return(nil)
+		authSessionRepo.EXPECT().CreateAuthSessionByPasswordHash(mock.Anything, createAuthSessionData).Return(nil)
 
 		_, err := NewLogin(userReader, authSessionRepo, hasher, accessIssuer, refreshIssuer).Execute(context.Background(), LoginInput{
 			Email:    email,
@@ -98,6 +99,22 @@ func TestLogin(t *testing.T) {
 		refreshIssuer := NewMockRefreshTokenIssuer(t)
 
 		userReader.EXPECT().GetUserCredentialsByEmail(mock.Anything, email).Return(nil, domain.ErrUserNotFound)
+		hasher.EXPECT().Hash("correct-horse-battery-staple").Return("hashed-password", nil)
+
+		output, err := NewLogin(userReader, authSessionRepo, hasher, accessIssuer, refreshIssuer).Execute(context.Background(), input)
+
+		assert.ErrorIs(t, err, ErrInvalidCredentials)
+		assert.Nil(t, output)
+	})
+
+	t.Run("should hash password and return invalid credentials when user has no password", func(t *testing.T) {
+		userReader := NewMockUserReader(t)
+		authSessionRepo := NewMockAuthSessionRepo(t)
+		hasher := NewMockPasswordHasher(t)
+		accessIssuer := NewMockAccessTokenIssuer(t)
+		refreshIssuer := NewMockRefreshTokenIssuer(t)
+
+		userReader.EXPECT().GetUserCredentialsByEmail(mock.Anything, email).Return(&UserCredentialsProjection{UserID: userID}, nil)
 		hasher.EXPECT().Hash("correct-horse-battery-staple").Return("hashed-password", nil)
 
 		output, err := NewLogin(userReader, authSessionRepo, hasher, accessIssuer, refreshIssuer).Execute(context.Background(), input)
@@ -157,6 +174,26 @@ func TestLogin(t *testing.T) {
 		assert.Nil(t, output)
 	})
 
+	t.Run("should return invalid credentials when password changed after it was compared", func(t *testing.T) {
+		userReader := NewMockUserReader(t)
+		authSessionRepo := NewMockAuthSessionRepo(t)
+		hasher := NewMockPasswordHasher(t)
+		accessIssuer := NewMockAccessTokenIssuer(t)
+		refreshIssuer := NewMockRefreshTokenIssuer(t)
+
+		userReader.EXPECT().GetUserCredentialsByEmail(mock.Anything, email).Return(creds, nil)
+		hasher.EXPECT().Compare("correct-horse-battery-staple", "hashed-password").Return(nil)
+		accessIssuer.EXPECT().Generate(userID).Return(accessToken, nil)
+		refreshIssuer.EXPECT().Generate().Return(refreshToken)
+		refreshIssuer.EXPECT().Hash("refresh-token").Return("hashed-refresh-token")
+		authSessionRepo.EXPECT().CreateAuthSessionByPasswordHash(mock.Anything, createAuthSessionData).Return(domain.ErrUserNotFound)
+
+		output, err := NewLogin(userReader, authSessionRepo, hasher, accessIssuer, refreshIssuer).Execute(context.Background(), input)
+
+		assert.ErrorIs(t, err, ErrInvalidCredentials)
+		assert.Nil(t, output)
+	})
+
 	t.Run("should return auth session repo error", func(t *testing.T) {
 		repoErr := errors.New("repo failed")
 		userReader := NewMockUserReader(t)
@@ -170,7 +207,7 @@ func TestLogin(t *testing.T) {
 		accessIssuer.EXPECT().Generate(userID).Return(accessToken, nil)
 		refreshIssuer.EXPECT().Generate().Return(refreshToken)
 		refreshIssuer.EXPECT().Hash("refresh-token").Return("hashed-refresh-token")
-		authSessionRepo.EXPECT().CreateAuthSession(mock.Anything, createAuthSessionData).Return(repoErr)
+		authSessionRepo.EXPECT().CreateAuthSessionByPasswordHash(mock.Anything, createAuthSessionData).Return(repoErr)
 
 		output, err := NewLogin(userReader, authSessionRepo, hasher, accessIssuer, refreshIssuer).Execute(context.Background(), input)
 

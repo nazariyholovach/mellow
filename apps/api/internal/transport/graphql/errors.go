@@ -29,6 +29,9 @@ const (
 	codeEmailVerificationNotFound = "EMAIL_VERIFICATION_NOT_FOUND"
 	codeEmailAlreadyVerified      = "EMAIL_ALREADY_VERIFIED"
 	codeResendCooldownActive      = "RESEND_COOLDOWN_ACTIVE"
+	codeUnknownOAuthProvider      = "UNKNOWN_OAUTH_PROVIDER"
+	codeOAuthEmailNotVerified     = "OAUTH_EMAIL_NOT_VERIFIED"
+	codeInvalidOAuthState         = "INVALID_OAUTH_STATE"
 )
 
 var clientErrors = []struct {
@@ -52,6 +55,9 @@ var clientErrors = []struct {
 	{authdomain.ErrEmailVerificationNotFound, "no pending email verification", codeEmailVerificationNotFound},
 	{authdomain.ErrEmailAlreadyVerified, "email is already verified", codeEmailAlreadyVerified},
 	{authdomain.ErrEmailVerificationResendCooldownActive, "verification email was sent recently, try again later", codeResendCooldownActive},
+	{authapp.ErrUnknownOAuthProvider, "oauth provider is not supported", codeUnknownOAuthProvider},
+	{authapp.ErrOAuthEmailNotVerified, "email is not verified by the oauth provider", codeOAuthEmailNotVerified},
+	{authapp.ErrInvalidOAuthState, "oauth login is invalid or expired", codeInvalidOAuthState},
 }
 
 func PresentError(ctx context.Context, err error) *gqlerror.Error {

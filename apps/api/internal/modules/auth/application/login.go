@@ -53,7 +53,13 @@ func (l *Login) Execute(ctx context.Context, input LoginInput) (*LoginOutput, er
 		return nil, fmt.Errorf("get user credentials by email: %w", err)
 	}
 
-	if err := l.hasher.Compare(password, creds.PasswordHash); err != nil {
+	if creds.PasswordHash == nil {
+		// Hashing takes as long as comparing, so an account without a password answers as slowly as a wrong password.
+		_, _ = l.hasher.Hash(password)
+		return nil, ErrInvalidCredentials
+	}
+
+	if err := l.hasher.Compare(password, *creds.PasswordHash); err != nil {
 		return nil, ErrInvalidCredentials
 	}
 
@@ -64,12 +70,18 @@ func (l *Login) Execute(ctx context.Context, input LoginInput) (*LoginOutput, er
 
 	refreshToken := l.refreshIssuer.Generate()
 
-	if err := l.authSessionRepo.CreateAuthSession(ctx, CreateAuthSessionData{
+	// The password may have been cleared since it was compared, so the session is created only if it is still the same.
+	err = l.authSessionRepo.CreateAuthSessionByPasswordHash(ctx, CreateAuthSessionByPasswordHashData{
 		UserID:           creds.UserID,
+		PasswordHash:     *creds.PasswordHash,
 		RefreshTokenHash: l.refreshIssuer.Hash(refreshToken.Value),
 		ExpiresAt:        refreshToken.ExpiresAt,
-	}); err != nil {
-		return nil, fmt.Errorf("create auth session: %w", err)
+	})
+	if errors.Is(err, domain.ErrUserNotFound) {
+		return nil, ErrInvalidCredentials
+	}
+	if err != nil {
+		return nil, fmt.Errorf("create auth session by password hash: %w", err)
 	}
 
 	return &LoginOutput{

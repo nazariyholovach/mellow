@@ -13,6 +13,7 @@ import (
 
 	"github.com/99designs/gqlgen/graphql"
 	"github.com/99designs/gqlgen/graphql/introspection"
+	"github.com/nazariyholovach/mellow/apps/api/internal/modules/auth/domain"
 	"github.com/nazariyholovach/mellow/apps/api/internal/shared/kernel"
 	"github.com/nazariyholovach/mellow/apps/api/internal/transport/graphql/scalars"
 	gqlparser "github.com/vektah/gqlparser/v2"
@@ -38,6 +39,10 @@ type DirectiveRoot struct {
 }
 
 type ComplexityRoot struct {
+	CreateOAuthUrlPayload struct {
+		URL func(childComplexity int) int
+	}
+
 	EmailVerification struct {
 		Email        func(childComplexity int) int
 		NextResendAt func(childComplexity int) int
@@ -47,8 +52,14 @@ type ComplexityRoot struct {
 		AccessToken func(childComplexity int) int
 	}
 
+	LoginWithOAuthPayload struct {
+		AccessToken func(childComplexity int) int
+	}
+
 	Mutation struct {
+		CreateOAuthURL          func(childComplexity int, input CreateOAuthURLInput) int
 		Login                   func(childComplexity int, input LoginInput) int
+		LoginWithOAuth          func(childComplexity int, input LoginWithOAuthInput) int
 		Logout                  func(childComplexity int) int
 		Refresh                 func(childComplexity int) int
 		Register                func(childComplexity int, input RegisterInput) int
@@ -85,6 +96,8 @@ type ComplexityRoot struct {
 type MutationResolver interface {
 	Register(ctx context.Context, input RegisterInput) (*RegisterPayload, error)
 	Login(ctx context.Context, input LoginInput) (*LoginPayload, error)
+	CreateOAuthURL(ctx context.Context, input CreateOAuthURLInput) (*CreateOAuthURLPayload, error)
+	LoginWithOAuth(ctx context.Context, input LoginWithOAuthInput) (*LoginWithOAuthPayload, error)
 	Refresh(ctx context.Context) (*RefreshPayload, error)
 	Logout(ctx context.Context) (bool, error)
 	VerifyEmail(ctx context.Context, input VerifyEmailInput) (bool, error)
@@ -113,6 +126,13 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 	_ = ec
 	switch typeName + "." + field {
 
+	case "CreateOAuthUrlPayload.url":
+		if e.ComplexityRoot.CreateOAuthUrlPayload.URL == nil {
+			break
+		}
+
+		return e.ComplexityRoot.CreateOAuthUrlPayload.URL(childComplexity), true
+
 	case "EmailVerification.email":
 		if e.ComplexityRoot.EmailVerification.Email == nil {
 			break
@@ -133,6 +153,24 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.LoginPayload.AccessToken(childComplexity), true
 
+	case "LoginWithOAuthPayload.accessToken":
+		if e.ComplexityRoot.LoginWithOAuthPayload.AccessToken == nil {
+			break
+		}
+
+		return e.ComplexityRoot.LoginWithOAuthPayload.AccessToken(childComplexity), true
+
+	case "Mutation.createOAuthUrl":
+		if e.ComplexityRoot.Mutation.CreateOAuthURL == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_createOAuthUrl_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.CreateOAuthURL(childComplexity, args["input"].(CreateOAuthURLInput)), true
 	case "Mutation.login":
 		if e.ComplexityRoot.Mutation.Login == nil {
 			break
@@ -144,6 +182,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Mutation.Login(childComplexity, args["input"].(LoginInput)), true
+	case "Mutation.loginWithOAuth":
+		if e.ComplexityRoot.Mutation.LoginWithOAuth == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_loginWithOAuth_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.LoginWithOAuth(childComplexity, args["input"].(LoginWithOAuthInput)), true
 	case "Mutation.logout":
 		if e.ComplexityRoot.Mutation.Logout == nil {
 			break
@@ -253,7 +302,9 @@ func (e *executableSchema) Exec(ctx context.Context) graphql.ResponseHandler {
 	ec := newExecutionContext(opCtx, e, make(chan graphql.DeferredResult))
 	inputUnmarshalers := func() *graphql.InputUnmarshalerIndex {
 		return graphql.NewInputUnmarshalerIndex(
+			graphql.NewInputUnmarshaler("CreateOAuthUrlInput", ec.unmarshalInputCreateOAuthUrlInput),
 			graphql.NewInputUnmarshaler("LoginInput", ec.unmarshalInputLoginInput),
+			graphql.NewInputUnmarshaler("LoginWithOAuthInput", ec.unmarshalInputLoginWithOAuthInput),
 			graphql.NewInputUnmarshaler("RegisterInput", ec.unmarshalInputRegisterInput),
 			graphql.NewInputUnmarshaler("VerifyEmailInput", ec.unmarshalInputVerifyEmailInput),
 		)
@@ -358,6 +409,28 @@ type LoginPayload {
 	accessToken: String!
 }
 
+enum OAuthProvider {
+	GOOGLE
+}
+
+input CreateOAuthUrlInput {
+	provider: OAuthProvider!
+}
+
+type CreateOAuthUrlPayload {
+	url: URL!
+}
+
+input LoginWithOAuthInput {
+	provider: OAuthProvider!
+	code: String!
+	state: String!
+}
+
+type LoginWithOAuthPayload {
+	accessToken: String!
+}
+
 type RefreshPayload {
 	accessToken: String!
 }
@@ -379,6 +452,8 @@ extend type Query {
 extend type Mutation {
 	register(input: RegisterInput!): RegisterPayload!
 	login(input: LoginInput!): LoginPayload!
+	createOAuthUrl(input: CreateOAuthUrlInput!): CreateOAuthUrlPayload!
+	loginWithOAuth(input: LoginWithOAuthInput!): LoginWithOAuthPayload!
 	refresh: RefreshPayload!
 	logout: Boolean!
 	verifyEmail(input: VerifyEmailInput!): Boolean! @auth
@@ -388,8 +463,6 @@ extend type Mutation {
 	{Name: "../schema/schema.graphqls", Input: `scalar UUID
 scalar Email
 scalar Timestamp
-# TODO: remove this ignore once a field uses URL
-# eslint-disable-next-line @graphql-eslint/no-unreachable-types
 scalar URL
 
 directive @auth on FIELD_DEFINITION
@@ -403,6 +476,14 @@ var parsedSchema = gqlparser.MustLoadSchema(sources...)
 // childFields_* functions provide shared child field context lookups.
 // Each function is generated once per unique object type, deduplicating the
 // switch statements that were previously inlined in every fieldContext_* function.
+
+func (ec *executionContext) childFields_CreateOAuthUrlPayload(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "url":
+		return ec.fieldContext_CreateOAuthUrlPayload_url(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type CreateOAuthUrlPayload", field.Name)
+}
 
 func (ec *executionContext) childFields_EmailVerification(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 	switch field.Name {
@@ -420,6 +501,14 @@ func (ec *executionContext) childFields_LoginPayload(ctx context.Context, field 
 		return ec.fieldContext_LoginPayload_accessToken(ctx, field)
 	}
 	return nil, fmt.Errorf("no field named %q was found under type LoginPayload", field.Name)
+}
+
+func (ec *executionContext) childFields_LoginWithOAuthPayload(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "accessToken":
+		return ec.fieldContext_LoginWithOAuthPayload_accessToken(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type LoginWithOAuthPayload", field.Name)
 }
 
 func (ec *executionContext) childFields_RefreshPayload(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
@@ -570,6 +659,34 @@ func (ec *executionContext) childFields___Type(ctx context.Context, field graphq
 
 // region    ***************************** args.gotpl *****************************
 
+func (ec *executionContext) field_Mutation_createOAuthUrl_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "input",
+		func(ctx context.Context, v any) (CreateOAuthURLInput, error) {
+			return ec.unmarshalNCreateOAuthUrlInput2githubᚗcomᚋnazariyholovachᚋmellowᚋappsᚋapiᚋinternalᚋtransportᚋgraphqlᚋgeneratedᚐCreateOAuthURLInput(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["input"] = arg0
+	return args, nil
+}
+
+func (ec *executionContext) field_Mutation_loginWithOAuth_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "input",
+		func(ctx context.Context, v any) (LoginWithOAuthInput, error) {
+			return ec.unmarshalNLoginWithOAuthInput2githubᚗcomᚋnazariyholovachᚋmellowᚋappsᚋapiᚋinternalᚋtransportᚋgraphqlᚋgeneratedᚐLoginWithOAuthInput(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["input"] = arg0
+	return args, nil
+}
+
 func (ec *executionContext) field_Mutation_login_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
@@ -700,6 +817,29 @@ func (ec *executionContext) field___Type_inputFields_args(ctx context.Context, r
 
 // region    **************************** field.gotpl *****************************
 
+func (ec *executionContext) _CreateOAuthUrlPayload_url(ctx context.Context, field graphql.CollectedField, obj *CreateOAuthURLPayload) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_CreateOAuthUrlPayload_url(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.URL, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v kernel.URL) graphql.Marshaler {
+			return ec.marshalNURL2githubᚗcomᚋnazariyholovachᚋmellowᚋappsᚋapiᚋinternalᚋsharedᚋkernelᚐURL(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_CreateOAuthUrlPayload_url(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("CreateOAuthUrlPayload", field, false, false, "URL")
+}
+
 func (ec *executionContext) _EmailVerification_email(ctx context.Context, field graphql.CollectedField, obj *EmailVerification) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -767,6 +907,29 @@ func (ec *executionContext) _LoginPayload_accessToken(ctx context.Context, field
 }
 func (ec *executionContext) fieldContext_LoginPayload_accessToken(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	return graphql.NewScalarFieldContext("LoginPayload", field, false, false, "String")
+}
+
+func (ec *executionContext) _LoginWithOAuthPayload_accessToken(ctx context.Context, field graphql.CollectedField, obj *LoginWithOAuthPayload) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_LoginWithOAuthPayload_accessToken(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.AccessToken, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_LoginWithOAuthPayload_accessToken(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("LoginWithOAuthPayload", field, false, false, "String")
 }
 
 func (ec *executionContext) _Mutation_register(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
@@ -851,6 +1014,94 @@ func (ec *executionContext) fieldContext_Mutation_login(ctx context.Context, fie
 	}()
 	ctx = graphql.WithFieldContext(ctx, fc)
 	if fc.Args, err = ec.field_Mutation_login_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_createOAuthUrl(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_createOAuthUrl(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().CreateOAuthURL(ctx, fc.Args["input"].(CreateOAuthURLInput))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *CreateOAuthURLPayload) graphql.Marshaler {
+			return ec.marshalNCreateOAuthUrlPayload2ᚖgithubᚗcomᚋnazariyholovachᚋmellowᚋappsᚋapiᚋinternalᚋtransportᚋgraphqlᚋgeneratedᚐCreateOAuthURLPayload(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Mutation_createOAuthUrl(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_CreateOAuthUrlPayload(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_createOAuthUrl_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_loginWithOAuth(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_loginWithOAuth(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().LoginWithOAuth(ctx, fc.Args["input"].(LoginWithOAuthInput))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *LoginWithOAuthPayload) graphql.Marshaler {
+			return ec.marshalNLoginWithOAuthPayload2ᚖgithubᚗcomᚋnazariyholovachᚋmellowᚋappsᚋapiᚋinternalᚋtransportᚋgraphqlᚋgeneratedᚐLoginWithOAuthPayload(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Mutation_loginWithOAuth(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_LoginWithOAuthPayload(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_loginWithOAuth_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
 		ec.Error(ctx, err)
 		return fc, err
 	}
@@ -2414,6 +2665,48 @@ func (ec *executionContext) fieldContext___Type_isOneOf(_ context.Context, field
 
 // region    **************************** input.gotpl *****************************
 
+func (ec *executionContext) unmarshalInputCreateOAuthUrlInput(ctx context.Context, obj any) (CreateOAuthURLInput, error) {
+	var it CreateOAuthURLInput
+	if obj == nil {
+		return it, nil
+	}
+
+	asMap := map[string]any{}
+	for k, v := range obj.(map[string]any) {
+		asMap[k] = v
+	}
+
+	fieldsInOrder := [...]string{"provider"}
+	for _, k := range fieldsInOrder {
+		v, ok := asMap[k]
+		if !ok {
+			continue
+		}
+		switch k {
+		case "provider":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("provider"))
+			data, err := ec.unmarshalNOAuthProvider2githubᚗcomᚋnazariyholovachᚋmellowᚋappsᚋapiᚋinternalᚋmodulesᚋauthᚋdomainᚐOAuthProviderName(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Provider = data
+		}
+	}
+	return it, nil
+}
+
+// UnmarshalCreateOAuthUrlInput unmarshals raw into the CreateOAuthUrlInput input type, using the
+// unmarshaler bound to ctx's request. Call it from a resolver to decode an input
+// object that was not passed as a field argument.
+//
+// ctx must come from a gqlgen request; outside one there is no unmarshaler to use
+// and the returned error says so.
+func UnmarshalCreateOAuthUrlInput(ctx context.Context, raw any) (CreateOAuthURLInput, error) {
+	var out CreateOAuthURLInput
+	err := graphql.UnmarshalNamedInputFromContext(ctx, "CreateOAuthUrlInput", raw, &out)
+	return out, err
+}
+
 func (ec *executionContext) unmarshalInputLoginInput(ctx context.Context, obj any) (LoginInput, error) {
 	var it LoginInput
 	if obj == nil {
@@ -2460,6 +2753,62 @@ func (ec *executionContext) unmarshalInputLoginInput(ctx context.Context, obj an
 func UnmarshalLoginInput(ctx context.Context, raw any) (LoginInput, error) {
 	var out LoginInput
 	err := graphql.UnmarshalNamedInputFromContext(ctx, "LoginInput", raw, &out)
+	return out, err
+}
+
+func (ec *executionContext) unmarshalInputLoginWithOAuthInput(ctx context.Context, obj any) (LoginWithOAuthInput, error) {
+	var it LoginWithOAuthInput
+	if obj == nil {
+		return it, nil
+	}
+
+	asMap := map[string]any{}
+	for k, v := range obj.(map[string]any) {
+		asMap[k] = v
+	}
+
+	fieldsInOrder := [...]string{"provider", "code", "state"}
+	for _, k := range fieldsInOrder {
+		v, ok := asMap[k]
+		if !ok {
+			continue
+		}
+		switch k {
+		case "provider":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("provider"))
+			data, err := ec.unmarshalNOAuthProvider2githubᚗcomᚋnazariyholovachᚋmellowᚋappsᚋapiᚋinternalᚋmodulesᚋauthᚋdomainᚐOAuthProviderName(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Provider = data
+		case "code":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("code"))
+			data, err := ec.unmarshalNString2string(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Code = data
+		case "state":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("state"))
+			data, err := ec.unmarshalNString2string(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.State = data
+		}
+	}
+	return it, nil
+}
+
+// UnmarshalLoginWithOAuthInput unmarshals raw into the LoginWithOAuthInput input type, using the
+// unmarshaler bound to ctx's request. Call it from a resolver to decode an input
+// object that was not passed as a field argument.
+//
+// ctx must come from a gqlgen request; outside one there is no unmarshaler to use
+// and the returned error says so.
+func UnmarshalLoginWithOAuthInput(ctx context.Context, raw any) (LoginWithOAuthInput, error) {
+	var out LoginWithOAuthInput
+	err := graphql.UnmarshalNamedInputFromContext(ctx, "LoginWithOAuthInput", raw, &out)
 	return out, err
 }
 
@@ -2562,6 +2911,39 @@ func UnmarshalVerifyEmailInput(ctx context.Context, raw any) (VerifyEmailInput, 
 
 // region    **************************** object.gotpl ****************************
 
+var createOAuthUrlPayloadImplementors = []string{"CreateOAuthUrlPayload"}
+
+func (ec *executionContext) _CreateOAuthUrlPayload(ctx context.Context, sel ast.SelectionSet, obj *CreateOAuthURLPayload) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, createOAuthUrlPayloadImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := graphql.NewDeferredGroup(ctx)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("CreateOAuthUrlPayload")
+		case "url":
+			out.Values[i] = ec._CreateOAuthUrlPayload_url(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
+
+	return out
+}
+
 var emailVerificationImplementors = []string{"EmailVerification"}
 
 func (ec *executionContext) _EmailVerification(ctx context.Context, sel ast.SelectionSet, obj *EmailVerification) graphql.Marshaler {
@@ -2633,6 +3015,39 @@ func (ec *executionContext) _LoginPayload(ctx context.Context, sel ast.Selection
 	return out
 }
 
+var loginWithOAuthPayloadImplementors = []string{"LoginWithOAuthPayload"}
+
+func (ec *executionContext) _LoginWithOAuthPayload(ctx context.Context, sel ast.SelectionSet, obj *LoginWithOAuthPayload) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, loginWithOAuthPayloadImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := graphql.NewDeferredGroup(ctx)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("LoginWithOAuthPayload")
+		case "accessToken":
+			out.Values[i] = ec._LoginWithOAuthPayload_accessToken(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
+
+	return out
+}
+
 var mutationImplementors = []string{"Mutation"}
 
 func (ec *executionContext) _Mutation(ctx context.Context, sel ast.SelectionSet) graphql.Marshaler {
@@ -2662,6 +3077,20 @@ func (ec *executionContext) _Mutation(ctx context.Context, sel ast.SelectionSet)
 		case "login":
 			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
 				return ec._Mutation_login(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "createOAuthUrl":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_createOAuthUrl(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "loginWithOAuth":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_loginWithOAuth(ctx, field)
 			})
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
@@ -3268,6 +3697,19 @@ func (ec *executionContext) marshalNBoolean2bool(ctx context.Context, sel ast.Se
 	return res
 }
 
+func (ec *executionContext) unmarshalNCreateOAuthUrlInput2githubᚗcomᚋnazariyholovachᚋmellowᚋappsᚋapiᚋinternalᚋtransportᚋgraphqlᚋgeneratedᚐCreateOAuthURLInput(ctx context.Context, v any) (CreateOAuthURLInput, error) {
+	res, err := ec.unmarshalInputCreateOAuthUrlInput(ctx, v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalNCreateOAuthUrlPayload2ᚖgithubᚗcomᚋnazariyholovachᚋmellowᚋappsᚋapiᚋinternalᚋtransportᚋgraphqlᚋgeneratedᚐCreateOAuthURLPayload(ctx context.Context, sel ast.SelectionSet, v *CreateOAuthURLPayload) graphql.Marshaler {
+	if v == nil {
+		graphql.AddInvalidNullError(ctx, "CreateOAuthUrlPayload!")
+		return graphql.Null
+	}
+	return ec._CreateOAuthUrlPayload(ctx, sel, v)
+}
+
 func (ec *executionContext) unmarshalNEmail2githubᚗcomᚋnazariyholovachᚋmellowᚋappsᚋapiᚋinternalᚋsharedᚋkernelᚐEmail(ctx context.Context, v any) (kernel.Email, error) {
 	res, err := scalars.UnmarshalEmail(v)
 	return res, graphql.ErrorOnPath(ctx, err)
@@ -3302,6 +3744,43 @@ func (ec *executionContext) marshalNLoginPayload2ᚖgithubᚗcomᚋnazariyholova
 	}
 	return ec._LoginPayload(ctx, sel, v)
 }
+
+func (ec *executionContext) unmarshalNLoginWithOAuthInput2githubᚗcomᚋnazariyholovachᚋmellowᚋappsᚋapiᚋinternalᚋtransportᚋgraphqlᚋgeneratedᚐLoginWithOAuthInput(ctx context.Context, v any) (LoginWithOAuthInput, error) {
+	res, err := ec.unmarshalInputLoginWithOAuthInput(ctx, v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalNLoginWithOAuthPayload2ᚖgithubᚗcomᚋnazariyholovachᚋmellowᚋappsᚋapiᚋinternalᚋtransportᚋgraphqlᚋgeneratedᚐLoginWithOAuthPayload(ctx context.Context, sel ast.SelectionSet, v *LoginWithOAuthPayload) graphql.Marshaler {
+	if v == nil {
+		graphql.AddInvalidNullError(ctx, "LoginWithOAuthPayload!")
+		return graphql.Null
+	}
+	return ec._LoginWithOAuthPayload(ctx, sel, v)
+}
+
+func (ec *executionContext) unmarshalNOAuthProvider2githubᚗcomᚋnazariyholovachᚋmellowᚋappsᚋapiᚋinternalᚋmodulesᚋauthᚋdomainᚐOAuthProviderName(ctx context.Context, v any) (domain.OAuthProviderName, error) {
+	tmp, err := graphql.UnmarshalString(v)
+	res := unmarshalNOAuthProvider2githubᚗcomᚋnazariyholovachᚋmellowᚋappsᚋapiᚋinternalᚋmodulesᚋauthᚋdomainᚐOAuthProviderName[tmp]
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalNOAuthProvider2githubᚗcomᚋnazariyholovachᚋmellowᚋappsᚋapiᚋinternalᚋmodulesᚋauthᚋdomainᚐOAuthProviderName(ctx context.Context, sel ast.SelectionSet, v domain.OAuthProviderName) graphql.Marshaler {
+	_ = sel
+	res := graphql.MarshalString(marshalNOAuthProvider2githubᚗcomᚋnazariyholovachᚋmellowᚋappsᚋapiᚋinternalᚋmodulesᚋauthᚋdomainᚐOAuthProviderName[v])
+	if res == graphql.Null {
+		graphql.AddInvalidNullFromMarshaler(ctx, "OAuthProvider!")
+	}
+	return res
+}
+
+var (
+	unmarshalNOAuthProvider2githubᚗcomᚋnazariyholovachᚋmellowᚋappsᚋapiᚋinternalᚋmodulesᚋauthᚋdomainᚐOAuthProviderName = map[string]domain.OAuthProviderName{
+		"GOOGLE": domain.OAuthProviderGoogle,
+	}
+	marshalNOAuthProvider2githubᚗcomᚋnazariyholovachᚋmellowᚋappsᚋapiᚋinternalᚋmodulesᚋauthᚋdomainᚐOAuthProviderName = map[domain.OAuthProviderName]string{
+		domain.OAuthProviderGoogle: "GOOGLE",
+	}
+)
 
 func (ec *executionContext) marshalNRefreshPayload2ᚖgithubᚗcomᚋnazariyholovachᚋmellowᚋappsᚋapiᚋinternalᚋtransportᚋgraphqlᚋgeneratedᚐRefreshPayload(ctx context.Context, sel ast.SelectionSet, v *RefreshPayload) graphql.Marshaler {
 	if v == nil {
@@ -3348,6 +3827,20 @@ func (ec *executionContext) marshalNTimestamp2githubᚗcomᚋnazariyholovachᚋm
 	res := scalars.MarshalTimestamp(v)
 	if res == graphql.Null {
 		graphql.AddInvalidNullFromMarshaler(ctx, "Timestamp!")
+	}
+	return res
+}
+
+func (ec *executionContext) unmarshalNURL2githubᚗcomᚋnazariyholovachᚋmellowᚋappsᚋapiᚋinternalᚋsharedᚋkernelᚐURL(ctx context.Context, v any) (kernel.URL, error) {
+	res, err := scalars.UnmarshalURL(v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalNURL2githubᚗcomᚋnazariyholovachᚋmellowᚋappsᚋapiᚋinternalᚋsharedᚋkernelᚐURL(ctx context.Context, sel ast.SelectionSet, v kernel.URL) graphql.Marshaler {
+	_ = sel
+	res := scalars.MarshalURL(v)
+	if res == graphql.Null {
+		graphql.AddInvalidNullFromMarshaler(ctx, "URL!")
 	}
 	return res
 }

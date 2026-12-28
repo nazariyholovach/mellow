@@ -13,17 +13,20 @@ type Transactor interface {
 
 type UserReader interface {
 	GetUser(ctx context.Context, id kernel.UUID) (*domain.User, error)
+	GetUserByEmail(ctx context.Context, email kernel.Email) (*domain.User, error)
 	GetUserCredentialsByEmail(ctx context.Context, email kernel.Email) (*UserCredentialsProjection, error)
 }
 
 type UserCredentialsProjection struct {
 	UserID       kernel.UUID
-	PasswordHash string
+	PasswordHash *string
 }
 
 type UserRepo interface {
 	CreateUser(ctx context.Context, data CreateUserData) (kernel.UUID, error)
+	CreateVerifiedUser(ctx context.Context, email kernel.Email) (kernel.UUID, error)
 	VerifyUserEmail(ctx context.Context, id kernel.UUID) error
+	VerifyUserEmailAndClearPassword(ctx context.Context, id kernel.UUID) error
 }
 
 type CreateUserData struct {
@@ -67,12 +70,21 @@ type AuthSessionProjection struct {
 
 type AuthSessionRepo interface {
 	CreateAuthSession(ctx context.Context, data CreateAuthSessionData) error
+	CreateAuthSessionByPasswordHash(ctx context.Context, data CreateAuthSessionByPasswordHashData) error
 	UpdateAuthSessionRefreshToken(ctx context.Context, data UpdateAuthSessionRefreshTokenData) error
 	RevokeAuthSessionByRefreshTokenHash(ctx context.Context, data RevokeAuthSessionByRefreshTokenHashData) error
+	RevokeAuthSessionsByUserID(ctx context.Context, userID kernel.UUID) error
 }
 
 type CreateAuthSessionData struct {
 	UserID           kernel.UUID
+	RefreshTokenHash string
+	ExpiresAt        kernel.Timestamp
+}
+
+type CreateAuthSessionByPasswordHashData struct {
+	UserID           kernel.UUID
+	PasswordHash     string
 	RefreshTokenHash string
 	ExpiresAt        kernel.Timestamp
 }
@@ -86,6 +98,20 @@ type UpdateAuthSessionRefreshTokenData struct {
 
 type RevokeAuthSessionByRefreshTokenHashData struct {
 	RefreshTokenHash string
+}
+
+type OAuthAccountReader interface {
+	GetUserIDByOAuthAccount(ctx context.Context, provider domain.OAuthProviderName, providerUserID string) (kernel.UUID, error)
+}
+
+type OAuthAccountRepo interface {
+	CreateOAuthAccount(ctx context.Context, data CreateOAuthAccountData) error
+}
+
+type CreateOAuthAccountData struct {
+	UserID         kernel.UUID
+	Provider       domain.OAuthProviderName
+	ProviderUserID string
 }
 
 type PasswordHasher interface {
@@ -120,6 +146,17 @@ type VerificationCodeIssuer interface {
 type IssuedVerificationCode struct {
 	Value     string
 	ExpiresAt kernel.Timestamp
+}
+
+type OAuthProvider interface {
+	GetUser(ctx context.Context, code, verifier string) (*OAuthUserProjection, error)
+	AuthURL(state, verifier string) string
+}
+
+type OAuthUserProjection struct {
+	ProviderUserID string
+	Email          kernel.Email
+	EmailVerified  bool
 }
 
 type Emailer interface {

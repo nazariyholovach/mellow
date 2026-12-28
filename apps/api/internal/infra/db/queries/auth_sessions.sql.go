@@ -30,6 +30,42 @@ func (q *Queries) CreateAuthSession(ctx context.Context, arg CreateAuthSessionPa
 	return err
 }
 
+const createAuthSessionByPasswordHash = `-- name: CreateAuthSessionByPasswordHash :execrows
+INSERT INTO
+	auth_sessions (user_id, refresh_token_hash, expires_at)
+SELECT
+	u.id,
+	$2,
+	$3
+FROM
+	users u
+WHERE
+	u.id = $1
+	AND u.password_hash = $4
+	AND u.deleted_at IS NULL
+FOR SHARE
+`
+
+type CreateAuthSessionByPasswordHashParams struct {
+	ID               uuid.UUID `json:"id"`
+	RefreshTokenHash []byte    `json:"refresh_token_hash"`
+	ExpiresAt        time.Time `json:"expires_at"`
+	PasswordHash     *string   `json:"password_hash"`
+}
+
+func (q *Queries) CreateAuthSessionByPasswordHash(ctx context.Context, arg CreateAuthSessionByPasswordHashParams) (int64, error) {
+	result, err := q.db.Exec(ctx, createAuthSessionByPasswordHash,
+		arg.ID,
+		arg.RefreshTokenHash,
+		arg.ExpiresAt,
+		arg.PasswordHash,
+	)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
 const getAuthSessionByRefreshTokenHash = `-- name: GetAuthSessionByRefreshTokenHash :one
 SELECT
 	id,
@@ -65,6 +101,20 @@ WHERE
 
 func (q *Queries) RevokeAuthSessionByRefreshTokenHash(ctx context.Context, refreshTokenHash []byte) error {
 	_, err := q.db.Exec(ctx, revokeAuthSessionByRefreshTokenHash, refreshTokenHash)
+	return err
+}
+
+const revokeAuthSessionsByUserID = `-- name: RevokeAuthSessionsByUserID :exec
+UPDATE auth_sessions
+SET
+	revoked_at = NOW()
+WHERE
+	user_id = $1
+	AND revoked_at IS NULL
+`
+
+func (q *Queries) RevokeAuthSessionsByUserID(ctx context.Context, userID uuid.UUID) error {
+	_, err := q.db.Exec(ctx, revokeAuthSessionsByUserID, userID)
 	return err
 }
 

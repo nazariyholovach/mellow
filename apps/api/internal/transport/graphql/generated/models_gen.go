@@ -3,8 +3,17 @@
 package generated
 
 import (
+	"github.com/nazariyholovach/mellow/apps/api/internal/modules/auth/domain"
 	"github.com/nazariyholovach/mellow/apps/api/internal/shared/kernel"
 )
+
+type CreateOAuthURLInput struct {
+	Provider domain.OAuthProviderName `json:"provider"`
+}
+
+type CreateOAuthURLPayload struct {
+	URL kernel.URL `json:"url"`
+}
 
 type EmailVerification struct {
 	Email        kernel.Email     `json:"email"`
@@ -17,6 +26,16 @@ type LoginInput struct {
 }
 
 type LoginPayload struct {
+	AccessToken string `json:"accessToken"`
+}
+
+type LoginWithOAuthInput struct {
+	Provider domain.OAuthProviderName `json:"provider"`
+	Code     string                   `json:"code"`
+	State    string                   `json:"state"`
+}
+
+type LoginWithOAuthPayload struct {
 	AccessToken string `json:"accessToken"`
 }
 

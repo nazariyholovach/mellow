@@ -24,6 +24,28 @@ type LoginPayload {
 	accessToken: String!
 }
 
+enum OAuthProvider {
+	GOOGLE
+}
+
+input CreateOAuthUrlInput {
+	provider: OAuthProvider!
+}
+
+type CreateOAuthUrlPayload {
+	url: URL!
+}
+
+input LoginWithOAuthInput {
+	provider: OAuthProvider!
+	code: String!
+	state: String!
+}
+
+type LoginWithOAuthPayload {
+	accessToken: String!
+}
+
 type RefreshPayload {
 	accessToken: String!
 }
@@ -45,6 +67,8 @@ extend type Query {
 extend type Mutation {
 	register(input: RegisterInput!): RegisterPayload!
 	login(input: LoginInput!): LoginPayload!
+	createOAuthUrl(input: CreateOAuthUrlInput!): CreateOAuthUrlPayload!
+	loginWithOAuth(input: LoginWithOAuthInput!): LoginWithOAuthPayload!
 	refresh: RefreshPayload!
 	logout: Boolean!
 	verifyEmail(input: VerifyEmailInput!): Boolean! @auth

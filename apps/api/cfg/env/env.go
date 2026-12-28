@@ -47,6 +47,14 @@ type Config struct {
 
 	EmailVerificationSecret string        `env:"EMAIL_VERIFICATION_SECRET,required,notEmpty"`
 	EmailVerificationTTL    time.Duration `env:"EMAIL_VERIFICATION_TTL" envDefault:"15m"`
+
+	// ─────────────────────────────────────
+	// Google OAuth
+	// ─────────────────────────────────────
+
+	GoogleClientID     string `env:"GOOGLE_CLIENT_ID,required,notEmpty"`
+	GoogleClientSecret string `env:"GOOGLE_CLIENT_SECRET,required,notEmpty"`
+	GoogleRedirectURL  string `env:"GOOGLE_REDIRECT_URL,required,notEmpty"`
 }
 
 func Load() (Config, error) {

@@ -42,6 +42,47 @@ func (r *mutationResolver) Login(ctx context.Context, input generated.LoginInput
 	}, nil
 }
 
+// CreateOAuthURL is the resolver for the createOAuthUrl field.
+func (r *mutationResolver) CreateOAuthURL(ctx context.Context, input generated.CreateOAuthURLInput) (*generated.CreateOAuthURLPayload, error) {
+	output, err := r.auth.CreateOAuthURL.Execute(application.CreateOAuthURLInput{
+		Provider: input.Provider,
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	cookies.SetOAuthLogin(middleware.ResponseWriterFrom(ctx), output.State, output.Verifier)
+
+	return &generated.CreateOAuthURLPayload{
+		URL: output.URL,
+	}, nil
+}
+
+// LoginWithOAuth is the resolver for the loginWithOAuth field.
+func (r *mutationResolver) LoginWithOAuth(ctx context.Context, input generated.LoginWithOAuthInput) (*generated.LoginWithOAuthPayload, error) {
+	state, verifier := cookies.GetOAuthLogin(middleware.RequestFrom(ctx))
+	cookies.ClearOAuthLogin(middleware.ResponseWriterFrom(ctx))
+
+	if state == "" || state != input.State {
+		return nil, application.ErrInvalidOAuthState
+	}
+
+	output, err := r.auth.LoginWithOAuth.Execute(ctx, application.LoginWithOAuthInput{
+		Provider: input.Provider,
+		Code:     input.Code,
+		Verifier: verifier,
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	cookies.SetRefreshToken(middleware.ResponseWriterFrom(ctx), output.RefreshToken, output.RefreshTokenExpiresAt)
+
+	return &generated.LoginWithOAuthPayload{
+		AccessToken: output.AccessToken,
+	}, nil
+}
+
 // Refresh is the resolver for the refresh field.
 func (r *mutationResolver) Refresh(ctx context.Context) (*generated.RefreshPayload, error) {
 	output, err := r.auth.Refresh.Execute(ctx, application.RefreshInput{
