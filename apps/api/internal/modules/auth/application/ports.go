@@ -12,6 +12,7 @@ type Transactor interface {
 }
 
 type UserReader interface {
+	GetUser(ctx context.Context, id kernel.UUID) (*domain.User, error)
 	GetUserCredentialsByEmail(ctx context.Context, email kernel.Email) (*UserCredentialsProjection, error)
 }
 

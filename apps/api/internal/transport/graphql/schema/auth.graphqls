@@ -38,7 +38,7 @@ type EmailVerification {
 }
 
 extend type Query {
-	me: User @auth
+	me: User! @auth
 	emailVerification: EmailVerification! @auth
 }
 

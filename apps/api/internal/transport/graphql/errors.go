@@ -20,6 +20,7 @@ const (
 	codeInvalidEmail              = "INVALID_EMAIL"
 	codeInvalidCredentials        = "INVALID_CREDENTIALS"
 	codeInvalidRefreshToken       = "INVALID_REFRESH_TOKEN"
+	codeUserNotFound              = "USER_NOT_FOUND"
 	codeEmailTaken                = "EMAIL_TAKEN"
 	codePasswordTooShort          = "PASSWORD_TOO_SHORT"
 	codePasswordTooLong           = "PASSWORD_TOO_LONG"
@@ -42,6 +43,7 @@ var clientErrors = []struct {
 	{directives.ErrUnauthenticated, "authentication required", codeUnauthenticated},
 	{authapp.ErrInvalidCredentials, "invalid email or password", codeInvalidCredentials},
 	{authapp.ErrInvalidRefreshToken, "refresh token is invalid or expired", codeInvalidRefreshToken},
+	{authdomain.ErrUserNotFound, "user not found", codeUserNotFound},
 	{authdomain.ErrUserAlreadyExists, "email is already taken", codeEmailTaken},
 	{authdomain.ErrPasswordTooShort, fmt.Sprintf("password must be at least %d characters", authdomain.MinPasswordLength), codePasswordTooShort},
 	{authdomain.ErrPasswordTooLong, fmt.Sprintf("password must be at most %d characters", authdomain.MaxPasswordLength), codePasswordTooLong},

@@ -372,7 +372,7 @@ type EmailVerification {
 }
 
 extend type Query {
-	me: User @auth
+	me: User! @auth
 	emailVerification: EmailVerification! @auth
 }
 
@@ -1040,10 +1040,10 @@ func (ec *executionContext) _Query_me(ctx context.Context, field graphql.Collect
 			return next
 		},
 		func(ctx context.Context, selections ast.SelectionSet, v *User) graphql.Marshaler {
-			return ec.marshalOUser2ᚖgithubᚗcomᚋnazariyholovachᚋmellowᚋappsᚋapiᚋinternalᚋtransportᚋgraphqlᚋgeneratedᚐUser(ctx, selections, v)
+			return ec.marshalNUser2ᚖgithubᚗcomᚋnazariyholovachᚋmellowᚋappsᚋapiᚋinternalᚋtransportᚋgraphqlᚋgeneratedᚐUser(ctx, selections, v)
 		},
 		true,
-		false,
+		true,
 	)
 }
 func (ec *executionContext) fieldContext_Query_me(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -2732,7 +2732,7 @@ func (ec *executionContext) _Query(ctx context.Context, sel ast.SelectionSet) gr
 			out.Values[i] = graphql.MarshalString("Query")
 		case "me":
 			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
-				true, false,
+				true, true,
 				func(ctx context.Context) graphql.Marshaler {
 					return ec._Query_me(ctx, field)
 				})
@@ -3366,6 +3366,14 @@ func (ec *executionContext) marshalNUUID2githubᚗcomᚋnazariyholovachᚋmellow
 	return res
 }
 
+func (ec *executionContext) marshalNUser2ᚖgithubᚗcomᚋnazariyholovachᚋmellowᚋappsᚋapiᚋinternalᚋtransportᚋgraphqlᚋgeneratedᚐUser(ctx context.Context, sel ast.SelectionSet, v *User) graphql.Marshaler {
+	if v == nil {
+		graphql.AddInvalidNullError(ctx, "User!")
+		return graphql.Null
+	}
+	return ec._User(ctx, sel, v)
+}
+
 func (ec *executionContext) unmarshalNVerifyEmailInput2githubᚗcomᚋnazariyholovachᚋmellowᚋappsᚋapiᚋinternalᚋtransportᚋgraphqlᚋgeneratedᚐVerifyEmailInput(ctx context.Context, v any) (VerifyEmailInput, error) {
 	res, err := ec.unmarshalInputVerifyEmailInput(ctx, v)
 	return res, graphql.ErrorOnPath(ctx, err)
@@ -3577,13 +3585,6 @@ func (ec *executionContext) marshalOTimestamp2ᚖgithubᚗcomᚋnazariyholovach�
 	_ = ctx
 	res := scalars.MarshalTimestamp(*v)
 	return res
-}
-
-func (ec *executionContext) marshalOUser2ᚖgithubᚗcomᚋnazariyholovachᚋmellowᚋappsᚋapiᚋinternalᚋtransportᚋgraphqlᚋgeneratedᚐUser(ctx context.Context, sel ast.SelectionSet, v *User) graphql.Marshaler {
-	if v == nil {
-		return graphql.Null
-	}
-	return ec._User(ctx, sel, v)
 }
 
 func (ec *executionContext) marshalO__EnumValue2ᚕgithubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚋintrospectionᚐEnumValueᚄ(ctx context.Context, sel ast.SelectionSet, v []introspection.EnumValue) graphql.Marshaler {

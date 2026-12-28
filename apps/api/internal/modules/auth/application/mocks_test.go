@@ -141,6 +141,74 @@ func (_m *MockUserReader) EXPECT() *MockUserReader_Expecter {
 	return &MockUserReader_Expecter{mock: &_m.Mock}
 }
 
+// GetUser provides a mock function for the type MockUserReader
+func (_mock *MockUserReader) GetUser(ctx context.Context, id kernel.UUID) (*domain.User, error) {
+	ret := _mock.Called(ctx, id)
+
+	if len(ret) == 0 {
+		panic("no return value specified for GetUser")
+	}
+
+	var r0 *domain.User
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, kernel.UUID) (*domain.User, error)); ok {
+		return returnFunc(ctx, id)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, kernel.UUID) *domain.User); ok {
+		r0 = returnFunc(ctx, id)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).(*domain.User)
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, kernel.UUID) error); ok {
+		r1 = returnFunc(ctx, id)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockUserReader_GetUser_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'GetUser'
+type MockUserReader_GetUser_Call struct {
+	*mock.Call
+}
+
+// GetUser is a helper method to define mock.On call
+//   - ctx context.Context
+//   - id kernel.UUID
+func (_e *MockUserReader_Expecter) GetUser(ctx any, id any) *MockUserReader_GetUser_Call {
+	return &MockUserReader_GetUser_Call{Call: _e.mock.On("GetUser", ctx, id)}
+}
+
+func (_c *MockUserReader_GetUser_Call) Run(run func(ctx context.Context, id kernel.UUID)) *MockUserReader_GetUser_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 kernel.UUID
+		if args[1] != nil {
+			arg1 = args[1].(kernel.UUID)
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *MockUserReader_GetUser_Call) Return(user *domain.User, err error) *MockUserReader_GetUser_Call {
+	_c.Call.Return(user, err)
+	return _c
+}
+
+func (_c *MockUserReader_GetUser_Call) RunAndReturn(run func(ctx context.Context, id kernel.UUID) (*domain.User, error)) *MockUserReader_GetUser_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
 // GetUserCredentialsByEmail provides a mock function for the type MockUserReader
 func (_mock *MockUserReader) GetUserCredentialsByEmail(ctx context.Context, email kernel.Email) (*UserCredentialsProjection, error) {
 	ret := _mock.Called(ctx, email)

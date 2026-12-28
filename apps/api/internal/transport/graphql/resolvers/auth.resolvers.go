@@ -7,7 +7,6 @@ package resolvers
 
 import (
 	"context"
-	"fmt"
 
 	"github.com/nazariyholovach/mellow/apps/api/internal/modules/auth/application"
 	"github.com/nazariyholovach/mellow/apps/api/internal/transport/graphql/generated"
@@ -103,7 +102,14 @@ func (r *mutationResolver) ResendEmailVerification(ctx context.Context) (*genera
 
 // Me is the resolver for the me field.
 func (r *queryResolver) Me(ctx context.Context) (*generated.User, error) {
-	panic(fmt.Errorf("not implemented: Me - me"))
+	output, err := r.auth.GetUser.Execute(ctx, application.GetUserInput{
+		UserID: middleware.UserIDFrom(ctx),
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	return toUser(&output.User), nil
 }
 
 // EmailVerification is the resolver for the emailVerification field.

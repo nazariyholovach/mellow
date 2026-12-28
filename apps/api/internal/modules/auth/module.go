@@ -20,6 +20,7 @@ type Module struct {
 	Login                   *application.Login
 	Refresh                 *application.Refresh
 	Logout                  *application.Logout
+	GetUser                 *application.GetUser
 	GetEmailVerification    *application.GetEmailVerification
 	VerifyEmail             *application.VerifyEmail
 	ResendEmailVerification *application.ResendEmailVerification
@@ -38,6 +39,7 @@ func NewModule(deps Dependencies) *Module {
 		Login:                   application.NewLogin(userReader, authSessionRepo, deps.Hasher, deps.AccessIssuer, deps.RefreshIssuer),
 		Refresh:                 application.NewRefresh(authSessionReader, authSessionRepo, deps.AccessIssuer, deps.RefreshIssuer),
 		Logout:                  application.NewLogout(authSessionRepo, deps.RefreshIssuer),
+		GetUser:                 application.NewGetUser(userReader),
 		GetEmailVerification:    application.NewGetEmailVerification(emailVerificationReader),
 		VerifyEmail:             application.NewVerifyEmail(deps.Database, userRepo, emailVerificationRepo, deps.VerificationCodeIssuer),
 		ResendEmailVerification: application.NewResendEmailVerification(deps.Database, emailVerificationReader, emailVerificationRepo, deps.VerificationCodeIssuer, deps.Emailer),
