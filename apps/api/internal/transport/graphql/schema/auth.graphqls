@@ -12,7 +12,6 @@ input RegisterInput {
 }
 
 type RegisterPayload {
-	user: User!
 	accessToken: String!
 }
 
@@ -22,7 +21,6 @@ input LoginInput {
 }
 
 type LoginPayload {
-	user: User!
 	accessToken: String!
 }
 

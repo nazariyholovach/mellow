@@ -45,7 +45,6 @@ type ComplexityRoot struct {
 
 	LoginPayload struct {
 		AccessToken func(childComplexity int) int
-		User        func(childComplexity int) int
 	}
 
 	Mutation struct {
@@ -68,7 +67,6 @@ type ComplexityRoot struct {
 
 	RegisterPayload struct {
 		AccessToken func(childComplexity int) int
-		User        func(childComplexity int) int
 	}
 
 	User struct {
@@ -134,12 +132,6 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.LoginPayload.AccessToken(childComplexity), true
-	case "LoginPayload.user":
-		if e.ComplexityRoot.LoginPayload.User == nil {
-			break
-		}
-
-		return e.ComplexityRoot.LoginPayload.User(childComplexity), true
 
 	case "Mutation.login":
 		if e.ComplexityRoot.Mutation.Login == nil {
@@ -220,12 +212,6 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.RegisterPayload.AccessToken(childComplexity), true
-	case "RegisterPayload.user":
-		if e.ComplexityRoot.RegisterPayload.User == nil {
-			break
-		}
-
-		return e.ComplexityRoot.RegisterPayload.User(childComplexity), true
 
 	case "User.createdAt":
 		if e.ComplexityRoot.User.CreatedAt == nil {
@@ -360,7 +346,6 @@ input RegisterInput {
 }
 
 type RegisterPayload {
-	user: User!
 	accessToken: String!
 }
 
@@ -370,7 +355,6 @@ input LoginInput {
 }
 
 type LoginPayload {
-	user: User!
 	accessToken: String!
 }
 
@@ -432,8 +416,6 @@ func (ec *executionContext) childFields_EmailVerification(ctx context.Context, f
 
 func (ec *executionContext) childFields_LoginPayload(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 	switch field.Name {
-	case "user":
-		return ec.fieldContext_LoginPayload_user(ctx, field)
 	case "accessToken":
 		return ec.fieldContext_LoginPayload_accessToken(ctx, field)
 	}
@@ -450,8 +432,6 @@ func (ec *executionContext) childFields_RefreshPayload(ctx context.Context, fiel
 
 func (ec *executionContext) childFields_RegisterPayload(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 	switch field.Name {
-	case "user":
-		return ec.fieldContext_RegisterPayload_user(ctx, field)
 	case "accessToken":
 		return ec.fieldContext_RegisterPayload_accessToken(ctx, field)
 	}
@@ -764,38 +744,6 @@ func (ec *executionContext) _EmailVerification_nextResendAt(ctx context.Context,
 }
 func (ec *executionContext) fieldContext_EmailVerification_nextResendAt(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	return graphql.NewScalarFieldContext("EmailVerification", field, false, false, "Timestamp")
-}
-
-func (ec *executionContext) _LoginPayload_user(ctx context.Context, field graphql.CollectedField, obj *LoginPayload) (ret graphql.Marshaler) {
-	return graphql.ResolveField(
-		ctx,
-		ec.OperationContext,
-		field,
-		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.fieldContext_LoginPayload_user(ctx, field)
-		},
-		func(ctx context.Context) (any, error) {
-			return obj.User, nil
-		},
-		nil,
-		func(ctx context.Context, selections ast.SelectionSet, v *User) graphql.Marshaler {
-			return ec.marshalNUser2ᚖgithubᚗcomᚋnazariyholovachᚋmellowᚋappsᚋapiᚋinternalᚋtransportᚋgraphqlᚋgeneratedᚐUser(ctx, selections, v)
-		},
-		true,
-		true,
-	)
-}
-func (ec *executionContext) fieldContext_LoginPayload_user(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "LoginPayload",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.childFields_User(ctx, field)
-		},
-	}
-	return fc, nil
 }
 
 func (ec *executionContext) _LoginPayload_accessToken(ctx context.Context, field graphql.CollectedField, obj *LoginPayload) (ret graphql.Marshaler) {
@@ -1253,38 +1201,6 @@ func (ec *executionContext) _RefreshPayload_accessToken(ctx context.Context, fie
 }
 func (ec *executionContext) fieldContext_RefreshPayload_accessToken(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	return graphql.NewScalarFieldContext("RefreshPayload", field, false, false, "String")
-}
-
-func (ec *executionContext) _RegisterPayload_user(ctx context.Context, field graphql.CollectedField, obj *RegisterPayload) (ret graphql.Marshaler) {
-	return graphql.ResolveField(
-		ctx,
-		ec.OperationContext,
-		field,
-		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.fieldContext_RegisterPayload_user(ctx, field)
-		},
-		func(ctx context.Context) (any, error) {
-			return obj.User, nil
-		},
-		nil,
-		func(ctx context.Context, selections ast.SelectionSet, v *User) graphql.Marshaler {
-			return ec.marshalNUser2ᚖgithubᚗcomᚋnazariyholovachᚋmellowᚋappsᚋapiᚋinternalᚋtransportᚋgraphqlᚋgeneratedᚐUser(ctx, selections, v)
-		},
-		true,
-		true,
-	)
-}
-func (ec *executionContext) fieldContext_RegisterPayload_user(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "RegisterPayload",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.childFields_User(ctx, field)
-		},
-	}
-	return fc, nil
 }
 
 func (ec *executionContext) _RegisterPayload_accessToken(ctx context.Context, field graphql.CollectedField, obj *RegisterPayload) (ret graphql.Marshaler) {
@@ -2695,11 +2611,6 @@ func (ec *executionContext) _LoginPayload(ctx context.Context, sel ast.Selection
 		switch field.Name {
 		case "__typename":
 			out.Values[i] = graphql.MarshalString("LoginPayload")
-		case "user":
-			out.Values[i] = ec._LoginPayload_user(ctx, field, obj)
-			if out.Values[i] == graphql.Null {
-				out.Invalids++
-			}
 		case "accessToken":
 			out.Values[i] = ec._LoginPayload_accessToken(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
@@ -2906,11 +2817,6 @@ func (ec *executionContext) _RegisterPayload(ctx context.Context, sel ast.Select
 		switch field.Name {
 		case "__typename":
 			out.Values[i] = graphql.MarshalString("RegisterPayload")
-		case "user":
-			out.Values[i] = ec._RegisterPayload_user(ctx, field, obj)
-			if out.Values[i] == graphql.Null {
-				out.Invalids++
-			}
 		case "accessToken":
 			out.Values[i] = ec._RegisterPayload_accessToken(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
@@ -3458,14 +3364,6 @@ func (ec *executionContext) marshalNUUID2githubᚗcomᚋnazariyholovachᚋmellow
 		graphql.AddInvalidNullFromMarshaler(ctx, "UUID!")
 	}
 	return res
-}
-
-func (ec *executionContext) marshalNUser2ᚖgithubᚗcomᚋnazariyholovachᚋmellowᚋappsᚋapiᚋinternalᚋtransportᚋgraphqlᚋgeneratedᚐUser(ctx context.Context, sel ast.SelectionSet, v *User) graphql.Marshaler {
-	if v == nil {
-		graphql.AddInvalidNullError(ctx, "User!")
-		return graphql.Null
-	}
-	return ec._User(ctx, sel, v)
 }
 
 func (ec *executionContext) unmarshalNVerifyEmailInput2githubᚗcomᚋnazariyholovachᚋmellowᚋappsᚋapiᚋinternalᚋtransportᚋgraphqlᚋgeneratedᚐVerifyEmailInput(ctx context.Context, v any) (VerifyEmailInput, error) {

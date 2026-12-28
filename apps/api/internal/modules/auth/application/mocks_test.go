@@ -246,24 +246,22 @@ func (_m *MockUserRepo) EXPECT() *MockUserRepo_Expecter {
 }
 
 // CreateUser provides a mock function for the type MockUserRepo
-func (_mock *MockUserRepo) CreateUser(ctx context.Context, data CreateUserData) (*domain.User, error) {
+func (_mock *MockUserRepo) CreateUser(ctx context.Context, data CreateUserData) (kernel.UUID, error) {
 	ret := _mock.Called(ctx, data)
 
 	if len(ret) == 0 {
 		panic("no return value specified for CreateUser")
 	}
 
-	var r0 *domain.User
+	var r0 kernel.UUID
 	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(context.Context, CreateUserData) (*domain.User, error)); ok {
+	if returnFunc, ok := ret.Get(0).(func(context.Context, CreateUserData) (kernel.UUID, error)); ok {
 		return returnFunc(ctx, data)
 	}
-	if returnFunc, ok := ret.Get(0).(func(context.Context, CreateUserData) *domain.User); ok {
+	if returnFunc, ok := ret.Get(0).(func(context.Context, CreateUserData) kernel.UUID); ok {
 		r0 = returnFunc(ctx, data)
 	} else {
-		if ret.Get(0) != nil {
-			r0 = ret.Get(0).(*domain.User)
-		}
+		r0 = ret.Get(0).(kernel.UUID)
 	}
 	if returnFunc, ok := ret.Get(1).(func(context.Context, CreateUserData) error); ok {
 		r1 = returnFunc(ctx, data)
@@ -303,12 +301,12 @@ func (_c *MockUserRepo_CreateUser_Call) Run(run func(ctx context.Context, data C
 	return _c
 }
 
-func (_c *MockUserRepo_CreateUser_Call) Return(user *domain.User, err error) *MockUserRepo_CreateUser_Call {
-	_c.Call.Return(user, err)
+func (_c *MockUserRepo_CreateUser_Call) Return(uUID kernel.UUID, err error) *MockUserRepo_CreateUser_Call {
+	_c.Call.Return(uUID, err)
 	return _c
 }
 
-func (_c *MockUserRepo_CreateUser_Call) RunAndReturn(run func(ctx context.Context, data CreateUserData) (*domain.User, error)) *MockUserRepo_CreateUser_Call {
+func (_c *MockUserRepo_CreateUser_Call) RunAndReturn(run func(ctx context.Context, data CreateUserData) (kernel.UUID, error)) *MockUserRepo_CreateUser_Call {
 	_c.Call.Return(run)
 	return _c
 }

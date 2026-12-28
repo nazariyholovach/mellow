@@ -15,11 +15,7 @@ WHERE
 -- name: GetUserCredentialsByEmail :one
 SELECT
 	id,
-	email,
-	password_hash,
-	email_verified_at,
-	created_at,
-	updated_at
+	password_hash
 FROM
 	users
 WHERE
@@ -33,11 +29,7 @@ INSERT INTO
 VALUES
 	($1, $2)
 RETURNING
-	id,
-	email,
-	email_verified_at,
-	created_at,
-	updated_at;
+	id;
 
 
 -- name: UpdateUserPassword :execrows

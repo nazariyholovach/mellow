@@ -17,7 +17,6 @@ type LoginInput struct {
 }
 
 type LoginPayload struct {
-	User        *User  `json:"user"`
 	AccessToken string `json:"accessToken"`
 }
 
@@ -37,7 +36,6 @@ type RegisterInput struct {
 }
 
 type RegisterPayload struct {
-	User        *User  `json:"user"`
 	AccessToken string `json:"accessToken"`
 }
 

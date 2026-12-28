@@ -16,12 +16,12 @@ type UserReader interface {
 }
 
 type UserCredentialsProjection struct {
-	User         *domain.User
+	UserID       kernel.UUID
 	PasswordHash string
 }
 
 type UserRepo interface {
-	CreateUser(ctx context.Context, data CreateUserData) (*domain.User, error)
+	CreateUser(ctx context.Context, data CreateUserData) (kernel.UUID, error)
 	VerifyUserEmail(ctx context.Context, id kernel.UUID) error
 }
 
