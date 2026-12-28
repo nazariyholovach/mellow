@@ -8,6 +8,6 @@
 *.graphqls linguist-detectable
 *.sql linguist-detectable
 
-pnpm-lock.yaml -diff linguist-generated
+pnpm-lock.yaml -diff
 apps/web/src/api/generated.ts linguist-generated
 **/routeTree.gen.ts linguist-generated
