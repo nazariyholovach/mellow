@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 
-import { RegisterForm } from '@/modules/auth'
-import { Anchor, Heading, Marker, Text } from '@/ui/components/atoms'
+import { OAuthButtons, RegisterForm } from '@/modules/auth'
+import { Anchor, Divider, Heading, Marker, Text } from '@/ui/components/atoms'
 import { Flex } from '@/ui/components/primitives'
 
 function RegisterPage() {
@@ -16,6 +16,8 @@ function RegisterPage() {
 				<Text muted>Explain anything with a sketch.</Text>
 			</Flex>
 			<RegisterForm onSuccess={() => navigate({ to: '/verify-email' })} />
+			<Divider label="or" />
+			<OAuthButtons />
 			<Text muted>
 				Have an account? <Anchor to="/login">Sign in</Anchor>
 			</Text>
