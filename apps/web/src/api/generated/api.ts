@@ -174,6 +174,64 @@ export const useLoginMutation = <TError = ApiError, TContext = unknown>(
 useLoginMutation.fetcher = (variables: Types.LoginMutationVariables, options?: RequestInit['headers']) =>
 	execute<Types.LoginMutation, Types.LoginMutationVariables>(LoginDocument, variables, options)
 
+export const CreateOAuthUrlDocument = new TypedDocumentString(`
+    mutation CreateOAuthUrl($input: CreateOAuthUrlInput!) {
+  createOAuthUrl(input: $input) {
+    url
+  }
+}
+    `)
+
+export const useCreateOAuthUrlMutation = <TError = ApiError, TContext = unknown>(
+	options?: UseMutationOptions<Types.CreateOAuthUrlMutation, TError, Types.CreateOAuthUrlMutationVariables, TContext>,
+) => {
+	return useMutation<Types.CreateOAuthUrlMutation, TError, Types.CreateOAuthUrlMutationVariables, TContext>({
+		mutationKey: ['CreateOAuthUrl'],
+		mutationFn: (variables?: Types.CreateOAuthUrlMutationVariables) =>
+			execute<Types.CreateOAuthUrlMutation, Types.CreateOAuthUrlMutationVariables>(CreateOAuthUrlDocument, variables)(),
+		...options,
+	})
+}
+
+useCreateOAuthUrlMutation.fetcher = (
+	variables: Types.CreateOAuthUrlMutationVariables,
+	options?: RequestInit['headers'],
+) =>
+	execute<Types.CreateOAuthUrlMutation, Types.CreateOAuthUrlMutationVariables>(
+		CreateOAuthUrlDocument,
+		variables,
+		options,
+	)
+
+export const LoginWithOAuthDocument = new TypedDocumentString(`
+    mutation LoginWithOAuth($input: LoginWithOAuthInput!) {
+  loginWithOAuth(input: $input) {
+    accessToken
+  }
+}
+    `)
+
+export const useLoginWithOAuthMutation = <TError = ApiError, TContext = unknown>(
+	options?: UseMutationOptions<Types.LoginWithOAuthMutation, TError, Types.LoginWithOAuthMutationVariables, TContext>,
+) => {
+	return useMutation<Types.LoginWithOAuthMutation, TError, Types.LoginWithOAuthMutationVariables, TContext>({
+		mutationKey: ['LoginWithOAuth'],
+		mutationFn: (variables?: Types.LoginWithOAuthMutationVariables) =>
+			execute<Types.LoginWithOAuthMutation, Types.LoginWithOAuthMutationVariables>(LoginWithOAuthDocument, variables)(),
+		...options,
+	})
+}
+
+useLoginWithOAuthMutation.fetcher = (
+	variables: Types.LoginWithOAuthMutationVariables,
+	options?: RequestInit['headers'],
+) =>
+	execute<Types.LoginWithOAuthMutation, Types.LoginWithOAuthMutationVariables>(
+		LoginWithOAuthDocument,
+		variables,
+		options,
+	)
+
 export const RefreshDocument = new TypedDocumentString(`
     mutation Refresh {
   refresh {

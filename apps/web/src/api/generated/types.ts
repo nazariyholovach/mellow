@@ -2,10 +2,22 @@
 type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] }
 /** Internal type. DO NOT USE DIRECTLY. */
 export type Incremental<T> = T | { [P in keyof T]?: P extends ' $fragmentName' | '__typename' ? T[P] : never }
+export type CreateOAuthUrlInput = {
+	provider: OAuthProvider
+}
+
 export type LoginInput = {
 	email: string
 	password: string
 }
+
+export type LoginWithOAuthInput = {
+	code: string
+	provider: OAuthProvider
+	state: string
+}
+
+export type OAuthProvider = 'GOOGLE'
 
 export type RegisterInput = {
 	email: string
@@ -51,6 +63,26 @@ export type LoginMutationVariables = Exact<{
 
 export type LoginMutation = {
 	login: {
+		accessToken: string
+	}
+}
+
+export type CreateOAuthUrlMutationVariables = Exact<{
+	input: CreateOAuthUrlInput
+}>
+
+export type CreateOAuthUrlMutation = {
+	createOAuthUrl: {
+		url: string
+	}
+}
+
+export type LoginWithOAuthMutationVariables = Exact<{
+	input: LoginWithOAuthInput
+}>
+
+export type LoginWithOAuthMutation = {
+	loginWithOAuth: {
 		accessToken: string
 	}
 }
