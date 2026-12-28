@@ -20,6 +20,7 @@ type Dependencies struct {
 type Module struct {
 	Register                *application.Register
 	Login                   *application.Login
+	CreateOAuthURL          *application.CreateOAuthURL
 	LoginWithOAuth          *application.LoginWithOAuth
 	Logout                  *application.Logout
 	Refresh                 *application.Refresh
@@ -46,6 +47,7 @@ func NewModule(deps Dependencies) *Module {
 	return &Module{
 		Register:                application.NewRegister(deps.Database, userRepo, authSessionRepo, emailVerificationRepo, deps.Hasher, deps.AccessIssuer, deps.RefreshIssuer, deps.VerificationCodeIssuer, deps.Emailer),
 		Login:                   application.NewLogin(userReader, authSessionRepo, deps.Hasher, deps.AccessIssuer, deps.RefreshIssuer),
+		CreateOAuthURL:          application.NewCreateOAuthURL(oauthProviders),
 		LoginWithOAuth:          application.NewLoginWithOAuth(deps.Database, userReader, userRepo, oauthAccountReader, oauthAccountRepo, authSessionRepo, emailVerificationRepo, oauthProviders, deps.AccessIssuer, deps.RefreshIssuer),
 		Logout:                  application.NewLogout(authSessionRepo, deps.RefreshIssuer),
 		Refresh:                 application.NewRefresh(authSessionReader, authSessionRepo, deps.AccessIssuer, deps.RefreshIssuer),
