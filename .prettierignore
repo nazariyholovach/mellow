@@ -11,5 +11,5 @@ apps/api/sql/migrations/**
 # ─────────────────────────────────────
 # Generated Code
 # ─────────────────────────────────────
-apps/web/src/api/generated.ts
+apps/web/src/api/generated/**
 **/routeTree.gen.ts

@@ -9,5 +9,5 @@
 *.sql linguist-detectable
 
 pnpm-lock.yaml -diff
-apps/web/src/api/generated.ts linguist-generated
+apps/web/src/api/generated/** linguist-generated
 **/routeTree.gen.ts linguist-generated

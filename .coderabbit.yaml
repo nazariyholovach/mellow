@@ -41,7 +41,7 @@ reviews:
     - '!**/vendor/**'
     - '!**/*.lock'
     - '!**/go.sum'
-    - '!apps/web/src/api/generated.ts'
+    - '!apps/web/src/api/generated/**'
     - '!**/routeTree.gen.ts'
 
   path_instructions:
