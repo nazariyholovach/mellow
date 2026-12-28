@@ -1,20 +1,17 @@
 mutation Register($input: RegisterInput!) {
 	register(input: $input) {
 		accessToken
-		accessTokenExpiresAt
 	}
 }
 
 mutation Login($input: LoginInput!) {
 	login(input: $input) {
 		accessToken
-		accessTokenExpiresAt
 	}
 }
 
 mutation Refresh {
 	refresh {
 		accessToken
-		accessTokenExpiresAt
 	}
 }

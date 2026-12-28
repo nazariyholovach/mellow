@@ -20,19 +20,19 @@ export type RegisterMutationVariables = Exact<{
 }>;
 
 
-export type RegisterMutation = { register: { accessToken: string, accessTokenExpiresAt: string } };
+export type RegisterMutation = { register: { accessToken: string } };
 
 export type LoginMutationVariables = Exact<{
   input: LoginInput;
 }>;
 
 
-export type LoginMutation = { login: { accessToken: string, accessTokenExpiresAt: string } };
+export type LoginMutation = { login: { accessToken: string } };
 
 export type RefreshMutationVariables = Exact<{ [key: string]: never; }>;
 
 
-export type RefreshMutation = { refresh: { accessToken: string, accessTokenExpiresAt: string } };
+export type RefreshMutation = { refresh: { accessToken: string } };
 
 
 export class TypedDocumentString<TResult, TVariables>
@@ -58,7 +58,6 @@ export const RegisterDocument = new TypedDocumentString(`
     mutation Register($input: RegisterInput!) {
   register(input: $input) {
     accessToken
-    accessTokenExpiresAt
   }
 }
     `);
@@ -80,7 +79,6 @@ export const LoginDocument = new TypedDocumentString(`
     mutation Login($input: LoginInput!) {
   login(input: $input) {
     accessToken
-    accessTokenExpiresAt
   }
 }
     `);
@@ -102,7 +100,6 @@ export const RefreshDocument = new TypedDocumentString(`
     mutation Refresh {
   refresh {
     accessToken
-    accessTokenExpiresAt
   }
 }
     `);
