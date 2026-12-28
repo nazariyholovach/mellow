@@ -7,6 +7,7 @@ package resolvers
 
 import (
 	"context"
+	"fmt"
 
 	"github.com/nazariyholovach/mellow/apps/api/internal/modules/auth/application"
 	"github.com/nazariyholovach/mellow/apps/api/internal/transport/graphql/generated"
@@ -40,6 +41,16 @@ func (r *mutationResolver) Login(ctx context.Context, input generated.LoginInput
 	return &generated.LoginPayload{
 		AccessToken: output.AccessToken,
 	}, nil
+}
+
+// CreateOAuthURL is the resolver for the createOAuthUrl field.
+func (r *mutationResolver) CreateOAuthURL(ctx context.Context, input generated.CreateOAuthURLInput) (*generated.CreateOAuthURLPayload, error) {
+	panic(fmt.Errorf("not implemented: CreateOAuthURL - createOAuthUrl"))
+}
+
+// LoginWithOAuth is the resolver for the loginWithOAuth field.
+func (r *mutationResolver) LoginWithOAuth(ctx context.Context, input generated.LoginWithOAuthInput) (*generated.LoginWithOAuthPayload, error) {
+	panic(fmt.Errorf("not implemented: LoginWithOAuth - loginWithOAuth"))
 }
 
 // Refresh is the resolver for the refresh field.

@@ -19,6 +19,11 @@ resolver:
 models:
   Email:
     model: github.com/nazariyholovach/mellow/apps/api/internal/transport/graphql/scalars.Email
+  OAuthProvider:
+    model: github.com/nazariyholovach/mellow/apps/api/internal/modules/auth/domain.OAuthProviderName
+    enum_values:
+      GOOGLE:
+        value: github.com/nazariyholovach/mellow/apps/api/internal/modules/auth/domain.OAuthProviderGoogle
   Timestamp:
     model: github.com/nazariyholovach/mellow/apps/api/internal/transport/graphql/scalars.Timestamp
   URL:
