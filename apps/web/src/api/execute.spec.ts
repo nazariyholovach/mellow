@@ -2,7 +2,7 @@ import axios from 'axios'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { ApiError, execute, setAccessToken } from './execute'
-import { RefreshDocument } from './generated'
+import { RefreshDocument } from './generated/api'
 
 describe('execute', () => {
 	const post = vi.spyOn(axios, 'post')
@@ -16,7 +16,7 @@ describe('execute', () => {
 
 		const data = await execute('query User', { id: '1' })()
 
-		expect(post).toHaveBeenCalledWith('/graphql', { query: 'query User', variables: { id: '1' } })
+		expect(post).toHaveBeenCalledWith('/graphql', { query: 'query User', variables: { id: '1' } }, { headers: {} })
 		expect(data).toEqual({ user: { id: '1' } })
 	})
 
@@ -72,6 +72,17 @@ describe('execute', () => {
 		const error = await execute('query Me')().catch((error: unknown) => error)
 
 		expect(error).toMatchObject({ code: 'INVALID_REFRESH_TOKEN' })
+		expect(post).toHaveBeenCalledTimes(2)
+	})
+
+	it('reports an unauthenticated refresh without refreshing again', async () => {
+		post.mockResolvedValue({
+			data: { data: null, errors: [{ message: 'expired', extensions: { code: 'UNAUTHENTICATED' } }] },
+		})
+
+		const error = await execute('query Me')().catch((error: unknown) => error)
+
+		expect(error).toMatchObject({ code: 'UNAUTHENTICATED' })
 		expect(post).toHaveBeenCalledTimes(2)
 	})
 

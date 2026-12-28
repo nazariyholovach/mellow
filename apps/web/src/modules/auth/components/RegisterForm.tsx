@@ -1,3 +1,5 @@
+import { useQueryClient } from '@tanstack/react-query'
+
 import { setAccessToken, useRegisterMutation } from '@/api'
 import { FormError, useAppForm } from '@/lib/form'
 import { validateEmail } from '@/lib/validation/validateEmail'
@@ -11,6 +13,7 @@ type Props = {
 }
 
 export function RegisterForm({ onSuccess }: Props) {
+	const queryClient = useQueryClient()
 	const {
 		mutate: register,
 		error,
@@ -18,6 +21,7 @@ export function RegisterForm({ onSuccess }: Props) {
 	} = useRegisterMutation({
 		onSuccess: ({ register }) => {
 			setAccessToken(register.accessToken)
+			queryClient.removeQueries()
 			onSuccess()
 		},
 	})

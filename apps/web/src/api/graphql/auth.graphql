@@ -1,3 +1,11 @@
+query Me {
+	me {
+		id
+		email
+		emailVerifiedAt
+	}
+}
+
 query EmailVerification {
 	emailVerification {
 		email

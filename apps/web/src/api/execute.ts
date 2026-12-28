@@ -1,6 +1,7 @@
 import axios from 'axios'
 
-import { RefreshDocument, type RefreshMutation } from './generated'
+import { RefreshDocument } from './generated/api'
+import type { RefreshMutation } from './generated/types'
 
 type GraphQLResponse<TData> = {
 	data: TData
@@ -19,32 +20,27 @@ export class ApiError extends Error {
 	}
 }
 
+export const isApiError = (error: unknown, code: string) => error instanceof ApiError && error.code === code
+
 let refreshing: Promise<void> | undefined
 
 export const execute = <TData, TVariables>(
 	document: { toString: () => string },
 	variables?: TVariables,
-	canRefresh = true,
+	headers?: RequestInit['headers'],
 ) => {
-	return async (): Promise<TData> => {
+	const request = async () => {
 		const { data: response } = await axios
-			.post<GraphQLResponse<TData>>('/graphql', { query: document.toString(), variables })
+			.post<GraphQLResponse<TData>>(
+				'/graphql',
+				{ query: document.toString(), variables },
+				{ headers: Object.fromEntries(new Headers(headers)) },
+			)
 			.catch(cause => {
 				throw new ApiError('REQUEST_FAILED', cause)
 			})
 
 		const error = response.errors?.[0]
-
-		if (canRefresh && error?.extensions?.code === 'UNAUTHENTICATED') {
-			refreshing ??= navigator.locks
-				.request('refresh', () => execute<RefreshMutation, undefined>(RefreshDocument, undefined, false)())
-				.then(({ refresh }) => setAccessToken(refresh.accessToken))
-				.finally(() => (refreshing = undefined))
-
-			await refreshing
-
-			return execute<TData, TVariables>(document, variables, false)()
-		}
 
 		if (error) {
 			throw new ApiError(error.extensions?.code, error.message)
@@ -52,6 +48,22 @@ export const execute = <TData, TVariables>(
 
 		return response.data
 	}
+
+	return () =>
+		request().catch(async (error: unknown) => {
+			if (!isApiError(error, 'UNAUTHENTICATED') || document === RefreshDocument) {
+				throw error
+			}
+
+			refreshing ??= navigator.locks
+				.request('refresh', execute<RefreshMutation, never>(RefreshDocument))
+				.then(({ refresh }) => setAccessToken(refresh.accessToken))
+				.finally(() => (refreshing = undefined))
+
+			await refreshing
+
+			return request()
+		})
 }
 
 export const setAccessToken = (token: string) => {

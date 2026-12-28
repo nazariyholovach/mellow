@@ -1,3 +1,5 @@
+import { useQueryClient } from '@tanstack/react-query'
+
 import { setAccessToken, useLoginMutation } from '@/api'
 import { FormError, useAppForm } from '@/lib/form'
 import { validateEmail } from '@/lib/validation/validateEmail'
@@ -11,6 +13,7 @@ type Props = {
 }
 
 export function LoginForm({ onSuccess }: Props) {
+	const queryClient = useQueryClient()
 	const {
 		mutate: login,
 		error,
@@ -18,6 +21,7 @@ export function LoginForm({ onSuccess }: Props) {
 	} = useLoginMutation({
 		onSuccess: ({ login }) => {
 			setAccessToken(login.accessToken)
+			queryClient.removeQueries()
 			onSuccess()
 		},
 	})
