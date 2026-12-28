@@ -11,6 +11,7 @@ type Dependencies struct {
 	Hasher                 application.PasswordHasher
 	AccessIssuer           application.AccessTokenIssuer
 	RefreshIssuer          application.RefreshTokenIssuer
+	GoogleProvider         application.OAuthProvider
 	VerificationCodeIssuer application.VerificationCodeIssuer
 	Emailer                application.Emailer
 }

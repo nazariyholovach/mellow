@@ -7,6 +7,7 @@ import (
 	"github.com/nazariyholovach/mellow/apps/api/cfg/env"
 	"github.com/nazariyholovach/mellow/apps/api/internal/infra/db"
 	"github.com/nazariyholovach/mellow/apps/api/internal/infra/emailer"
+	"github.com/nazariyholovach/mellow/apps/api/internal/infra/oauth"
 	"github.com/nazariyholovach/mellow/apps/api/internal/infra/security/password"
 	"github.com/nazariyholovach/mellow/apps/api/internal/infra/security/token"
 )
@@ -15,6 +16,7 @@ type dependencies struct {
 	accessIssuer           *token.AccessIssuer
 	refreshIssuer          *token.RefreshIssuer
 	verificationCodeIssuer *token.VerificationCodeIssuer
+	googleProvider         *oauth.Google
 	hasher                 *password.Hasher
 	database               *db.Database
 	emailer                *emailer.Sender
@@ -44,6 +46,12 @@ func newDependencies(ctx context.Context, cfg env.Config) (*dependencies, error)
 		return nil, fmt.Errorf("initialize verification issuer: %w", err)
 	}
 
+	googleProvider := oauth.NewGoogle(oauth.GoogleConfig{
+		ClientID:     cfg.GoogleClientID,
+		ClientSecret: cfg.GoogleClientSecret,
+		RedirectURL:  cfg.GoogleRedirectURL,
+	})
+
 	hasher := password.NewHasher()
 
 	database, err := db.NewDatabase(ctx, db.Config{
@@ -62,6 +70,7 @@ func newDependencies(ctx context.Context, cfg env.Config) (*dependencies, error)
 		accessIssuer:           accessIssuer,
 		refreshIssuer:          refreshIssuer,
 		verificationCodeIssuer: verificationCodeIssuer,
+		googleProvider:         googleProvider,
 		hasher:                 hasher,
 		database:               database,
 		emailer:                emailSender,

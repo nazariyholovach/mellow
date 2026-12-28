@@ -122,6 +122,17 @@ type IssuedVerificationCode struct {
 	ExpiresAt kernel.Timestamp
 }
 
+type OAuthProvider interface {
+	GetUser(ctx context.Context, code, verifier string) (*OAuthUserProjection, error)
+	AuthURL(state, verifier string) string
+}
+
+type OAuthUserProjection struct {
+	ProviderUserID string
+	Email          kernel.Email
+	EmailVerified  bool
+}
+
 type Emailer interface {
 	Send(ctx context.Context, to kernel.Email, template string, data any) error
 }

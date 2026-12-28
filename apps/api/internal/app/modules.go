@@ -16,6 +16,7 @@ func newModule(deps *dependencies) *modules {
 			AccessIssuer:           deps.accessIssuer,
 			RefreshIssuer:          deps.refreshIssuer,
 			VerificationCodeIssuer: deps.verificationCodeIssuer,
+			GoogleProvider:         deps.googleProvider,
 			Emailer:                deps.emailer,
 		}),
 	}

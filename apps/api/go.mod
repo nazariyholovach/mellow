@@ -13,6 +13,7 @@ require (
 	github.com/resend/resend-go/v4 v4.20.0
 	github.com/stretchr/testify v1.12.1
 	github.com/vektah/gqlparser/v2 v2.5.67
+	golang.org/x/oauth2 v0.38.0
 	golang.org/x/sync v0.25.0
 )
 
