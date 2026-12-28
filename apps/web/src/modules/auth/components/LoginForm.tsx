@@ -19,6 +19,7 @@ export function LoginForm({ onSuccess }: Props) {
 		error,
 		isPending,
 	} = useLoginMutation({
+		mutationFn: variables => navigator.locks.request('refresh', useLoginMutation.fetcher(variables)),
 		onSuccess: ({ login }) => {
 			setAccessToken(login.accessToken)
 			queryClient.removeQueries()

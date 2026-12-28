@@ -19,6 +19,7 @@ export function RegisterForm({ onSuccess }: Props) {
 		error,
 		isPending,
 	} = useRegisterMutation({
+		mutationFn: variables => navigator.locks.request('refresh', useRegisterMutation.fetcher(variables)),
 		onSuccess: ({ register }) => {
 			setAccessToken(register.accessToken)
 			queryClient.removeQueries()
