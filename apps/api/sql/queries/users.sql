@@ -23,7 +23,8 @@ FROM
 	users
 WHERE
 	email = $1
-	AND deleted_at IS NULL;
+	AND deleted_at IS NULL
+FOR UPDATE;
 
 
 -- name: GetUserCredentialsByEmail :one
