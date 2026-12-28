@@ -12,9 +12,7 @@ input RegisterInput {
 }
 
 type RegisterPayload {
-	user: User!
 	accessToken: String!
-	accessTokenExpiresAt: Timestamp!
 }
 
 input LoginInput {
@@ -23,14 +21,11 @@ input LoginInput {
 }
 
 type LoginPayload {
-	user: User!
 	accessToken: String!
-	accessTokenExpiresAt: Timestamp!
 }
 
 type RefreshPayload {
 	accessToken: String!
-	accessTokenExpiresAt: Timestamp!
 }
 
 input VerifyEmailInput {
@@ -43,7 +38,7 @@ type EmailVerification {
 }
 
 extend type Query {
-	me: User @auth
+	me: User! @auth
 	emailVerification: EmailVerification! @auth
 }
 

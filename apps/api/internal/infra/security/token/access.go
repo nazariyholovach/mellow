@@ -42,13 +42,12 @@ func NewAccessIssuer(cfg AccessConfig) (*AccessIssuer, error) {
 
 func (i *AccessIssuer) Generate(subject kernel.UUID) (application.IssuedAccessToken, error) {
 	now := time.Now()
-	expiresAt := jwt.NewNumericDate(now.Add(i.ttl))
 
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims{
 		RegisteredClaims: jwt.RegisteredClaims{
 			Subject:   subject.String(),
 			IssuedAt:  jwt.NewNumericDate(now),
-			ExpiresAt: expiresAt,
+			ExpiresAt: jwt.NewNumericDate(now.Add(i.ttl)),
 		},
 	})
 
@@ -58,8 +57,7 @@ func (i *AccessIssuer) Generate(subject kernel.UUID) (application.IssuedAccessTo
 	}
 
 	return application.IssuedAccessToken{
-		Value:     signed,
-		ExpiresAt: kernel.NewTimestamp(expiresAt.Time),
+		Value: signed,
 	}, nil
 }
 

@@ -12,16 +12,17 @@ type Transactor interface {
 }
 
 type UserReader interface {
+	GetUser(ctx context.Context, id kernel.UUID) (*domain.User, error)
 	GetUserCredentialsByEmail(ctx context.Context, email kernel.Email) (*UserCredentialsProjection, error)
 }
 
 type UserCredentialsProjection struct {
-	User         *domain.User
+	UserID       kernel.UUID
 	PasswordHash string
 }
 
 type UserRepo interface {
-	CreateUser(ctx context.Context, data CreateUserData) (*domain.User, error)
+	CreateUser(ctx context.Context, data CreateUserData) (kernel.UUID, error)
 	VerifyUserEmail(ctx context.Context, id kernel.UUID) error
 }
 
@@ -97,8 +98,7 @@ type AccessTokenIssuer interface {
 }
 
 type IssuedAccessToken struct {
-	Value     string
-	ExpiresAt kernel.Timestamp
+	Value string
 }
 
 type RefreshTokenIssuer interface {

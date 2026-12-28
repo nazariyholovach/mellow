@@ -7,7 +7,6 @@ package resolvers
 
 import (
 	"context"
-	"fmt"
 
 	"github.com/nazariyholovach/mellow/apps/api/internal/modules/auth/application"
 	"github.com/nazariyholovach/mellow/apps/api/internal/transport/graphql/generated"
@@ -25,9 +24,7 @@ func (r *mutationResolver) Register(ctx context.Context, input generated.Registe
 	cookies.SetRefreshToken(middleware.ResponseWriterFrom(ctx), output.RefreshToken, output.RefreshTokenExpiresAt)
 
 	return &generated.RegisterPayload{
-		User:                 toUser(output.User),
-		AccessToken:          output.AccessToken,
-		AccessTokenExpiresAt: output.AccessTokenExpiresAt,
+		AccessToken: output.AccessToken,
 	}, nil
 }
 
@@ -41,9 +38,7 @@ func (r *mutationResolver) Login(ctx context.Context, input generated.LoginInput
 	cookies.SetRefreshToken(middleware.ResponseWriterFrom(ctx), output.RefreshToken, output.RefreshTokenExpiresAt)
 
 	return &generated.LoginPayload{
-		User:                 toUser(output.User),
-		AccessToken:          output.AccessToken,
-		AccessTokenExpiresAt: output.AccessTokenExpiresAt,
+		AccessToken: output.AccessToken,
 	}, nil
 }
 
@@ -59,8 +54,7 @@ func (r *mutationResolver) Refresh(ctx context.Context) (*generated.RefreshPaylo
 	cookies.SetRefreshToken(middleware.ResponseWriterFrom(ctx), output.RefreshToken, output.RefreshTokenExpiresAt)
 
 	return &generated.RefreshPayload{
-		AccessToken:          output.AccessToken,
-		AccessTokenExpiresAt: output.AccessTokenExpiresAt,
+		AccessToken: output.AccessToken,
 	}, nil
 }
 
@@ -108,7 +102,14 @@ func (r *mutationResolver) ResendEmailVerification(ctx context.Context) (*genera
 
 // Me is the resolver for the me field.
 func (r *queryResolver) Me(ctx context.Context) (*generated.User, error) {
-	panic(fmt.Errorf("not implemented: Me - me"))
+	output, err := r.auth.GetUser.Execute(ctx, application.GetUserInput{
+		UserID: middleware.UserIDFrom(ctx),
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	return toUser(output.User), nil
 }
 
 // EmailVerification is the resolver for the emailVerification field.

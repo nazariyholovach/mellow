@@ -1,4 +1,6 @@
-import { useRegisterMutation } from '@/api'
+import { useQueryClient } from '@tanstack/react-query'
+
+import { setAccessToken, useRegisterMutation } from '@/api'
 import { FormError, useAppForm } from '@/lib/form'
 import { validateEmail } from '@/lib/validation/validateEmail'
 import { validateRequired } from '@/lib/validation/validateRequired'
@@ -11,7 +13,19 @@ type Props = {
 }
 
 export function RegisterForm({ onSuccess }: Props) {
-	const { mutate: register, error, isPending } = useRegisterMutation({ onSuccess })
+	const queryClient = useQueryClient()
+	const {
+		mutate: register,
+		error,
+		isPending,
+	} = useRegisterMutation({
+		mutationFn: variables => navigator.locks.request('refresh', useRegisterMutation.fetcher(variables)),
+		onSuccess: ({ register }) => {
+			setAccessToken(register.accessToken)
+			queryClient.removeQueries()
+			onSuccess()
+		},
+	})
 
 	const form = useAppForm({
 		defaultValues: { email: '', password: '' },

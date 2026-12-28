@@ -19,7 +19,6 @@ type RefreshOutput struct {
 	RefreshToken          string
 	RefreshTokenExpiresAt kernel.Timestamp
 	AccessToken           string
-	AccessTokenExpiresAt  kernel.Timestamp
 }
 
 type Refresh struct {
@@ -74,6 +73,5 @@ func (r *Refresh) Execute(ctx context.Context, input RefreshInput) (*RefreshOutp
 		RefreshToken:          refreshToken.Value,
 		RefreshTokenExpiresAt: refreshToken.ExpiresAt,
 		AccessToken:           accessToken.Value,
-		AccessTokenExpiresAt:  accessToken.ExpiresAt,
 	}, nil
 }

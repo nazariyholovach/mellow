@@ -10,3 +10,7 @@ vi.stubGlobal(
 		},
 	),
 )
+
+Object.defineProperty(navigator, 'locks', {
+	value: { request: async (_name: string, callback: () => unknown) => callback() },
+})

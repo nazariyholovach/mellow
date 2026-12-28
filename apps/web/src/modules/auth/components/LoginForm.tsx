@@ -1,4 +1,6 @@
-import { useLoginMutation } from '@/api'
+import { useQueryClient } from '@tanstack/react-query'
+
+import { setAccessToken, useLoginMutation } from '@/api'
 import { FormError, useAppForm } from '@/lib/form'
 import { validateEmail } from '@/lib/validation/validateEmail'
 import { validateRequired } from '@/lib/validation/validateRequired'
@@ -6,8 +8,24 @@ import { authErrors } from '@/modules/auth/constants/errors'
 import { InkButton } from '@/ui/components/atoms'
 import { Flex } from '@/ui/components/primitives'
 
-export function LoginForm() {
-	const { mutate: login, error, isPending } = useLoginMutation()
+type Props = {
+	onSuccess: () => void
+}
+
+export function LoginForm({ onSuccess }: Props) {
+	const queryClient = useQueryClient()
+	const {
+		mutate: login,
+		error,
+		isPending,
+	} = useLoginMutation({
+		mutationFn: variables => navigator.locks.request('refresh', useLoginMutation.fetcher(variables)),
+		onSuccess: ({ login }) => {
+			setAccessToken(login.accessToken)
+			queryClient.removeQueries()
+			onSuccess()
+		},
+	})
 
 	const form = useAppForm({
 		defaultValues: { email: '', password: '' },

@@ -17,9 +17,7 @@ type LoginInput struct {
 }
 
 type LoginPayload struct {
-	User                 *User            `json:"user"`
-	AccessToken          string           `json:"accessToken"`
-	AccessTokenExpiresAt kernel.Timestamp `json:"accessTokenExpiresAt"`
+	AccessToken string `json:"accessToken"`
 }
 
 type Mutation struct {
@@ -29,8 +27,7 @@ type Query struct {
 }
 
 type RefreshPayload struct {
-	AccessToken          string           `json:"accessToken"`
-	AccessTokenExpiresAt kernel.Timestamp `json:"accessTokenExpiresAt"`
+	AccessToken string `json:"accessToken"`
 }
 
 type RegisterInput struct {
@@ -39,9 +36,7 @@ type RegisterInput struct {
 }
 
 type RegisterPayload struct {
-	User                 *User            `json:"user"`
-	AccessToken          string           `json:"accessToken"`
-	AccessTokenExpiresAt kernel.Timestamp `json:"accessTokenExpiresAt"`
+	AccessToken string `json:"accessToken"`
 }
 
 type User struct {

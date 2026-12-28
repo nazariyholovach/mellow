@@ -15,7 +15,7 @@ function RegisterPage() {
 				</Heading>
 				<Text muted>Explain anything with a sketch.</Text>
 			</Flex>
-			<RegisterForm onSuccess={() => navigate({ to: '/login' })} />
+			<RegisterForm onSuccess={() => navigate({ to: '/verify-email' })} />
 			<Text muted>
 				Have an account? <Anchor to="/login">Sign in</Anchor>
 			</Text>

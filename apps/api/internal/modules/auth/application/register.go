@@ -14,9 +14,7 @@ type RegisterInput struct {
 }
 
 type RegisterOutput struct {
-	User                  *domain.User
 	AccessToken           string
-	AccessTokenExpiresAt  kernel.Timestamp
 	RefreshToken          string
 	RefreshTokenExpiresAt kernel.Timestamp
 }
@@ -61,11 +59,10 @@ func (r *Register) Execute(ctx context.Context, input RegisterInput) (*RegisterO
 	refreshToken := r.refreshIssuer.Generate()
 	verificationCode := r.verificationCodeIssuer.Generate()
 
-	var user *domain.User
 	var accessToken IssuedAccessToken
 
 	err = r.transactor.Tx(ctx, func(ctx context.Context) error {
-		user, err = r.userRepo.CreateUser(ctx, CreateUserData{
+		userID, err := r.userRepo.CreateUser(ctx, CreateUserData{
 			Email:        input.Email,
 			PasswordHash: passwordHash,
 		})
@@ -73,13 +70,13 @@ func (r *Register) Execute(ctx context.Context, input RegisterInput) (*RegisterO
 			return fmt.Errorf("create user: %w", err)
 		}
 
-		accessToken, err = r.accessIssuer.Generate(user.ID())
+		accessToken, err = r.accessIssuer.Generate(userID)
 		if err != nil {
 			return fmt.Errorf("generate access token: %w", err)
 		}
 
 		err = r.authSessionRepo.CreateAuthSession(ctx, CreateAuthSessionData{
-			UserID:           user.ID(),
+			UserID:           userID,
 			RefreshTokenHash: r.refreshIssuer.Hash(refreshToken.Value),
 			ExpiresAt:        refreshToken.ExpiresAt,
 		})
@@ -88,7 +85,7 @@ func (r *Register) Execute(ctx context.Context, input RegisterInput) (*RegisterO
 		}
 
 		err = r.emailVerificationRepo.CreateEmailVerification(ctx, CreateEmailVerificationData{
-			UserID:    user.ID(),
+			UserID:    userID,
 			CodeHash:  r.verificationCodeIssuer.Hash(verificationCode.Value),
 			ExpiresAt: verificationCode.ExpiresAt,
 		})
@@ -104,15 +101,13 @@ func (r *Register) Execute(ctx context.Context, input RegisterInput) (*RegisterO
 
 	go func() {
 		// TODO: Log the send error once there is a general logger.
-		_ = r.emailer.Send(context.WithoutCancel(ctx), user.Email(), emailVerificationTemplate, struct{ Code string }{
+		_ = r.emailer.Send(context.WithoutCancel(ctx), input.Email, emailVerificationTemplate, struct{ Code string }{
 			Code: verificationCode.Value,
 		})
 	}()
 
 	return &RegisterOutput{
-		User:                  user,
 		AccessToken:           accessToken.Value,
-		AccessTokenExpiresAt:  accessToken.ExpiresAt,
 		RefreshToken:          refreshToken.Value,
 		RefreshTokenExpiresAt: refreshToken.ExpiresAt,
 	}, nil

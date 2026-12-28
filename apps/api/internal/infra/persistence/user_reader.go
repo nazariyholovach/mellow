@@ -23,6 +23,29 @@ func NewUserReader(database *db.Database) *UserReader {
 	}
 }
 
+func (r *UserReader) GetUser(ctx context.Context, id kernel.UUID) (*domain.User, error) {
+	row, err := r.database.Queries(ctx).GetUser(ctx, id.UUID())
+	if errors.Is(err, pgx.ErrNoRows) {
+		return nil, domain.ErrUserNotFound
+	}
+	if err != nil {
+		return nil, err
+	}
+
+	email, err := kernel.NewEmail(row.Email)
+	if err != nil {
+		return nil, fmt.Errorf("parse stored email: %w", err)
+	}
+
+	return domain.RehydrateUser(domain.RehydrateUserParams{
+		ID:              kernel.NewUUID(row.ID),
+		Email:           email,
+		EmailVerifiedAt: optional.Map(row.EmailVerifiedAt, kernel.NewTimestamp),
+		CreatedAt:       kernel.NewTimestamp(row.CreatedAt),
+		UpdatedAt:       kernel.NewTimestamp(row.UpdatedAt),
+	}), nil
+}
+
 func (r *UserReader) GetUserCredentialsByEmail(ctx context.Context, email kernel.Email) (*application.UserCredentialsProjection, error) {
 	row, err := r.database.Queries(ctx).GetUserCredentialsByEmail(ctx, email.String())
 	if errors.Is(err, pgx.ErrNoRows) {
@@ -32,19 +55,8 @@ func (r *UserReader) GetUserCredentialsByEmail(ctx context.Context, email kernel
 		return nil, err
 	}
 
-	storedEmail, err := kernel.NewEmail(row.Email)
-	if err != nil {
-		return nil, fmt.Errorf("parse stored email: %w", err)
-	}
-
 	return &application.UserCredentialsProjection{
-		User: domain.RehydrateUser(domain.RehydrateUserParams{
-			ID:              kernel.NewUUID(row.ID),
-			Email:           storedEmail,
-			EmailVerifiedAt: optional.Map(row.EmailVerifiedAt, kernel.NewTimestamp),
-			CreatedAt:       kernel.NewTimestamp(row.CreatedAt),
-			UpdatedAt:       kernel.NewTimestamp(row.UpdatedAt),
-		}),
+		UserID:       kernel.NewUUID(row.ID),
 		PasswordHash: row.PasswordHash,
 	}, nil
 }

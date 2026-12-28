@@ -18,11 +18,7 @@ INSERT INTO
 VALUES
 	($1, $2)
 RETURNING
-	id,
-	email,
-	email_verified_at,
-	created_at,
-	updated_at
+	id
 `
 
 type CreateUserParams struct {
@@ -30,25 +26,11 @@ type CreateUserParams struct {
 	PasswordHash string `json:"password_hash"`
 }
 
-type CreateUserRow struct {
-	ID              uuid.UUID  `json:"id"`
-	Email           string     `json:"email"`
-	EmailVerifiedAt *time.Time `json:"email_verified_at"`
-	CreatedAt       time.Time  `json:"created_at"`
-	UpdatedAt       time.Time  `json:"updated_at"`
-}
-
-func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (CreateUserRow, error) {
+func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (uuid.UUID, error) {
 	row := q.db.QueryRow(ctx, createUser, arg.Email, arg.PasswordHash)
-	var i CreateUserRow
-	err := row.Scan(
-		&i.ID,
-		&i.Email,
-		&i.EmailVerifiedAt,
-		&i.CreatedAt,
-		&i.UpdatedAt,
-	)
-	return i, err
+	var id uuid.UUID
+	err := row.Scan(&id)
+	return id, err
 }
 
 const getUser = `-- name: GetUser :one
@@ -89,11 +71,7 @@ func (q *Queries) GetUser(ctx context.Context, id uuid.UUID) (GetUserRow, error)
 const getUserCredentialsByEmail = `-- name: GetUserCredentialsByEmail :one
 SELECT
 	id,
-	email,
-	password_hash,
-	email_verified_at,
-	created_at,
-	updated_at
+	password_hash
 FROM
 	users
 WHERE
@@ -102,25 +80,14 @@ WHERE
 `
 
 type GetUserCredentialsByEmailRow struct {
-	ID              uuid.UUID  `json:"id"`
-	Email           string     `json:"email"`
-	PasswordHash    string     `json:"password_hash"`
-	EmailVerifiedAt *time.Time `json:"email_verified_at"`
-	CreatedAt       time.Time  `json:"created_at"`
-	UpdatedAt       time.Time  `json:"updated_at"`
+	ID           uuid.UUID `json:"id"`
+	PasswordHash string    `json:"password_hash"`
 }
 
 func (q *Queries) GetUserCredentialsByEmail(ctx context.Context, email string) (GetUserCredentialsByEmailRow, error) {
 	row := q.db.QueryRow(ctx, getUserCredentialsByEmail, email)
 	var i GetUserCredentialsByEmailRow
-	err := row.Scan(
-		&i.ID,
-		&i.Email,
-		&i.PasswordHash,
-		&i.EmailVerifiedAt,
-		&i.CreatedAt,
-		&i.UpdatedAt,
-	)
+	err := row.Scan(&i.ID, &i.PasswordHash)
 	return i, err
 }
 
