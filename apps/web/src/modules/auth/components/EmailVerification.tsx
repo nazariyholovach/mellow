@@ -2,7 +2,7 @@ import { useState } from 'react'
 
 import { useResendEmailVerificationMutation, useVerifyEmailMutation } from '@/api'
 import { dayjs } from '@/lib/dayjs'
-import { FormError } from '@/lib/form'
+import { RequestError } from '@/lib/form'
 import { authErrors } from '@/modules/auth/constants/errors'
 import { Anchor, CodeInput, Heading, InkButton, Logo, Marker, Text } from '@/ui/components/atoms'
 import { Flex, Spinner } from '@/ui/components/primitives'
@@ -85,7 +85,7 @@ export function EmailVerification({ email, nextResendAt: initialNextResendAt, on
 							New code sent. The previous one no longer works.
 						</Text>
 					)}
-					<FormError
+					<RequestError
 						error={verification.error ?? resend.error}
 						isPending={verification.isPending || resend.isPending}
 						messages={authErrors}

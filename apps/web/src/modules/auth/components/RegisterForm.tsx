@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query'
 
 import { setAccessToken, useRegisterMutation } from '@/api'
-import { FormError, useAppForm } from '@/lib/form'
+import { RequestError, useAppForm } from '@/lib/form'
 import { validateEmail } from '@/lib/validation/validateEmail'
 import { validateRequired } from '@/lib/validation/validateRequired'
 import { authErrors } from '@/modules/auth/constants/errors'
@@ -47,7 +47,7 @@ export function RegisterForm({ onSuccess }: Props) {
 				<form.AppField name="password" validators={{ onDynamic: ({ value }) => validateRequired(value) }}>
 					{field => <field.PasswordField label="Password" autoComplete="new-password" placeholder="Your password" />}
 				</form.AppField>
-				<FormError error={error} isPending={isPending} messages={authErrors} />
+				<RequestError error={error} isPending={isPending} messages={authErrors} />
 				<form.AppForm>
 					<form.Submit>
 						<InkButton variant="inverse" size="lg" isLoading={isPending}>

@@ -9,7 +9,7 @@ type Props = {
 	isPending: boolean
 }
 
-export function FormError({ error, messages, isPending }: Props) {
+export function RequestError({ error, messages, isPending }: Props) {
 	const [shownError, setShownError] = useState(error)
 
 	// Keeps the last error while a new request is running, so the form does not jump

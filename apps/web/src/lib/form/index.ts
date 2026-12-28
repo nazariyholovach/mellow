@@ -1,2 +1,2 @@
-export * from './FormError'
+export * from './RequestError'
 export * from './useAppForm'

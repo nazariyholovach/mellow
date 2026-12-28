@@ -1,5 +1,5 @@
 import { useCreateOAuthUrlMutation } from '@/api'
-import { FormError } from '@/lib/form'
+import { RequestError } from '@/lib/form'
 import { authErrors } from '@/modules/auth/constants/errors'
 import { oauthProviders } from '@/modules/auth/constants/oauthProviders'
 import { InkButton } from '@/ui/components/atoms'
@@ -34,7 +34,7 @@ export function OAuthButtons() {
 					</InkButton>
 				)
 			})}
-			<FormError error={error} isPending={isPending} messages={authErrors} />
+			<RequestError error={error} isPending={isPending} messages={authErrors} />
 		</Flex>
 	)
 }
