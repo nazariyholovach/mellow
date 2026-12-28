@@ -7,7 +7,6 @@ package resolvers
 
 import (
 	"context"
-	"fmt"
 
 	"github.com/nazariyholovach/mellow/apps/api/internal/modules/auth/application"
 	"github.com/nazariyholovach/mellow/apps/api/internal/transport/graphql/generated"
@@ -45,12 +44,43 @@ func (r *mutationResolver) Login(ctx context.Context, input generated.LoginInput
 
 // CreateOAuthURL is the resolver for the createOAuthUrl field.
 func (r *mutationResolver) CreateOAuthURL(ctx context.Context, input generated.CreateOAuthURLInput) (*generated.CreateOAuthURLPayload, error) {
-	panic(fmt.Errorf("not implemented: CreateOAuthURL - createOAuthUrl"))
+	output, err := r.auth.CreateOAuthURL.Execute(application.CreateOAuthURLInput{
+		Provider: input.Provider,
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	cookies.SetOAuthLogin(middleware.ResponseWriterFrom(ctx), output.State, output.Verifier)
+
+	return &generated.CreateOAuthURLPayload{
+		URL: output.URL,
+	}, nil
 }
 
 // LoginWithOAuth is the resolver for the loginWithOAuth field.
 func (r *mutationResolver) LoginWithOAuth(ctx context.Context, input generated.LoginWithOAuthInput) (*generated.LoginWithOAuthPayload, error) {
-	panic(fmt.Errorf("not implemented: LoginWithOAuth - loginWithOAuth"))
+	state, verifier := cookies.GetOAuthLogin(middleware.RequestFrom(ctx))
+	cookies.ClearOAuthLogin(middleware.ResponseWriterFrom(ctx))
+
+	if state == "" || state != input.State {
+		return nil, application.ErrInvalidOAuthState
+	}
+
+	output, err := r.auth.LoginWithOAuth.Execute(ctx, application.LoginWithOAuthInput{
+		Provider: input.Provider,
+		Code:     input.Code,
+		Verifier: verifier,
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	cookies.SetRefreshToken(middleware.ResponseWriterFrom(ctx), output.RefreshToken, output.RefreshTokenExpiresAt)
+
+	return &generated.LoginWithOAuthPayload{
+		AccessToken: output.AccessToken,
+	}, nil
 }
 
 // Refresh is the resolver for the refresh field.

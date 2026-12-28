@@ -12,6 +12,7 @@ import (
 var (
 	ErrUnknownOAuthProvider  = errors.New("unknown oauth provider")
 	ErrOAuthEmailNotVerified = errors.New("oauth email not verified")
+	ErrInvalidOAuthState     = errors.New("invalid oauth state")
 )
 
 type LoginWithOAuthInput struct {
