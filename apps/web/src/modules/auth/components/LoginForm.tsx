@@ -49,7 +49,7 @@ export function LoginForm({ onSuccess }: Props) {
 						<field.PasswordField label="Password" autoComplete="current-password" placeholder="Your password" />
 					)}
 				</form.AppField>
-				<RequestError error={error} isPending={isPending} messages={authErrors} />
+				<RequestError code={error?.code} isPending={isPending} messages={authErrors} />
 				<form.AppForm>
 					<form.Submit>
 						<InkButton variant="inverse" size="lg" isLoading={isPending}>

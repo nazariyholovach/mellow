@@ -4,18 +4,18 @@ import { unknownError } from '@/lib/errors'
 import { FieldError } from '@/ui/components/atoms'
 
 type Props = {
-	error: { code: string } | null
+	code?: string
 	messages: Record<string, string>
 	isPending: boolean
 }
 
-export function RequestError({ error, messages, isPending }: Props) {
-	const [shownError, setShownError] = useState(error)
+export function RequestError({ code, messages, isPending }: Props) {
+	const [shownCode, setShownCode] = useState(code)
 
 	// Keeps the last error while a new request is running, so the form does not jump
-	if (!isPending && error !== shownError) {
-		setShownError(error)
+	if (!isPending && code !== shownCode) {
+		setShownCode(code)
 	}
 
-	return shownError && <FieldError role="alert">{messages[shownError.code] ?? unknownError}</FieldError>
+	return shownCode && <FieldError role="alert">{messages[shownCode] ?? unknownError}</FieldError>
 }

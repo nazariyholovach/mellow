@@ -86,7 +86,7 @@ export function EmailVerification({ email, nextResendAt: initialNextResendAt, on
 						</Text>
 					)}
 					<RequestError
-						error={verification.error ?? resend.error}
+						code={verification.error?.code ?? resend.error?.code}
 						isPending={verification.isPending || resend.isPending}
 						messages={authErrors}
 					/>

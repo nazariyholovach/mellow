@@ -47,7 +47,7 @@ export function RegisterForm({ onSuccess }: Props) {
 				<form.AppField name="password" validators={{ onDynamic: ({ value }) => validateRequired(value) }}>
 					{field => <field.PasswordField label="Password" autoComplete="new-password" placeholder="Your password" />}
 				</form.AppField>
-				<RequestError error={error} isPending={isPending} messages={authErrors} />
+				<RequestError code={error?.code} isPending={isPending} messages={authErrors} />
 				<form.AppForm>
 					<form.Submit>
 						<InkButton variant="inverse" size="lg" isLoading={isPending}>

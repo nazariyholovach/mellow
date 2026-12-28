@@ -6,6 +6,7 @@ import { Flex } from '@/ui/components/primitives'
 
 function LoginPage() {
 	const navigate = Route.useNavigate()
+	const { error } = Route.useSearch()
 
 	return (
 		<>
@@ -17,7 +18,7 @@ function LoginPage() {
 			</Flex>
 			<LoginForm onSuccess={() => navigate({ to: '/' })} />
 			<Divider label="or" />
-			<OAuthButtons />
+			<OAuthButtons callbackError={error} />
 			<Text muted>
 				New here? <Anchor to="/register">Create an account</Anchor>
 			</Text>
@@ -25,4 +26,7 @@ function LoginPage() {
 	)
 }
 
-export const Route = createFileRoute('/_auth/login')({ component: LoginPage })
+export const Route = createFileRoute('/_auth/login')({
+	validateSearch: ({ error }): { error?: string } => ({ error: error ? String(error) : undefined }),
+	component: LoginPage,
+})

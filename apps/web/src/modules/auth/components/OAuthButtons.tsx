@@ -5,7 +5,11 @@ import { oauthProviders } from '@/modules/auth/constants/oauthProviders'
 import { InkButton } from '@/ui/components/atoms'
 import { Flex } from '@/ui/components/primitives'
 
-export function OAuthButtons() {
+type Props = {
+	callbackError?: string
+}
+
+export function OAuthButtons({ callbackError }: Props) {
 	const {
 		mutate: createOAuthUrl,
 		variables,
@@ -34,7 +38,7 @@ export function OAuthButtons() {
 					</InkButton>
 				)
 			})}
-			<RequestError error={error} isPending={isPending} messages={authErrors} />
+			<RequestError code={error?.code ?? callbackError} isPending={isPending} messages={authErrors} />
 		</Flex>
 	)
 }
