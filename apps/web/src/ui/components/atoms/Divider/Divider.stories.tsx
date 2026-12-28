@@ -18,4 +18,5 @@ const meta = preview.meta({
 export const Pencil = meta.story()
 export const Dashed = meta.story({ args: { variant: 'dashed' } })
 export const Dotted = meta.story({ args: { variant: 'dotted' } })
+export const WithLabel = meta.story({ args: { label: 'or' } })
 export const Vertical = meta.story({ args: { vertical: true } })
