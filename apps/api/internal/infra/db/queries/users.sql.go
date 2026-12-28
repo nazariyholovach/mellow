@@ -33,6 +33,22 @@ func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (uuid.UU
 	return id, err
 }
 
+const createVerifiedUser = `-- name: CreateVerifiedUser :one
+INSERT INTO
+	users (email, email_verified_at)
+VALUES
+	($1, NOW())
+RETURNING
+	id
+`
+
+func (q *Queries) CreateVerifiedUser(ctx context.Context, email string) (uuid.UUID, error) {
+	row := q.db.QueryRow(ctx, createVerifiedUser, email)
+	var id uuid.UUID
+	err := row.Scan(&id)
+	return id, err
+}
+
 const getUser = `-- name: GetUser :one
 SELECT
 	id,
@@ -58,6 +74,41 @@ type GetUserRow struct {
 func (q *Queries) GetUser(ctx context.Context, id uuid.UUID) (GetUserRow, error) {
 	row := q.db.QueryRow(ctx, getUser, id)
 	var i GetUserRow
+	err := row.Scan(
+		&i.ID,
+		&i.Email,
+		&i.EmailVerifiedAt,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
+}
+
+const getUserByEmail = `-- name: GetUserByEmail :one
+SELECT
+	id,
+	email,
+	email_verified_at,
+	created_at,
+	updated_at
+FROM
+	users
+WHERE
+	email = $1
+	AND deleted_at IS NULL
+`
+
+type GetUserByEmailRow struct {
+	ID              uuid.UUID  `json:"id"`
+	Email           string     `json:"email"`
+	EmailVerifiedAt *time.Time `json:"email_verified_at"`
+	CreatedAt       time.Time  `json:"created_at"`
+	UpdatedAt       time.Time  `json:"updated_at"`
+}
+
+func (q *Queries) GetUserByEmail(ctx context.Context, email string) (GetUserByEmailRow, error) {
+	row := q.db.QueryRow(ctx, getUserByEmail, email)
+	var i GetUserByEmailRow
 	err := row.Scan(
 		&i.ID,
 		&i.Email,
@@ -127,6 +178,26 @@ WHERE
 
 func (q *Queries) VerifyUserEmail(ctx context.Context, id uuid.UUID) (int64, error) {
 	result, err := q.db.Exec(ctx, verifyUserEmail, id)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
+const verifyUserEmailAndClearPassword = `-- name: VerifyUserEmailAndClearPassword :execrows
+UPDATE users
+SET
+	password_hash = NULL,
+	email_verified_at = NOW(),
+	updated_at = NOW()
+WHERE
+	id = $1
+	AND email_verified_at IS NULL
+	AND deleted_at IS NULL
+`
+
+func (q *Queries) VerifyUserEmailAndClearPassword(ctx context.Context, id uuid.UUID) (int64, error) {
+	result, err := q.db.Exec(ctx, verifyUserEmailAndClearPassword, id)
 	if err != nil {
 		return 0, err
 	}
