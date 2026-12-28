@@ -17,7 +17,7 @@ export const Route = createFileRoute('/_app')({
 		return { me }
 	},
 	onError: error => {
-		if (isApiError(error, 'INVALID_REFRESH_TOKEN')) {
+		if (isApiError(error, 'INVALID_REFRESH_TOKEN') || isApiError(error, 'USER_NOT_FOUND')) {
 			throw redirect({ to: '/login' })
 		}
 	},
