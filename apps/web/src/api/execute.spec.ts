@@ -1,7 +1,7 @@
 import axios from 'axios'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { ApiError, execute } from './execute'
+import { ApiError, execute, setAccessToken } from './execute'
 
 describe('execute', () => {
 	const post = vi.spyOn(axios, 'post')
@@ -39,5 +39,14 @@ describe('execute', () => {
 
 		expect(error).toBeInstanceOf(ApiError)
 		expect(error).toMatchObject({ code, cause: 'email is already taken' })
+	})
+})
+
+describe('setAccessToken', () => {
+	it('authorizes requests with the latest token', () => {
+		setAccessToken('first')
+		setAccessToken('second')
+
+		expect(axios.defaults.headers.common.Authorization).toBe('Bearer second')
 	})
 })

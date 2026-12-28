@@ -1,4 +1,4 @@
-import { useRegisterMutation } from '@/api'
+import { setAccessToken, useRegisterMutation } from '@/api'
 import { FormError, useAppForm } from '@/lib/form'
 import { validateEmail } from '@/lib/validation/validateEmail'
 import { validateRequired } from '@/lib/validation/validateRequired'
@@ -11,7 +11,16 @@ type Props = {
 }
 
 export function RegisterForm({ onSuccess }: Props) {
-	const { mutate: register, error, isPending } = useRegisterMutation({ onSuccess })
+	const {
+		mutate: register,
+		error,
+		isPending,
+	} = useRegisterMutation({
+		onSuccess: ({ register }) => {
+			setAccessToken(register.accessToken)
+			onSuccess()
+		},
+	})
 
 	const form = useAppForm({
 		defaultValues: { email: '', password: '' },

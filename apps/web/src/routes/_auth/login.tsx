@@ -5,6 +5,8 @@ import { Anchor, Heading, Marker, Text } from '@/ui/components/atoms'
 import { Flex } from '@/ui/components/primitives'
 
 function LoginPage() {
+	const navigate = Route.useNavigate()
+
 	return (
 		<>
 			<Flex vertical gap="xs">
@@ -13,7 +15,7 @@ function LoginPage() {
 				</Heading>
 				<Text muted>Your boards are right where you left them.</Text>
 			</Flex>
-			<LoginForm />
+			<LoginForm onSuccess={() => navigate({ to: '/' })} />
 			<Text muted>
 				New here? <Anchor to="/register">Create an account</Anchor>
 			</Text>

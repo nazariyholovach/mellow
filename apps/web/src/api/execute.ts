@@ -33,3 +33,7 @@ export const execute = <TData, TVariables>(document: { toString: () => string },
 		return response.data
 	}
 }
+
+export const setAccessToken = (token: string) => {
+	axios.defaults.headers.common.Authorization = `Bearer ${token}`
+}

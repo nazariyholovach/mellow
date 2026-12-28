@@ -20,7 +20,7 @@ export type RegisterMutationVariables = Exact<{
 }>;
 
 
-export type RegisterMutation = { register: { user: { id: string, email: string } } };
+export type RegisterMutation = { register: { accessToken: string, accessTokenExpiresAt: string } };
 
 export type LoginMutationVariables = Exact<{
   input: LoginInput;
@@ -28,6 +28,11 @@ export type LoginMutationVariables = Exact<{
 
 
 export type LoginMutation = { login: { accessToken: string, accessTokenExpiresAt: string } };
+
+export type RefreshMutationVariables = Exact<{ [key: string]: never; }>;
+
+
+export type RefreshMutation = { refresh: { accessToken: string, accessTokenExpiresAt: string } };
 
 
 export class TypedDocumentString<TResult, TVariables>
@@ -52,10 +57,8 @@ export class TypedDocumentString<TResult, TVariables>
 export const RegisterDocument = new TypedDocumentString(`
     mutation Register($input: RegisterInput!) {
   register(input: $input) {
-    user {
-      id
-      email
-    }
+    accessToken
+    accessTokenExpiresAt
   }
 }
     `);
@@ -91,6 +94,28 @@ export const useLoginMutation = <
       {
     mutationKey: ['Login'],
     mutationFn: (variables?: LoginMutationVariables) => execute<LoginMutation, LoginMutationVariables>(LoginDocument, variables)(),
+    ...options
+  }
+    )};
+
+export const RefreshDocument = new TypedDocumentString(`
+    mutation Refresh {
+  refresh {
+    accessToken
+    accessTokenExpiresAt
+  }
+}
+    `);
+
+export const useRefreshMutation = <
+      TError = ApiError,
+      TContext = unknown
+    >(options?: UseMutationOptions<RefreshMutation, TError, RefreshMutationVariables, TContext>) => {
+    
+    return useMutation<RefreshMutation, TError, RefreshMutationVariables, TContext>(
+      {
+    mutationKey: ['Refresh'],
+    mutationFn: (variables?: RefreshMutationVariables) => execute<RefreshMutation, RefreshMutationVariables>(RefreshDocument, variables)(),
     ...options
   }
     )};
