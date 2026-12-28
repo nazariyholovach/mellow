@@ -44,9 +44,8 @@ type ComplexityRoot struct {
 	}
 
 	LoginPayload struct {
-		AccessToken          func(childComplexity int) int
-		AccessTokenExpiresAt func(childComplexity int) int
-		User                 func(childComplexity int) int
+		AccessToken func(childComplexity int) int
+		User        func(childComplexity int) int
 	}
 
 	Mutation struct {
@@ -64,14 +63,12 @@ type ComplexityRoot struct {
 	}
 
 	RefreshPayload struct {
-		AccessToken          func(childComplexity int) int
-		AccessTokenExpiresAt func(childComplexity int) int
+		AccessToken func(childComplexity int) int
 	}
 
 	RegisterPayload struct {
-		AccessToken          func(childComplexity int) int
-		AccessTokenExpiresAt func(childComplexity int) int
-		User                 func(childComplexity int) int
+		AccessToken func(childComplexity int) int
+		User        func(childComplexity int) int
 	}
 
 	User struct {
@@ -137,12 +134,6 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.LoginPayload.AccessToken(childComplexity), true
-	case "LoginPayload.accessTokenExpiresAt":
-		if e.ComplexityRoot.LoginPayload.AccessTokenExpiresAt == nil {
-			break
-		}
-
-		return e.ComplexityRoot.LoginPayload.AccessTokenExpiresAt(childComplexity), true
 	case "LoginPayload.user":
 		if e.ComplexityRoot.LoginPayload.User == nil {
 			break
@@ -222,12 +213,6 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.RefreshPayload.AccessToken(childComplexity), true
-	case "RefreshPayload.accessTokenExpiresAt":
-		if e.ComplexityRoot.RefreshPayload.AccessTokenExpiresAt == nil {
-			break
-		}
-
-		return e.ComplexityRoot.RefreshPayload.AccessTokenExpiresAt(childComplexity), true
 
 	case "RegisterPayload.accessToken":
 		if e.ComplexityRoot.RegisterPayload.AccessToken == nil {
@@ -235,12 +220,6 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.RegisterPayload.AccessToken(childComplexity), true
-	case "RegisterPayload.accessTokenExpiresAt":
-		if e.ComplexityRoot.RegisterPayload.AccessTokenExpiresAt == nil {
-			break
-		}
-
-		return e.ComplexityRoot.RegisterPayload.AccessTokenExpiresAt(childComplexity), true
 	case "RegisterPayload.user":
 		if e.ComplexityRoot.RegisterPayload.User == nil {
 			break
@@ -383,7 +362,6 @@ input RegisterInput {
 type RegisterPayload {
 	user: User!
 	accessToken: String!
-	accessTokenExpiresAt: Timestamp!
 }
 
 input LoginInput {
@@ -394,12 +372,10 @@ input LoginInput {
 type LoginPayload {
 	user: User!
 	accessToken: String!
-	accessTokenExpiresAt: Timestamp!
 }
 
 type RefreshPayload {
 	accessToken: String!
-	accessTokenExpiresAt: Timestamp!
 }
 
 input VerifyEmailInput {
@@ -460,8 +436,6 @@ func (ec *executionContext) childFields_LoginPayload(ctx context.Context, field 
 		return ec.fieldContext_LoginPayload_user(ctx, field)
 	case "accessToken":
 		return ec.fieldContext_LoginPayload_accessToken(ctx, field)
-	case "accessTokenExpiresAt":
-		return ec.fieldContext_LoginPayload_accessTokenExpiresAt(ctx, field)
 	}
 	return nil, fmt.Errorf("no field named %q was found under type LoginPayload", field.Name)
 }
@@ -470,8 +444,6 @@ func (ec *executionContext) childFields_RefreshPayload(ctx context.Context, fiel
 	switch field.Name {
 	case "accessToken":
 		return ec.fieldContext_RefreshPayload_accessToken(ctx, field)
-	case "accessTokenExpiresAt":
-		return ec.fieldContext_RefreshPayload_accessTokenExpiresAt(ctx, field)
 	}
 	return nil, fmt.Errorf("no field named %q was found under type RefreshPayload", field.Name)
 }
@@ -482,8 +454,6 @@ func (ec *executionContext) childFields_RegisterPayload(ctx context.Context, fie
 		return ec.fieldContext_RegisterPayload_user(ctx, field)
 	case "accessToken":
 		return ec.fieldContext_RegisterPayload_accessToken(ctx, field)
-	case "accessTokenExpiresAt":
-		return ec.fieldContext_RegisterPayload_accessTokenExpiresAt(ctx, field)
 	}
 	return nil, fmt.Errorf("no field named %q was found under type RegisterPayload", field.Name)
 }
@@ -849,29 +819,6 @@ func (ec *executionContext) _LoginPayload_accessToken(ctx context.Context, field
 }
 func (ec *executionContext) fieldContext_LoginPayload_accessToken(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	return graphql.NewScalarFieldContext("LoginPayload", field, false, false, "String")
-}
-
-func (ec *executionContext) _LoginPayload_accessTokenExpiresAt(ctx context.Context, field graphql.CollectedField, obj *LoginPayload) (ret graphql.Marshaler) {
-	return graphql.ResolveField(
-		ctx,
-		ec.OperationContext,
-		field,
-		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.fieldContext_LoginPayload_accessTokenExpiresAt(ctx, field)
-		},
-		func(ctx context.Context) (any, error) {
-			return obj.AccessTokenExpiresAt, nil
-		},
-		nil,
-		func(ctx context.Context, selections ast.SelectionSet, v kernel.Timestamp) graphql.Marshaler {
-			return ec.marshalNTimestamp2githubᚗcomᚋnazariyholovachᚋmellowᚋappsᚋapiᚋinternalᚋsharedᚋkernelᚐTimestamp(ctx, selections, v)
-		},
-		true,
-		true,
-	)
-}
-func (ec *executionContext) fieldContext_LoginPayload_accessTokenExpiresAt(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("LoginPayload", field, false, false, "Timestamp")
 }
 
 func (ec *executionContext) _Mutation_register(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
@@ -1308,29 +1255,6 @@ func (ec *executionContext) fieldContext_RefreshPayload_accessToken(_ context.Co
 	return graphql.NewScalarFieldContext("RefreshPayload", field, false, false, "String")
 }
 
-func (ec *executionContext) _RefreshPayload_accessTokenExpiresAt(ctx context.Context, field graphql.CollectedField, obj *RefreshPayload) (ret graphql.Marshaler) {
-	return graphql.ResolveField(
-		ctx,
-		ec.OperationContext,
-		field,
-		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.fieldContext_RefreshPayload_accessTokenExpiresAt(ctx, field)
-		},
-		func(ctx context.Context) (any, error) {
-			return obj.AccessTokenExpiresAt, nil
-		},
-		nil,
-		func(ctx context.Context, selections ast.SelectionSet, v kernel.Timestamp) graphql.Marshaler {
-			return ec.marshalNTimestamp2githubᚗcomᚋnazariyholovachᚋmellowᚋappsᚋapiᚋinternalᚋsharedᚋkernelᚐTimestamp(ctx, selections, v)
-		},
-		true,
-		true,
-	)
-}
-func (ec *executionContext) fieldContext_RefreshPayload_accessTokenExpiresAt(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("RefreshPayload", field, false, false, "Timestamp")
-}
-
 func (ec *executionContext) _RegisterPayload_user(ctx context.Context, field graphql.CollectedField, obj *RegisterPayload) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -1384,29 +1308,6 @@ func (ec *executionContext) _RegisterPayload_accessToken(ctx context.Context, fi
 }
 func (ec *executionContext) fieldContext_RegisterPayload_accessToken(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	return graphql.NewScalarFieldContext("RegisterPayload", field, false, false, "String")
-}
-
-func (ec *executionContext) _RegisterPayload_accessTokenExpiresAt(ctx context.Context, field graphql.CollectedField, obj *RegisterPayload) (ret graphql.Marshaler) {
-	return graphql.ResolveField(
-		ctx,
-		ec.OperationContext,
-		field,
-		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.fieldContext_RegisterPayload_accessTokenExpiresAt(ctx, field)
-		},
-		func(ctx context.Context) (any, error) {
-			return obj.AccessTokenExpiresAt, nil
-		},
-		nil,
-		func(ctx context.Context, selections ast.SelectionSet, v kernel.Timestamp) graphql.Marshaler {
-			return ec.marshalNTimestamp2githubᚗcomᚋnazariyholovachᚋmellowᚋappsᚋapiᚋinternalᚋsharedᚋkernelᚐTimestamp(ctx, selections, v)
-		},
-		true,
-		true,
-	)
-}
-func (ec *executionContext) fieldContext_RegisterPayload_accessTokenExpiresAt(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("RegisterPayload", field, false, false, "Timestamp")
 }
 
 func (ec *executionContext) _User_id(ctx context.Context, field graphql.CollectedField, obj *User) (ret graphql.Marshaler) {
@@ -2804,11 +2705,6 @@ func (ec *executionContext) _LoginPayload(ctx context.Context, sel ast.Selection
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
-		case "accessTokenExpiresAt":
-			out.Values[i] = ec._LoginPayload_accessTokenExpiresAt(ctx, field, obj)
-			if out.Values[i] == graphql.Null {
-				out.Invalids++
-			}
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
 		}
@@ -2982,11 +2878,6 @@ func (ec *executionContext) _RefreshPayload(ctx context.Context, sel ast.Selecti
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
-		case "accessTokenExpiresAt":
-			out.Values[i] = ec._RefreshPayload_accessTokenExpiresAt(ctx, field, obj)
-			if out.Values[i] == graphql.Null {
-				out.Invalids++
-			}
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
 		}
@@ -3022,11 +2913,6 @@ func (ec *executionContext) _RegisterPayload(ctx context.Context, sel ast.Select
 			}
 		case "accessToken":
 			out.Values[i] = ec._RegisterPayload_accessToken(ctx, field, obj)
-			if out.Values[i] == graphql.Null {
-				out.Invalids++
-			}
-		case "accessTokenExpiresAt":
-			out.Values[i] = ec._RegisterPayload_accessTokenExpiresAt(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}

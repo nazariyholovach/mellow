@@ -19,7 +19,6 @@ type LoginInput struct {
 type LoginOutput struct {
 	User                  *domain.User
 	AccessToken           string
-	AccessTokenExpiresAt  kernel.Timestamp
 	RefreshToken          string
 	RefreshTokenExpiresAt kernel.Timestamp
 }
@@ -77,7 +76,6 @@ func (l *Login) Execute(ctx context.Context, input LoginInput) (*LoginOutput, er
 	return &LoginOutput{
 		User:                  creds.User,
 		AccessToken:           accessToken.Value,
-		AccessTokenExpiresAt:  accessToken.ExpiresAt,
 		RefreshToken:          refreshToken.Value,
 		RefreshTokenExpiresAt: refreshToken.ExpiresAt,
 	}, nil

@@ -16,7 +16,6 @@ type RegisterInput struct {
 type RegisterOutput struct {
 	User                  *domain.User
 	AccessToken           string
-	AccessTokenExpiresAt  kernel.Timestamp
 	RefreshToken          string
 	RefreshTokenExpiresAt kernel.Timestamp
 }
@@ -112,7 +111,6 @@ func (r *Register) Execute(ctx context.Context, input RegisterInput) (*RegisterO
 	return &RegisterOutput{
 		User:                  user,
 		AccessToken:           accessToken.Value,
-		AccessTokenExpiresAt:  accessToken.ExpiresAt,
 		RefreshToken:          refreshToken.Value,
 		RefreshTokenExpiresAt: refreshToken.ExpiresAt,
 	}, nil

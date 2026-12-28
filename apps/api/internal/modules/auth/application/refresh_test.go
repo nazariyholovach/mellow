@@ -25,8 +25,7 @@ func TestRefresh(t *testing.T) {
 	}
 
 	accessToken := IssuedAccessToken{
-		Value:     "access-token",
-		ExpiresAt: kernel.NewTimestamp(time.Date(2026, 12, 13, 10, 15, 0, 0, time.UTC)),
+		Value: "access-token",
 	}
 	refreshToken := IssuedRefreshToken{
 		Value:     "new-refresh-token",
@@ -60,7 +59,6 @@ func TestRefresh(t *testing.T) {
 			RefreshToken:          refreshToken.Value,
 			RefreshTokenExpiresAt: refreshToken.ExpiresAt,
 			AccessToken:           accessToken.Value,
-			AccessTokenExpiresAt:  accessToken.ExpiresAt,
 		}, output)
 	})
 

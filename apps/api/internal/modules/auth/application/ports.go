@@ -97,8 +97,7 @@ type AccessTokenIssuer interface {
 }
 
 type IssuedAccessToken struct {
-	Value     string
-	ExpiresAt kernel.Timestamp
+	Value string
 }
 
 type RefreshTokenIssuer interface {

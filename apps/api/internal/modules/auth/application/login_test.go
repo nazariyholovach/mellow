@@ -36,8 +36,7 @@ func TestLogin(t *testing.T) {
 	}
 
 	accessToken := IssuedAccessToken{
-		Value:     "access-token",
-		ExpiresAt: kernel.NewTimestamp(time.Date(2026, 12, 13, 10, 15, 0, 0, time.UTC)),
+		Value: "access-token",
 	}
 	refreshToken := IssuedRefreshToken{
 		Value:     "refresh-token",
@@ -70,7 +69,6 @@ func TestLogin(t *testing.T) {
 		assert.Equal(t, &LoginOutput{
 			User:                  user,
 			AccessToken:           accessToken.Value,
-			AccessTokenExpiresAt:  accessToken.ExpiresAt,
 			RefreshToken:          refreshToken.Value,
 			RefreshTokenExpiresAt: refreshToken.ExpiresAt,
 		}, output)
