@@ -2,11 +2,14 @@ package oauth
 
 import (
 	"context"
+	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
 	"testing"
+	"time"
 
+	"github.com/golang-jwt/jwt/v5"
 	"github.com/nazariyholovach/mellow/apps/api/internal/modules/auth/application"
 	"github.com/nazariyholovach/mellow/apps/api/internal/shared/kernel"
 	"github.com/stretchr/testify/assert"
@@ -38,22 +41,23 @@ func TestGoogleAuthURL(t *testing.T) {
 
 func TestGoogleGetUser(t *testing.T) {
 	t.Run("should exchange code and return google user", func(t *testing.T) {
-		mux := http.NewServeMux()
+		idToken, err := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{
+			"iss":            "https://accounts.google.com",
+			"aud":            "client-id",
+			"exp":            time.Now().Add(time.Hour).Unix(),
+			"sub":            "109876543210987654321",
+			"email":          "user@example.com",
+			"email_verified": true,
+		}).SignedString([]byte("key"))
+		require.NoError(t, err)
 
-		mux.HandleFunc("POST /token", func(w http.ResponseWriter, r *http.Request) {
+		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			assert.Equal(t, "code", r.FormValue("code"))
 			assert.Equal(t, "verifier", r.FormValue("code_verifier"))
 			assert.Equal(t, "http://localhost:3000/auth/google/callback", r.FormValue("redirect_uri"))
 			w.Header().Set("Content-Type", "application/json")
-			_, _ = w.Write([]byte(`{"access_token":"google-token","token_type":"Bearer"}`))
-		})
-
-		mux.HandleFunc("GET /userinfo", func(w http.ResponseWriter, r *http.Request) {
-			assert.Equal(t, "Bearer google-token", r.Header.Get("Authorization"))
-			_, _ = w.Write([]byte(`{"sub":"109876543210987654321","email":"user@example.com","email_verified":true}`))
-		})
-
-		server := httptest.NewServer(mux)
+			_ = json.NewEncoder(w).Encode(map[string]string{"access_token": "google-token", "id_token": idToken})
+		}))
 		defer server.Close()
 
 		google := NewGoogle(GoogleConfig{
@@ -61,8 +65,7 @@ func TestGoogleGetUser(t *testing.T) {
 			ClientSecret: "client-secret",
 			RedirectURL:  "http://localhost:3000/auth/google/callback",
 		})
-		google.config.Endpoint.TokenURL = server.URL + "/token"
-		google.userInfoURL = server.URL + "/userinfo"
+		google.config.Endpoint.TokenURL = server.URL
 
 		email, err := kernel.NewEmail("user@example.com")
 		require.NoError(t, err)
@@ -77,45 +80,76 @@ func TestGoogleGetUser(t *testing.T) {
 		}, user)
 	})
 
-	t.Run("should return error when google response is unusable", func(t *testing.T) {
-		validToken := `{"access_token":"google-token","token_type":"Bearer"}`
+	t.Run("should return error when google token response is unusable", func(t *testing.T) {
 		responses := []struct {
-			tokenStatus int
-			token       string
-			userStatus  int
-			user        string
-			message     string
+			status  int
+			body    string
+			message string
 		}{
-			{http.StatusBadRequest, `{"error":"invalid_grant"}`, http.StatusOK, `{}`, "exchange google code"},
-			{http.StatusOK, validToken, http.StatusUnauthorized, `{}`, "unexpected status 401"},
-			{http.StatusOK, validToken, http.StatusOK, `not-json`, "decode google user"},
-			{http.StatusOK, validToken, http.StatusOK, `{"sub":"1"}`, "parse google email"},
+			{http.StatusBadRequest, `{"error":"invalid_grant"}`, "exchange google code"},
+			{http.StatusOK, `{"access_token":"google-token"}`, "missing id token"},
+			{http.StatusOK, `{"access_token":"google-token","id_token":"not-a-token"}`, "parse google id token"},
 		}
 
 		for _, response := range responses {
-			mux := http.NewServeMux()
-
-			mux.HandleFunc("POST /token", func(w http.ResponseWriter, r *http.Request) {
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 				w.Header().Set("Content-Type", "application/json")
-				w.WriteHeader(response.tokenStatus)
-				_, _ = w.Write([]byte(response.token))
-			})
+				w.WriteHeader(response.status)
+				_, _ = w.Write([]byte(response.body))
+			}))
 
-			mux.HandleFunc("GET /userinfo", func(w http.ResponseWriter, r *http.Request) {
-				w.WriteHeader(response.userStatus)
-				_, _ = w.Write([]byte(response.user))
-			})
-
-			server := httptest.NewServer(mux)
-
-			google := NewGoogle(GoogleConfig{})
-			google.config.Endpoint.TokenURL = server.URL + "/token"
-			google.userInfoURL = server.URL + "/userinfo"
+			google := NewGoogle(GoogleConfig{ClientID: "client-id"})
+			google.config.Endpoint.TokenURL = server.URL
 
 			user, err := google.GetUser(context.Background(), "code", "verifier")
 			server.Close()
 
 			assert.ErrorContains(t, err, response.message)
+			assert.Nil(t, user)
+		}
+	})
+
+	t.Run("should return error when id token claims are invalid", func(t *testing.T) {
+		tests := []struct {
+			claim   string
+			value   any
+			message string
+		}{
+			{"iss", "https://accounts.example.com", "token has invalid issuer"},
+			{"iss", nil, "iss claim is required"},
+			{"aud", "another-client-id", "token has invalid audience"},
+			{"aud", nil, "aud claim is required"},
+			{"exp", time.Now().Add(-time.Hour).Unix(), "token is expired"},
+			{"exp", nil, "exp claim is required"},
+			{"email", nil, "parse google email"},
+		}
+
+		for _, test := range tests {
+			claims := jwt.MapClaims{
+				"iss":            "https://accounts.google.com",
+				"aud":            "client-id",
+				"exp":            time.Now().Add(time.Hour).Unix(),
+				"sub":            "109876543210987654321",
+				"email":          "user@example.com",
+				"email_verified": true,
+			}
+			claims[test.claim] = test.value
+
+			idToken, err := jwt.NewWithClaims(jwt.SigningMethodHS256, claims).SignedString([]byte("key"))
+			require.NoError(t, err)
+
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+				w.Header().Set("Content-Type", "application/json")
+				_ = json.NewEncoder(w).Encode(map[string]string{"access_token": "google-token", "id_token": idToken})
+			}))
+
+			google := NewGoogle(GoogleConfig{ClientID: "client-id"})
+			google.config.Endpoint.TokenURL = server.URL
+
+			user, err := google.GetUser(context.Background(), "code", "verifier")
+			server.Close()
+
+			assert.ErrorContains(t, err, test.message)
 			assert.Nil(t, user)
 		}
 	})

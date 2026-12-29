@@ -2,18 +2,23 @@ package oauth
 
 import (
 	"context"
-	"encoding/json"
+	"errors"
 	"fmt"
-	"net/http"
 	"time"
 
+	"github.com/golang-jwt/jwt/v5"
 	"github.com/nazariyholovach/mellow/apps/api/internal/modules/auth/application"
 	"github.com/nazariyholovach/mellow/apps/api/internal/shared/kernel"
 	"golang.org/x/oauth2"
 	"golang.org/x/oauth2/endpoints"
 )
 
-const requestTimeout = 10 * time.Second
+var ErrMissingIDToken = errors.New("missing id token")
+
+const (
+	requestTimeout = 10 * time.Second
+	googleIssuer   = "https://accounts.google.com"
+)
 
 type GoogleConfig struct {
 	ClientID     string
@@ -22,8 +27,13 @@ type GoogleConfig struct {
 }
 
 type Google struct {
-	config      oauth2.Config
-	userInfoURL string
+	config oauth2.Config
+}
+
+type googleClaims struct {
+	jwt.RegisteredClaims
+	Email         string `json:"email"`
+	EmailVerified bool   `json:"email_verified"`
 }
 
 func NewGoogle(cfg GoogleConfig) *Google {
@@ -35,7 +45,6 @@ func NewGoogle(cfg GoogleConfig) *Google {
 			Endpoint:     endpoints.Google,
 			Scopes:       []string{"openid", "email"},
 		},
-		userInfoURL: "https://openidconnect.googleapis.com/v1/userinfo",
 	}
 }
 
@@ -52,40 +61,34 @@ func (g *Google) GetUser(ctx context.Context, code, verifier string) (*applicati
 		return nil, fmt.Errorf("exchange google code: %w", err)
 	}
 
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, g.userInfoURL, nil)
-	if err != nil {
-		return nil, fmt.Errorf("create google user request: %w", err)
+	idToken, ok := token.Extra("id_token").(string)
+	if !ok {
+		return nil, ErrMissingIDToken
 	}
 
-	res, err := g.config.Client(ctx, token).Do(req)
-	if err != nil {
-		return nil, fmt.Errorf("get google user: %w", err)
-	}
-	defer func() {
-		_ = res.Body.Close()
-	}()
-
-	if res.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("get google user: unexpected status %d", res.StatusCode)
+	// The token comes straight from Google over HTTPS, so its signature does not need to be checked.
+	var claims googleClaims
+	if _, _, err := jwt.NewParser().ParseUnverified(idToken, &claims); err != nil {
+		return nil, fmt.Errorf("parse google id token: %w", err)
 	}
 
-	var user struct {
-		Sub           string `json:"sub"`
-		Email         string `json:"email"`
-		EmailVerified bool   `json:"email_verified"`
-	}
-	if err := json.NewDecoder(res.Body).Decode(&user); err != nil {
-		return nil, fmt.Errorf("decode google user: %w", err)
+	validator := jwt.NewValidator(
+		jwt.WithIssuer(googleIssuer),
+		jwt.WithAudience(g.config.ClientID),
+		jwt.WithExpirationRequired(),
+	)
+	if err := validator.Validate(claims); err != nil {
+		return nil, fmt.Errorf("validate google id token: %w", err)
 	}
 
-	email, err := kernel.NewEmail(user.Email)
+	email, err := kernel.NewEmail(claims.Email)
 	if err != nil {
 		return nil, fmt.Errorf("parse google email: %w", err)
 	}
 
 	return &application.OAuthUserProjection{
-		ProviderUserID: user.Sub,
+		ProviderUserID: claims.Subject,
 		Email:          email,
-		EmailVerified:  user.EmailVerified,
+		EmailVerified:  claims.EmailVerified,
 	}, nil
 }
