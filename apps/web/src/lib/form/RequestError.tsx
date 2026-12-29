@@ -17,5 +17,9 @@ export function RequestError({ code, messages, isPending }: Props) {
 		setShownCode(code)
 	}
 
-	return shownCode && <FieldError role="alert">{messages[shownCode] ?? unknownError}</FieldError>
+	return (
+		shownCode && (
+			<FieldError role="alert">{Object.hasOwn(messages, shownCode) ? messages[shownCode] : unknownError}</FieldError>
+		)
+	)
 }

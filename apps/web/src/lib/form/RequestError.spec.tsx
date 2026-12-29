@@ -30,6 +30,8 @@ describe('RequestError', () => {
 	it.each([
 		['the message of a known error', 'EMAIL_TAKEN', messages.EMAIL_TAKEN],
 		['a general message for an unknown error', 'SOMETHING_ELSE', unknownError],
+		['a general message for an inherited object', '__proto__', unknownError],
+		['a general message for an inherited function', 'constructor', unknownError],
 	])('shows %s', (_, code, message) => {
 		act(() => root.render(<RequestError code={code} messages={messages} isPending={false} />))
 
