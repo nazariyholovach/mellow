@@ -2,6 +2,7 @@ import { type ComponentProps, useCallback } from 'react'
 import { clsx } from 'clsx'
 import rough from 'roughjs'
 
+import { Flex } from '@/ui/components/primitives'
 import { useSketch } from '@/ui/hooks'
 import type { Spacing } from '@/ui/styles/tokens/spacing'
 import { createSketch } from '@/ui/utils'
@@ -44,10 +45,11 @@ function drawDivider(
 type Props = Omit<ComponentProps<'div'>, 'ref' | 'children'> & {
 	vertical?: boolean
 	variant?: keyof typeof variants
+	label?: string
 	spacing?: Spacing
 }
 
-export function Divider({ vertical = false, variant = 'pencil', spacing, className, ...props }: Props) {
+export function Divider({ vertical = false, variant = 'pencil', label, spacing, className, ...props }: Props) {
 	const sketchRef = useSketch(
 		useCallback(
 			(_, width, height, seed) => {
@@ -62,13 +64,24 @@ export function Divider({ vertical = false, variant = 'pencil', spacing, classNa
 	)
 
 	return (
-		<div
+		<Flex
 			className={clsx(styles.root, vertical && styles.vertical, className)}
-			data-gap={spacing}
+			vertical={vertical}
+			gap="sm"
+			align="center"
+			data-spacing={spacing}
 			role="separator"
 			aria-orientation={vertical ? 'vertical' : 'horizontal'}
+			aria-label={label}
 			{...props}
-			ref={sketchRef}
-		/>
+		>
+			<span ref={sketchRef} className={styles.line} />
+			{label && (
+				<>
+					<span className={styles.label}>{label}</span>
+					<span ref={sketchRef} className={styles.line} />
+				</>
+			)}
+		</Flex>
 	)
 }

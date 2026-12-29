@@ -1,11 +1,12 @@
 import { createFileRoute } from '@tanstack/react-router'
 
-import { LoginForm } from '@/modules/auth'
-import { Anchor, Heading, Marker, Text } from '@/ui/components/atoms'
+import { LoginForm, OAuthButtons } from '@/modules/auth'
+import { Anchor, Divider, Heading, Marker, Text } from '@/ui/components/atoms'
 import { Flex } from '@/ui/components/primitives'
 
 function LoginPage() {
 	const navigate = Route.useNavigate()
+	const { error } = Route.useSearch()
 
 	return (
 		<>
@@ -16,6 +17,8 @@ function LoginPage() {
 				<Text muted>Your boards are right where you left them.</Text>
 			</Flex>
 			<LoginForm onSuccess={() => navigate({ to: '/' })} />
+			<Divider label="or" />
+			<OAuthButtons callbackError={error} />
 			<Text muted>
 				New here? <Anchor to="/register">Create an account</Anchor>
 			</Text>
@@ -23,4 +26,7 @@ function LoginPage() {
 	)
 }
 
-export const Route = createFileRoute('/_auth/login')({ component: LoginPage })
+export const Route = createFileRoute('/_auth/login')({
+	validateSearch: ({ error }): { error?: string } => ({ error: error ? String(error) : undefined }),
+	component: LoginPage,
+})

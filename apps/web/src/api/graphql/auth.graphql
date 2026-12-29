@@ -25,6 +25,18 @@ mutation Login($input: LoginInput!) {
 	}
 }
 
+mutation CreateOAuthUrl($input: CreateOAuthUrlInput!) {
+	createOAuthUrl(input: $input) {
+		url
+	}
+}
+
+mutation LoginWithOAuth($input: LoginWithOAuthInput!) {
+	loginWithOAuth(input: $input) {
+		accessToken
+	}
+}
+
 mutation Refresh {
 	refresh {
 		accessToken

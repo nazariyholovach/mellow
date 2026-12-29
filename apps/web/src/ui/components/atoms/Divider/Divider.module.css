@@ -1,13 +1,20 @@
 .root {
+	flex-shrink: 0;
+	align-self: stretch;
+	color: var(--color-divider);
+}
+
+.root[data-spacing] {
+	margin-block: var(--spacing);
+}
+
+.line {
 	--sketch: linear-gradient(transparent 0 0);
 	--thickness: 6px;
 
-	flex-shrink: 0;
-	align-self: stretch;
+	flex: 1;
 
 	height: var(--thickness);
-
-	color: var(--color-divider);
 
 	background-color: currentcolor;
 
@@ -17,17 +24,18 @@
 	mask-composite: intersect;
 }
 
-.root[data-gap] {
-	margin-block: var(--gap);
+.label {
+	font-size: var(--text-md);
+	color: var(--color-text-muted);
 }
 
-.vertical {
+.vertical[data-spacing] {
+	margin-block: 0;
+	margin-inline: var(--spacing);
+}
+
+.vertical .line {
 	width: var(--thickness);
 	height: auto;
 	min-height: 1em;
-}
-
-.vertical[data-gap] {
-	margin-block: 0;
-	margin-inline: var(--gap);
 }

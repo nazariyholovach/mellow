@@ -20,7 +20,8 @@ export class ApiError extends Error {
 	}
 }
 
-export const isApiError = (error: unknown, code: string) => error instanceof ApiError && error.code === code
+export const isApiError = (error: unknown, code?: string): error is ApiError =>
+	error instanceof ApiError && (!code || error.code === code)
 
 let refreshing: Promise<void> | undefined
 

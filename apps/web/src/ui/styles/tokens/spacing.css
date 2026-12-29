@@ -11,6 +11,34 @@
 	--space-16: 4rem;
 }
 
+[data-spacing='2xs'] {
+	--spacing: var(--space-1);
+}
+
+[data-spacing='xs'] {
+	--spacing: var(--space-2);
+}
+
+[data-spacing='sm'] {
+	--spacing: var(--space-3);
+}
+
+[data-spacing='md'] {
+	--spacing: var(--space-4);
+}
+
+[data-spacing='lg'] {
+	--spacing: var(--space-6);
+}
+
+[data-spacing='xl'] {
+	--spacing: var(--space-8);
+}
+
+[data-spacing='2xl'] {
+	--spacing: var(--space-12);
+}
+
 [data-gap='2xs'] {
 	--gap: var(--space-1);
 }
